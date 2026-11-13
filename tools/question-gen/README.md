@@ -19,3 +19,4 @@ Hình là mô phỏng, không phải ảnh chụp thật. Có ảnh/video thật
 ## hq217–hq229: tủ tụ bù, tủ phân phối ACB/MCCB, phát quang và phun cỏ nhà máy (`site_q.py`; ảnh công trình đã làm mờ bản đồ, dấu thời gian, cắt watermark Timemark).
 ## hq230–hq239: máy đo cách điện Hioki IR4053, đo kiểm tại biến tần, đào rãnh, Huawei đang vận hành, đo AC (`site_q2.py`; đã làm mờ mặt người, GPS, bản đồ, cắt dấu thời gian).
 ## hq240–hq305: 66 câu từ ảnh công trình thật (`site_q3.py`): phòng biến tần, tủ điện, MBA, hệ Solis hybrid, tủ gom chuỗi, Sungrow + app, đầu MC4 cháy/nứt, tấm pin vỡ/cháy, phát quang, đo cách điện, đo nhiệt. Đã làm mờ mặt người, GPS, bản đồ, dấu thời gian/địa điểm; bỏ ảnh trùng.
+## hq306–hq329: 24 câu tư vấn khách hàng từ bộ poster 7 ngày của HMT (`sale_q.py`): giá điện bậc thang từ 01/11/2026, chọn kWp theo kWh/tháng, quy trình 4 bước, bán 50% điện dư, hòa lưới vs hybrid, 5 hiểu lầm, bảo hành 10 năm và cú pháp SOLAR.

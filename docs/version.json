@@ -1,7 +1,7 @@
 {
-  "version": "63a0f4adbf",
-  "date": "2026-11-28T04:11:41Z",
-  "notes": "Thêm phần Học theo mức độ, không tính giờ",
+  "version": "d135c345f7",
+  "date": "2026-11-28T04:13:30Z",
+  "notes": "Bỏ mức Cực khó và Xuất sắc, giữ Dễ / Trung bình / Khó",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

@@ -202,7 +202,7 @@ function pickQuestions(pool, count){
 }
 
 // Tỉ lệ độ khó áp dụng khi người dùng chọn "Tất cả mức độ" cho lượt làm bài thông thường.
-const DIFF_DISTRIBUTION = [['de',0.35], ['tb',0.30], ['kho',0.20], ['cuckho',0.10], ['xuatsac',0.05]];
+const DIFF_DISTRIBUTION = [['de',0.40], ['tb',0.35], ['kho',0.25]];   // đã bỏ mức Cực khó / Xuất sắc
 
 // Chia đúng `total` câu theo tỉ lệ ở trên, dùng phương pháp "số dư lớn nhất" (largest remainder)
 // để tổng các phần luôn khớp chính xác bằng `total`, không bị lệch do làm tròn.
@@ -512,7 +512,7 @@ function startWrongReview(){
 
 /* ---------- Chế độ HỌC: chọn mức độ, không tính giờ, hiện đáp án + giải thích ngay ---------- */
 let quizLearn = false, learnLevel = 'de', learnCat = '__ALL__';
-const LEARN_LEVELS = [['de', 'Dễ'], ['tb', 'Trung bình'], ['kho', 'Khó'], ['cuckho', 'Cực khó'], ['xuatsac', 'Xuất sắc']];
+const LEARN_LEVELS = [['de', 'Dễ'], ['tb', 'Trung bình'], ['kho', 'Khó']];
 function learnKey(){ return 'hmt-learned-' + ((session && session.uid) || 'guest'); }
 function loadLearned(){ try{ const a = JSON.parse(localStorage.getItem(learnKey()) || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); }catch(e){ return new Set(); } }
 function saveLearned(s){ try{ localStorage.setItem(learnKey(), JSON.stringify([...s].slice(-5000))); }catch(e){} }

@@ -383,6 +383,7 @@ Quy tắc:
   const fsDock = () => { const v = doc.getElementById('view-quiz'); root.classList.toggle('ms-dock', !!(v && v.classList.contains('qz-fs'))); };
   let qStreak = 0, tabsSeen = {};
   const TAB_TIPS = {
+    learn: () => 'Góc học bài nè 📖 Chọn mức độ, không tính giờ, học từ từ cho chắc nhé!',
     leaderboard: () => 'Bảng xếp hạng nè! 🏆 Làm đủ 3 bài để có tên trên bảng nhé.',
     guide: () => 'Mẹo: gõ <b>mã lỗi</b> vào ô tìm kiếm, hoặc hỏi thẳng mình cũng được 🔎',
     games: () => 'Giờ giải lao! 🎮 Thử <b>Run now: HMT</b> – kỷ lục của bạn là bao nhiêu?',

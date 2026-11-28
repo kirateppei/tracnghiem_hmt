@@ -954,7 +954,7 @@ html{ scroll-behavior:smooth; }
 }
 </style>
 <style id="ui-v3">
-  .learn-box{ margin-top:16px; padding:16px; border-radius:20px; border:2px solid transparent; background:linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(120deg,#22C58B,#2E9BFF,#6B3FD8) border-box; display:grid; gap:10px; }
+  .learn-box{ margin-top:0; padding:18px; border-radius:20px; border:2px solid transparent; background:linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(120deg,#22C58B,#2E9BFF,#6B3FD8) border-box; display:grid; gap:10px; }
   .learn-box h3{ margin:0; font-size:1.05rem; color:var(--card-ink); }
   .learn-box p{ margin:0; font-size:.82rem; color:#7a7590; line-height:1.5; }
   .learn-cat{ display:flex; align-items:center; gap:8px; font-size:.85rem; font-weight:700; color:var(--card-ink); }
@@ -1260,6 +1260,7 @@ body:has(#view-games.gm-fs) #mascot, body:has(#gm-runner-full) #mascot{ display:
 
   <nav class="tabs">
     <button data-tab="quiz" class="active"><span class="ti">📝</span><span class="tl">Làm bài</span></button>
+    <button data-tab="learn"><span class="ti">📖</span><span class="tl">Học</span></button>
     <button data-tab="leaderboard"><span class="ti">🏆</span><span class="tl">Xếp hạng</span></button>
     <button data-tab="guide"><span class="ti">📚</span><span class="tl">Tài liệu</span></button>
     <button data-tab="games"><span class="ti">🎮</span><span class="tl">Chơi</span></button>
@@ -1318,7 +1319,6 @@ body:has(#view-games.gm-fs) #mascot, body:has(#gm-runner-full) #mascot{ display:
       <button id="btn-star-review" class="secondary" style="width:100%; margin-top:8px; display:none;" onclick="startStarReview()">⭐ Ôn câu đã đánh dấu</button>
       <button id="btn-review-wrong" class="secondary" style="width:100%; margin-top:8px; display:none;" onclick="startWrongReview()">🔁 Ôn lại câu đã sai</button>
       <p class="setup-hint" id="setup-total-hint"></p>
-      <div class="learn-box" id="learn-box"></div>
       <div class="exam-box" id="exam-box"></div>
       <details class="stats-panel" id="stats-panel"><summary>📈 Tiến độ của bạn</summary><div id="stats-body"></div></details>
       <details class="stats-panel" id="remind-panel"><summary>🔔 Nhắc học mỗi ngày</summary><div id="remind-body"></div></details>
@@ -1377,13 +1377,18 @@ body:has(#view-games.gm-fs) #mascot, body:has(#gm-runner-full) #mascot{ display:
       <button type="button" id="review-toggle" class="secondary" style="display:none; width:100%; margin-bottom:10px;" onclick="toggleReviewAll()">Xem cả câu đúng</button>
       <div id="review-list"></div>
       <div class="result-actions">
-        <button class="secondary" onclick="backToSetup()">Chọn lại chủ đề</button>
+        <button class="secondary" onclick="lastWasLearn ? switchTab('learn') : backToSetup()">Chọn lại chủ đề</button>
         <button class="primary" onclick="retryLast()">Làm lại (đề mới)</button>
       </div>
     </div>
   </section>
 
   <!-- LEADERBOARD VIEW -->
+  <!-- HỌC: chọn chủ đề và mức độ, không tính giờ (bài học chạy trong khung làm bài) -->
+  <section id="view-learn" class="view">
+    <div class="card learn-box" id="learn-box"></div>
+  </section>
+
   <section id="view-leaderboard" class="view">
     <div class="lb-mode" role="tablist">
       <button type="button" id="lbm-quiz" class="on" onclick="Exam.lbMode('quiz')">📋 Luyện trắc nghiệm</button>
@@ -1667,20 +1672,20 @@ body:has(#view-games.gm-fs) #mascot, body:has(#gm-runner-full) #mascot{ display:
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="version.js?v=c05105914e"></script>
-<script src="firebase-config.js?v=c05105914e"></script>
-<script src="questions.js?v=c05105914e"></script>
-<script src="music.js?v=c05105914e"></script>
-<script src="inverters.js?v=c05105914e"></script>
-<script src="drawings.js?v=c05105914e"></script>
-<script src="games.js?v=c05105914e"></script>
-<script src="app.js?v=c05105914e"></script>
-<script src="leaderboard.js?v=c05105914e"></script>
-<script src="auth.js?v=c05105914e"></script>
-<script src="update.js?v=c05105914e"></script>
-<script src="mascot.js?v=c05105914e"></script>
-  <script src="reminder.js?v=c05105914e"></script>
-  <script src="khachle.js?v=c05105914e"></script>
-  <script src="exam.js?v=c05105914e"></script>
+<script src="version.js?v=bc36277468"></script>
+<script src="firebase-config.js?v=bc36277468"></script>
+<script src="questions.js?v=bc36277468"></script>
+<script src="music.js?v=bc36277468"></script>
+<script src="inverters.js?v=bc36277468"></script>
+<script src="drawings.js?v=bc36277468"></script>
+<script src="games.js?v=bc36277468"></script>
+<script src="app.js?v=bc36277468"></script>
+<script src="leaderboard.js?v=bc36277468"></script>
+<script src="auth.js?v=bc36277468"></script>
+<script src="update.js?v=bc36277468"></script>
+<script src="mascot.js?v=bc36277468"></script>
+  <script src="reminder.js?v=bc36277468"></script>
+  <script src="khachle.js?v=bc36277468"></script>
+  <script src="exam.js?v=bc36277468"></script>
 </body>
 </html>

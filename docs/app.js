@@ -125,6 +125,7 @@ function switchTab(name){
   });
   if(name === 'manage'){ manageRenderLimit = 30; renderManage(); }
   if(name === 'quiz') backToSetup();
+  if(name === 'learn'){ quizLearn = false; renderLearnBox(); }
   if(name === 'leaderboard') renderLeaderboard();
   if(name === 'accounts'){ renderAccounts(); renderReports(); }
   if(name === 'games' && window.renderGames) window.renderGames();
@@ -148,7 +149,6 @@ function backToSetup(){
   quizLearn = false; learnRevealBtn(false);
   populateCategorySelects();
   document.getElementById('quiz-setup').style.display='block';
-  renderLearnBox();
   updateSetupHint();
   updateWrongButton();
   updateTip();
@@ -542,6 +542,8 @@ function startLearn(level){
   let order = pickQuestions(fresh, Math.min(count, fresh.length));
   if(order.length < count) order = order.concat(pickQuestions(done, Math.min(count - order.length, done.length)));
   if(!fresh.length) showToast('Bạn đã thuộc hết mức này 🎉 Lượt này ôn lại câu đã học.');
+  switchTab('quiz');
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'learn'));
   quizLearn = true; learnLevel = level; quizAnon = true; quizReview = true; quizExam = false;
   quizOrder = order; currentIndex = 0; score = 0; answers = [];
   document.getElementById('quiz-setup').style.display = 'none';
@@ -2330,6 +2332,7 @@ initSetupControls();
 /* ---------- Làm trắc nghiệm toàn màn hình ---------- */
 function exitQuiz(){
   if(!confirm('Thoát bài làm? Bài đang làm dở được lưu để làm tiếp lần sau.')) return;
+  if(quizLearn){ quizLearn = false; switchTab('learn'); return; }
   backToSetup();
 }
 (function quizFullscreen(){   // Fullscreen API chỉ dùng trên điện thoại/máy tính bảng; máy tính tránh dùng vì trình duyệt hiện thanh "Nhấn Esc" che mất nút Thoát

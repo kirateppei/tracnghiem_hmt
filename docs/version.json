@@ -1,7 +1,7 @@
 {
-  "version": "c05105914e",
-  "date": "2026-11-28T04:14:24Z",
-  "notes": "Chỉ giữ câu tính toán dễ",
+  "version": "bc36277468",
+  "date": "2026-11-28T05:19:40Z",
+  "notes": "Phần Học thành mục riêng trên thanh menu",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

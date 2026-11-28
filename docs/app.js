@@ -145,8 +145,10 @@ function backToSetup(){
     document.getElementById('quiz-setup').style.display='none';
     return;
   }
+  quizLearn = false; learnRevealBtn(false);
   populateCategorySelects();
   document.getElementById('quiz-setup').style.display='block';
+  renderLearnBox();
   updateSetupHint();
   updateWrongButton();
   updateTip();
@@ -297,6 +299,7 @@ function renderStatsPanel(){
     <div class="st-badges">${BADGES.map((b) => `<span class="st-badge ${b.ok(s, k) ? 'on' : ''}" title="${escapeHtml(b.desc)}"><i>${b.icon}</i>${escapeHtml(b.name)}</span>`).join('')}</div>`;
 }
 function startCategoryPractice(cat){
+  quizLearn = false;
   const pool = questions.filter((q) => (q.category || 'Khác') === cat);
   if(pool.length === 0){ showToast('Không có câu hỏi cho chủ đề này.'); return; }
   const count = parseInt(document.getElementById('setup-count').value, 10) || 20;
@@ -315,7 +318,7 @@ const RESUME_MAX_AGE = 12 * 3600 * 1000;
 function resumeKey(){ return 'hmt-resume-' + ((session && session.uid) || 'guest'); }
 function saveProgress(){
   if(!quizOrder || !quizOrder.length) return;
-  try{ localStorage.setItem(resumeKey(), JSON.stringify({ ids: quizOrder.map((q) => q.id), answers, score, review: quizReview, exam: quizExam, examLevel, examStartedAt, deadline: examDeadline, anon: quizAnon, ts: Date.now() })); }catch(e){}
+  try{ localStorage.setItem(resumeKey(), JSON.stringify({ ids: quizOrder.map((q) => q.id), answers, score, review: quizReview, exam: quizExam, learn: quizLearn, learnLevel, examLevel, examStartedAt, deadline: examDeadline, anon: quizAnon, ts: Date.now() })); }catch(e){}
 }
 function clearProgress(){ try{ localStorage.removeItem(resumeKey()); }catch(e){} }
 function loadProgress(){
@@ -337,7 +340,7 @@ function resumeQuiz(){
   const order = p.ids.map((id) => byId.get(String(id))).filter(Boolean);
   if(order.length !== p.ids.length){ showToast('Một số câu hỏi đã bị xoá nên không tiếp tục được bài cũ.'); clearProgress(); updateResumeBanner(); return; }
   quizOrder = order; answers = p.answers; score = p.score || 0;
-  quizReview = !!p.review; quizExam = !!p.exam; examLevel = EXAMS[p.examLevel] ? p.examLevel : 'de'; examStartedAt = p.examStartedAt || p.ts || Date.now(); quizAnon = !!p.anon; currentIndex = answers.length;
+  quizReview = !!p.review; quizExam = !!p.exam; quizLearn = !!p.learn; learnLevel = p.learnLevel || 'de'; examLevel = EXAMS[p.examLevel] ? p.examLevel : 'de'; examStartedAt = p.examStartedAt || p.ts || Date.now(); quizAnon = !!p.anon; currentIndex = answers.length;
   document.getElementById('quiz-setup').style.display = 'none';
   document.getElementById('quiz-empty').style.display = 'none';
   document.getElementById('quiz-result').style.display = 'none';
@@ -368,6 +371,7 @@ function updateStarBtn(q){
 }
 function starPool(){ const set = new Set(loadStars()); return questions.filter((q) => set.has(q.id)); }
 function startStarReview(){
+  quizLearn = false;
   const pool = starPool();
   if(pool.length === 0){ showToast('Bạn chưa đánh dấu câu nào.'); updateWrongButton(); return; }
   const count = parseInt(document.getElementById('setup-count').value, 10) || 20;
@@ -447,6 +451,7 @@ function examTick(){
   if(left <= 0){ stopExamTimer(); showToast('Hết giờ thi thử!'); showResult(); }
 }
 function startExam(level){
+  quizLearn = false;
   level = EXAMS[level] ? level : 'de';
   const usable = questions.filter((q) => ['de', 'tb', 'kho'].includes(q.difficulty || 'tb'));
   if(usable.length < 10){ showToast('Chưa đủ câu hỏi để tạo đề thi.'); return; }
@@ -491,6 +496,7 @@ function updateWrongButton(){
   updateResumeBanner();
 }
 function startWrongReview(){
+  quizLearn = false;
   const pool = wrongPool();
   if(pool.length === 0){ showToast('Bạn chưa có câu sai nào cần ôn.'); updateWrongButton(); return; }
   const count = parseInt(document.getElementById('setup-count').value, 10) || 20;
@@ -504,7 +510,59 @@ function startWrongReview(){
   renderQuestion();
 }
 
+/* ---------- Chế độ HỌC: chọn mức độ, không tính giờ, hiện đáp án + giải thích ngay ---------- */
+let quizLearn = false, learnLevel = 'de', learnCat = '__ALL__';
+const LEARN_LEVELS = [['de', 'Dễ'], ['tb', 'Trung bình'], ['kho', 'Khó'], ['cuckho', 'Cực khó'], ['xuatsac', 'Xuất sắc']];
+function learnKey(){ return 'hmt-learned-' + ((session && session.uid) || 'guest'); }
+function loadLearned(){ try{ const a = JSON.parse(localStorage.getItem(learnKey()) || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); }catch(e){ return new Set(); } }
+function saveLearned(s){ try{ localStorage.setItem(learnKey(), JSON.stringify([...s].slice(-5000))); }catch(e){} }
+function markLearned(id, ok){ const s = loadLearned(), k = String(id); if(ok) s.add(k); else s.delete(k); saveLearned(s); }
+function learnPool(level, cat){ return questions.filter((q) => (q.difficulty || 'tb') === level && (cat === '__ALL__' || (q.category || 'Khác') === cat)); }
+function renderLearnBox(){
+  const box = document.getElementById('learn-box'); if(!box) return;
+  const learned = loadLearned();
+  const cats = [...new Set(questions.map((q) => q.category || 'Khác'))].sort((a, b) => a.localeCompare(b, 'vi'));
+  if(learnCat !== '__ALL__' && !cats.includes(learnCat)) learnCat = '__ALL__';
+  const lv = LEARN_LEVELS.map(([k, name]) => {
+    const pool = learnPool(k, learnCat); if(!pool.length) return '';
+    const n = pool.filter((q) => learned.has(String(q.id))).length, pct = Math.round(n / pool.length * 100);
+    return `<button type="button" class="learn-lv lv-${k}" onclick="startLearn('${k}')"><b>${name}</b><span class="learn-bar"><i style="width:${pct}%"></i></span><small>Đã thuộc ${n}/${pool.length}</small></button>`;
+  }).join('');
+  box.innerHTML = `<h3>📖 Học</h3>
+    <p>Học theo từng mức độ, <b>không tính giờ</b>. Trả lời xong thấy ngay đáp án và giải thích. Câu đã trả lời đúng được tính là <b>đã thuộc</b>; mỗi lượt ưu tiên câu chưa thuộc. Không tính vào bảng xếp hạng.</p>
+    <label class="learn-cat">Chủ đề <select id="learn-cat" onchange="learnCat=this.value; renderLearnBox()"><option value="__ALL__">Tất cả chủ đề</option>${cats.map((c) => `<option value="${escapeHtml(c)}" ${c === learnCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select></label>
+    <div class="learn-lvs">${lv || '<p>Không có câu hỏi cho chủ đề này.</p>'}</div>`;
+}
+function startLearn(level){
+  const pool = learnPool(level, learnCat);
+  if(!pool.length){ showToast('Không có câu hỏi cho lựa chọn này.'); return; }
+  const count = parseInt(document.getElementById('setup-count').value, 10) || 20;
+  const learned = loadLearned();
+  const fresh = pool.filter((q) => !learned.has(String(q.id))), done = pool.filter((q) => learned.has(String(q.id)));
+  let order = pickQuestions(fresh, Math.min(count, fresh.length));
+  if(order.length < count) order = order.concat(pickQuestions(done, Math.min(count - order.length, done.length)));
+  if(!fresh.length) showToast('Bạn đã thuộc hết mức này 🎉 Lượt này ôn lại câu đã học.');
+  quizLearn = true; learnLevel = level; quizAnon = true; quizReview = true; quizExam = false;
+  quizOrder = order; currentIndex = 0; score = 0; answers = [];
+  document.getElementById('quiz-setup').style.display = 'none';
+  document.getElementById('quiz-empty').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-play').style.display = 'block';
+  renderQuestion();
+}
+function learnReveal(){
+  const q = quizOrder[currentIndex]; const opts = document.querySelectorAll('#options .option');
+  if(!opts.length || opts[0].disabled) return;
+  opts.forEach((o) => { o.disabled = true; }); opts[q.correct].classList.add('correct');
+  answers.push({ id: q.id, question: q.question, options: q.options, chosen: null, correct: q.correct, isCorrect: false, explanation: q.explanation });
+  markLearned(q.id, false); recordWrongAnswer(q.id, false);
+  showExplanationBox(q, false, true);
+  document.getElementById('next-btn').disabled = false; learnRevealBtn(false); saveProgress();
+}
+function learnRevealBtn(on){ const b = document.getElementById('learn-reveal-btn'); if(b) b.style.display = on ? 'inline-block' : 'none'; }
+
 function startQuiz(){
+  quizLearn = false;
   if(questions.length === 0){ backToSetup(); return; }
   const diff = document.getElementById('setup-difficulty').value;
   const count = parseInt(document.getElementById('setup-count').value, 10);
@@ -545,6 +603,7 @@ let timerDuration = QUESTION_TIME;
 function startTimer(duration){
   stopTimer();
   if(quizExam){ examTick(); return; }   // thi thử: chỉ có đồng hồ tổng, không đếm từng câu
+  if(quizLearn){ const l = document.getElementById('q-timer'), b = document.getElementById('timer-bar-fill'); if(l){ l.textContent = '📖 Học · không giờ'; l.classList.remove('timer-warn'); } if(b){ b.style.width = '100%'; b.classList.remove('warn'); } return; }
   timerDuration = duration || QUESTION_TIME;
   timeLeft = timerDuration;
   updateTimerUI();
@@ -585,11 +644,11 @@ function openRelatedDoc(){
   const inp = document.getElementById('doc-search');
   if(inp){ inp.value = relatedDocQ; docSearch(relatedDocQ); inp.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
-function showExplanationBox(q, isCorrect){
+function showExplanationBox(q, isCorrect, force){
   const box = document.getElementById('q-explain-box');
   const text = document.getElementById('q-explain-text');
   const docBtn = document.getElementById('q-doc-btn');
-  if(isCorrect || !q.explanation){ box.classList.remove('show'); text.textContent=''; if(docBtn) docBtn.style.display = 'none'; return; }
+  if((isCorrect && !quizLearn && !force) || !q.explanation){ box.classList.remove('show'); text.textContent=''; if(docBtn) docBtn.style.display = 'none'; return; }
   text.textContent = ' ' + q.explanation;
   relatedDocQ = relatedDocQuery(q);
   if(docBtn) docBtn.style.display = relatedDocQ ? 'inline-block' : 'none';
@@ -620,7 +679,7 @@ function renderQuestion(){
   const myIndex = currentIndex; // chụp lại để đối chiếu khi video kết thúc (tránh tính giờ nhầm câu)
   document.getElementById('q-explain-box').classList.remove('show');
   document.getElementById('q-counter').textContent = `Câu ${currentIndex+1}/${quizOrder.length}`;
-  document.getElementById('q-score-live').textContent = quizExam ? 'Thi · ' + EXAM_LEVELS[examLevel] : `Điểm: ${score}`;
+  document.getElementById('q-score-live').textContent = quizExam ? 'Thi · ' + EXAM_LEVELS[examLevel] : quizLearn ? `Đúng: ${score}` : `Điểm: ${score}`;
   { const rb = document.getElementById('report-btn'); if(rb) rb.style.display = 'none'; }
   document.getElementById('progress-fill').style.width = `${(currentIndex/quizOrder.length)*100}%`;
   document.getElementById('q-cat-tag').textContent = q.category || 'Khác';
@@ -655,7 +714,9 @@ function renderQuestion(){
   document.getElementById('next-btn').disabled = true;
   document.getElementById('next-btn').textContent = (currentIndex === quizOrder.length-1) ? 'Xem kết quả' : 'Câu tiếp theo';
 
-  if(videoEl){
+  learnRevealBtn(quizLearn);
+  if(quizLearn){ startTimer(0); }
+  else if(videoEl){
     // Câu hỏi có video: chưa tính giờ, đợi xem xong video mới bắt đầu đếm ngược.
     stopTimer();
     timeLeft = 0; timerDuration = 1;
@@ -685,9 +746,9 @@ function selectAnswer(idx){
   else{ opts[idx].classList.add(isCorrect ? 'correct' : 'wrong'); if(!isCorrect){ opts[q.correct].classList.add('correct'); } }
   if(isCorrect) score++;
   answers.push({ id: q.id, question: q.question, options: q.options, chosen: idx, correct: q.correct, isCorrect, explanation: q.explanation });
-  recordWrongAnswer(q.id, isCorrect); recordStat(q, isCorrect); saveProgress();
+  recordWrongAnswer(q.id, isCorrect); recordStat(q, isCorrect); if(quizLearn){ markLearned(q.id, isCorrect); learnRevealBtn(false); } saveProgress();
   try{ navigator.vibrate && navigator.vibrate(isCorrect ? 20 : [40, 40, 40]); }catch(e){}
-  document.getElementById('q-score-live').textContent = quizExam ? 'Thi · ' + EXAM_LEVELS[examLevel] : `Điểm: ${score}`;
+  document.getElementById('q-score-live').textContent = quizExam ? 'Thi · ' + EXAM_LEVELS[examLevel] : quizLearn ? `Đúng: ${score}` : `Điểm: ${score}`;
   document.getElementById('next-btn').disabled = false;
   if(quizExam){ document.getElementById('q-explain-box').classList.remove('show'); } else showExplanationBox(q, isCorrect);
   const rb = document.getElementById('report-btn'); if(rb) rb.style.display = quizExam ? 'none' : 'inline-block';
@@ -740,7 +801,8 @@ function renderReview(){
 function toggleReviewAll(){ reviewAll = !reviewAll; renderReview(); }
 
 let lastWasExam = false;
-function retryLast(){ if(lastWasExam) startExam(examLevel); else startQuiz(); }
+let lastWasLearn = false;
+function retryLast(){ if(lastWasLearn) startLearn(learnLevel); else if(lastWasExam) startExam(examLevel); else startQuiz(); }
 function showResult(){
   clearProgress();
   stopTimer(); const wasExam = quizExam; stopExamTimer();
@@ -765,7 +827,7 @@ function showResult(){
   else if(pct >= 50) msg = `Khá ổn, ${session.name}, cố gắng thêm nhé.`;
   else msg = `${session.name} cần ôn lại thêm một chút.`;
   const eb = document.getElementById('exam-break'); if(eb) eb.innerHTML = '';
-  lastWasExam = wasExam;
+  lastWasExam = wasExam; const wasLearn = quizLearn; lastWasLearn = wasLearn; quizLearn = false; learnRevealBtn(false);
   if(wasExam){
     const ex = examScore(), g = examGrade(ex.score);
     document.getElementById('result-fraction').textContent = fmtScore(ex.score);
@@ -775,11 +837,16 @@ function showResult(){
     if(eb) eb.innerHTML = ['de', 'tb', 'kho'].filter((k) => ex.by[k].n).map((k) => `<div class="eb-row"><span>${EXAM_TIER_NAME[k]} <small>(${EXAM_POINTS[k].toString().replace('.', ',')} đ/câu)</small></span><span class="eb-bar"><i style="width:${Math.round(ex.by[k].c / ex.by[k].n * 100)}%"></i></span><b>${ex.by[k].c}/${ex.by[k].n}</b></div>`).join('');
     if(ex.score >= 8) launchConfetti();
     if(window.Exam) Exam.submit({ exam: examLevel, score: ex.score, correct: ex.correct, total: ex.total, dur: Math.max(0, Math.round((Date.now() - examStartedAt) / 1000)), anon: quizAnon });
+  } else if(wasLearn){
+    const lvName = (LEARN_LEVELS.find((x) => x[0] === learnLevel) || ['', ''])[1];
+    const pool = learnPool(learnLevel, learnCat), learned = loadLearned(), n = pool.filter((q) => learned.has(String(q.id))).length;
+    document.getElementById('result-msg').textContent = `📖 Học mức ${lvName}: đúng ${score}/${total} câu · đã thuộc ${n}/${pool.length} câu của mức này`;
   } else document.getElementById('result-msg').textContent = `${msg} (${pct}%)`;
 
   reviewAll = false; renderReview();
 
   if(wasExam){ /* điểm thi ghi vào bảng điểm thi riêng (exam.js) */ }
+  else if(wasLearn){ /* chế độ học: không ghi bảng xếp hạng */ }
   else if(quizReview){ showToast('Lượt ôn câu sai không tính vào bảng xếp hạng.'); }
   else submitLeaderboardEntry({
     name: session.name,

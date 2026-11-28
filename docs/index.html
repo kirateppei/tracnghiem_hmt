@@ -954,6 +954,18 @@ html{ scroll-behavior:smooth; }
 }
 </style>
 <style id="ui-v3">
+  .learn-box{ margin-top:16px; padding:16px; border-radius:20px; border:2px solid transparent; background:linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(120deg,#22C58B,#2E9BFF,#6B3FD8) border-box; display:grid; gap:10px; }
+  .learn-box h3{ margin:0; font-size:1.05rem; color:var(--card-ink); }
+  .learn-box p{ margin:0; font-size:.82rem; color:#7a7590; line-height:1.5; }
+  .learn-cat{ display:flex; align-items:center; gap:8px; font-size:.85rem; font-weight:700; color:var(--card-ink); }
+  .learn-cat select{ flex:1; min-width:0; font:inherit; font-weight:400; padding:8px 10px; border-radius:12px; border:1.5px solid var(--line); background:transparent; color:inherit; }
+  .learn-lvs{ display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px; }
+  .learn-lv{ text-align:left; display:grid; gap:5px; padding:10px 12px; border-radius:14px; border:1.5px solid var(--line); background:transparent; color:var(--card-ink); font:inherit; cursor:pointer; }
+  .learn-lv:hover{ border-color:#2E9BFF; }
+  .learn-lv b{ font-size:.95rem; } .learn-lv small{ font-size:.74rem; color:#7a7590; }
+  .learn-bar{ height:6px; border-radius:99px; background:rgba(127,127,127,.18); overflow:hidden; } .learn-bar i{ display:block; height:100%; background:linear-gradient(90deg,#22C58B,#2E9BFF); }
+  .lv-de b{ color:#16a36d; } .lv-tb b{ color:#c98a00; } .lv-kho b{ color:#e0533f; } .lv-cuckho b{ color:#b02a7a; } .lv-xuatsac b{ color:#6B3FD8; }
+
   .exam-box{ margin-top:16px; padding:16px; border-radius:20px; border:2px solid transparent; background:linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(120deg,#6B3FD8,#FF4F8B,#FF9A3C) border-box; display:grid; gap:10px; }
   .exam-box h3{ margin:0; font-size:1.05rem; color:var(--card-ink); }
   .exam-box p{ margin:0; font-size:.82rem; color:#7a7590; }
@@ -1310,6 +1322,7 @@ body:has(#view-games.gm-fs) #mascot, body:has(#gm-runner-full) #mascot{ display:
       <button id="btn-star-review" class="secondary" style="width:100%; margin-top:8px; display:none;" onclick="startStarReview()">⭐ Ôn câu đã đánh dấu</button>
       <button id="btn-review-wrong" class="secondary" style="width:100%; margin-top:8px; display:none;" onclick="startWrongReview()">🔁 Ôn lại câu đã sai</button>
       <p class="setup-hint" id="setup-total-hint"></p>
+      <div class="learn-box" id="learn-box"></div>
       <div class="exam-box" id="exam-box"></div>
       <details class="stats-panel" id="stats-panel"><summary>📈 Tiến độ của bạn</summary><div id="stats-body"></div></details>
       <details class="stats-panel" id="remind-panel"><summary>🔔 Nhắc học mỗi ngày</summary><div id="remind-body"></div></details>
@@ -1340,6 +1353,7 @@ body:has(#view-games.gm-fs) #mascot, body:has(#gm-runner-full) #mascot{ display:
       <div class="quiz-footer">
         <button class="ghost" onclick="confirmFinishEarly()">Kết thúc sớm</button>
         <button class="ghost" id="report-btn" style="display:none" onclick="openReport(quizOrder[currentIndex])">⚑ Báo lỗi</button>
+        <button class="ghost" id="learn-reveal-btn" style="display:none" onclick="learnReveal()">💡 Xem đáp án</button>
         <button class="primary" id="next-btn" disabled onclick="nextQuestion()">Câu tiếp theo</button>
       </div>
     </div>
@@ -1661,20 +1675,20 @@ body:has(#view-games.gm-fs) #mascot, body:has(#gm-runner-full) #mascot{ display:
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="version.js?v=7b954c18c2"></script>
-<script src="firebase-config.js?v=7b954c18c2"></script>
-<script src="questions.js?v=7b954c18c2"></script>
-<script src="music.js?v=7b954c18c2"></script>
-<script src="inverters.js?v=7b954c18c2"></script>
-<script src="drawings.js?v=7b954c18c2"></script>
-<script src="games.js?v=7b954c18c2"></script>
-<script src="app.js?v=7b954c18c2"></script>
-<script src="leaderboard.js?v=7b954c18c2"></script>
-<script src="auth.js?v=7b954c18c2"></script>
-<script src="update.js?v=7b954c18c2"></script>
-<script src="mascot.js?v=7b954c18c2"></script>
-  <script src="reminder.js?v=7b954c18c2"></script>
-  <script src="khachle.js?v=7b954c18c2"></script>
-  <script src="exam.js?v=7b954c18c2"></script>
+<script src="version.js?v=63a0f4adbf"></script>
+<script src="firebase-config.js?v=63a0f4adbf"></script>
+<script src="questions.js?v=63a0f4adbf"></script>
+<script src="music.js?v=63a0f4adbf"></script>
+<script src="inverters.js?v=63a0f4adbf"></script>
+<script src="drawings.js?v=63a0f4adbf"></script>
+<script src="games.js?v=63a0f4adbf"></script>
+<script src="app.js?v=63a0f4adbf"></script>
+<script src="leaderboard.js?v=63a0f4adbf"></script>
+<script src="auth.js?v=63a0f4adbf"></script>
+<script src="update.js?v=63a0f4adbf"></script>
+<script src="mascot.js?v=63a0f4adbf"></script>
+  <script src="reminder.js?v=63a0f4adbf"></script>
+  <script src="khachle.js?v=63a0f4adbf"></script>
+  <script src="exam.js?v=63a0f4adbf"></script>
 </body>
 </html>

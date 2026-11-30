@@ -1,7 +1,7 @@
 {
-  "version": "bc36277468",
-  "date": "2026-11-28T05:19:40Z",
-  "notes": "Phần Học thành mục riêng trên thanh menu",
+  "version": "3a9341c9b3",
+  "date": "2026-11-30T08:27:52Z",
+  "notes": "Lọc câu lý thuyết trùng lặp, thêm câu hỏi hiện trường",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

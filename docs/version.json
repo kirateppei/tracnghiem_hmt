@@ -1,7 +1,7 @@
 {
-  "version": "3a9341c9b3",
-  "date": "2026-11-30T08:27:52Z",
-  "notes": "Lọc câu lý thuyết trùng lặp, thêm câu hỏi hiện trường",
+  "version": "35b8e01243",
+  "date": "2026-11-30T09:09:17Z",
+  "notes": "Thêm 45 câu thực tế (Gemini hỗ trợ, đã kiểm tra) và 17 câu chính sách pháp luật",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

@@ -1768,9 +1768,56 @@ function ccTypeChange(){
   document.getElementById('cc-pf-row').style.display = t === 'dc' ? 'none' : '';
   calcCable();
 }
+/* Ước tính hoàn vốn theo biểu giá điện 5 bậc (từ 01/11/2026) và bảng gói Hybrid HMT */
+const PRICE_TIERS = [[100, 1901], [100, 2289], [200, 2894], [300, 3456], [Infinity, 3844]];   // kWh mỗi bậc, đ/kWh chưa VAT
+const HMT_PACKS = [['01', 79, 4.375, 16], ['02', 87, 6.25, 16], ['03', 97, 8.75, 16], ['04', 125, 10, 21.5], ['05', 133, 11.25, 21.5], ['06', 172, 13.75, 37]];
+function elecBill(kwh, vat){ let s = 0, r = Math.max(0, kwh); for(const [n, pr] of PRICE_TIERS){ const u = Math.min(r, n); s += u * pr; r -= u; if(r <= 0) break; } return s * (1 + vat); }
+function kwhFromBill(b, vat){ let lo = 0, hi = 20000; for(let i = 0; i < 60; i++){ const m = (lo + hi) / 2; if(elecBill(m, vat) < b) lo = m; else hi = m; } return lo; }
+function paybackOf(billVnd, kwp, priceVnd, yld, vat, use){
+  const cons = kwhFromBill(billVnd, vat);
+  const prod = kwp * yld / 12 * 0.92;                 // trừ ~8% hao hụt sạc xả pin
+  const used = Math.min(prod, cons * use);
+  const save = billVnd - elecBill(cons - used, vat);
+  return { cons, prod, used, save, years: save > 0 ? priceVnd / (save * 12) : Infinity };
+}
+function tierOf(kwh){ let acc = 0; for(let i = 0; i < PRICE_TIERS.length; i++){ acc += PRICE_TIERS[i][0]; if(kwh <= acc) return i + 1; } return 5; }
+function calcPayback(){
+  const out = document.getElementById('pb-out'); if(!out) return;
+  const bill = numVal('pb-bill') * 1e6, yld = numVal('pb-yld'), vat = numVal('pb-vat') / 100, use = numVal('pb-use') / 100;
+  const sel = document.getElementById('pb-pack').value;
+  document.getElementById('pb-custom').style.display = sel === 'custom' ? 'contents' : 'none';
+  if([bill, yld, vat, use].some(isNaN) || bill <= 0 || yld <= 0 || use <= 0){ out.innerHTML = '<p class="form-hint">Nhập đủ các giá trị để tính.</p>'; return; }
+  const cons = kwhFromBill(bill, vat);
+  // gói gợi ý: gói nhỏ nhất có sản lượng gần đủ nhu cầu, nếu không thì gói lớn nhất
+  const sugg = HMT_PACKS.find((g) => g[2] * yld / 12 * 0.92 >= cons * use * 0.85) || HMT_PACKS[HMT_PACKS.length - 1];
+  let pack = sel === 'auto' ? sugg : HMT_PACKS.find((g) => g[0] === sel);
+  let kwp, price, name;
+  if(sel === 'custom'){ kwp = numVal('pb-kwp'); price = numVal('pb-price'); name = 'Hệ tự nhập'; if([kwp, price].some(isNaN) || kwp <= 0 || price <= 0){ out.innerHTML = '<p class="form-hint">Nhập công suất và giá hệ thống.</p>'; return; } }
+  else { kwp = pack[2]; price = pack[1]; name = `Gói ${pack[0]} (${fmtN(pack[2], 3)} kWp · pin ${fmtN(pack[3], 1)} kWh)`; }
+  const r = paybackOf(bill, kwp, price * 1e6, yld, vat, use);
+  const yrs = isFinite(r.years) ? fmtN(r.years, 1) + ' năm' : '—';
+  const rows = HMT_PACKS.map((g) => { const x = paybackOf(bill, g[2], g[1] * 1e6, yld, vat, use); return `<tr${g === pack && sel !== 'custom' ? ' class="pb-on"' : ''}><td>${g[0]}</td><td>${fmtN(g[2], 2)}</td><td>${g[1]}</td><td>${fmtN(x.save / 1e6, 2)}</td><td><b>${isFinite(x.years) ? fmtN(x.years, 1) : '—'}</b></td></tr>`; }).join('');
+  out.innerHTML = `
+    <div class="calc-line">Điện tiêu thụ ước tính: <b>${fmtN(cons, 0)} kWh/tháng</b> (phần cuối ở bậc ${tierOf(cons)})</div>
+    <div class="calc-line">${name}: sản lượng ~<b>${fmtN(r.prod, 0)} kWh/tháng</b>, dùng được ~${fmtN(r.used, 0)} kWh</div>
+    <div class="calc-line">Tiết kiệm ước tính: <b>${fmtN(r.save / 1e6, 2)} triệu/tháng</b> · ${fmtN(r.save * 12 / 1e6, 1)} triệu/năm${sel === 'auto' ? ` · gói gợi ý theo nhu cầu: <b>${sugg[0]}</b>` : ''}</div>
+    <div class="calc-res ${r.years <= 4 ? 'ok' : 'warn'}">Hoàn vốn ước tính: <b>${yrs}</b> (giá ${fmtN(price, 0)} triệu)</div>
+    <div class="pb-tbl-wrap"><table class="pb-tbl"><tr><th>Gói</th><th>kWp</th><th>Giá (tr)</th><th>Tiết kiệm/tháng (tr)</th><th>Hoàn vốn (năm)</th></tr>${rows}</table></div>
+    <p class="form-hint">Cách tính: quy tiền điện ra kWh theo giá 5 bậc từ 01/11/2026 (cộng VAT), sản lượng trừ ~8% hao hụt sạc xả pin, giả sử khách dùng tối đa ${fmtN(use * 100, 0)}% nhu cầu bằng điện mặt trời, không tính tiền bán điện dư. Chưa tính chi phí thay pin lưu trữ sau khoảng 10 năm, mùa mưa, mái bị che bóng. Đây là số ước tính để tư vấn, không phải cam kết.</p>`;
+}
 function calcField(id, label, val, step){ return `<label class="calc-f"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" step="${step || 'any'}" value="${val}"></label>`; }
 function toolsHtml(){
   return `
+  <div class="card calc-card">
+    <div class="st-title" style="margin-top:0;">💰 Ước tính tiết kiệm và hoàn vốn (gói Hybrid HMT)</div>
+    <div class="calc-grid" oninput="calcPayback()" onchange="calcPayback()">
+      ${calcField('pb-bill', 'Tiền điện hằng tháng (triệu đ)', 3)}
+      <label class="calc-f"><span>Gói</span><select id="pb-pack"><option value="auto">Tự gợi ý theo tiền điện</option>${HMT_PACKS.map((g) => `<option value="${g[0]}">Gói ${g[0]} · ${fmtN(g[2], 3)} kWp · ${g[1]} tr</option>`).join('')}<option value="custom">Tự nhập công suất và giá</option></select></label>
+      <span id="pb-custom" style="display:none;">${calcField('pb-kwp', 'Công suất (kWp)', 5)}${calcField('pb-price', 'Giá hệ thống (triệu đ)', 80)}</span>
+      ${calcField('pb-yld', 'Sản lượng (kWh/kWp/năm)', 1350)}${calcField('pb-vat', 'VAT tiền điện (%)', 8)}${calcField('pb-use', 'Tỉ lệ nhu cầu dùng bằng điện mặt trời (%)', 90)}
+    </div>
+    <div id="pb-out" class="calc-out"></div>
+  </div>
   <div class="card calc-card">
     <div class="st-title" style="margin-top:0;">🔌 Số tấm pin tối đa / tối thiểu trên một chuỗi</div>
     <div class="calc-grid" oninput="calcString()">
@@ -1906,7 +1953,7 @@ const TOC_SECTIONS = [
       ${inverterListHtml()}`
   },
   {
-    id: 'tools', title: 'Công cụ tính nhanh', sub: 'Số tấm mỗi chuỗi · tỉ lệ DC/AC · CB và sụt áp dây',
+    id: 'tools', title: 'Công cụ tính nhanh', sub: 'Hoàn vốn gói Hybrid · số tấm mỗi chuỗi · tỉ lệ DC/AC · CB và sụt áp dây',
     body: () => toolsHtml(),
   },
   {
@@ -1965,7 +2012,7 @@ function toggleTocSection(id){
       inner.innerHTML = section.body();
       inner.dataset.rendered = '1';
       if(id === 'drawings') filterDrawings('');
-      if(id === 'tools'){ calcString(); calcDcAc(); calcCable(); }
+      if(id === 'tools'){ calcPayback(); calcString(); calcDcAc(); calcCable(); }
       if(id === 'checklist') ckUpdate();
     }
     const body = document.getElementById('toc-body-' + id);

@@ -1,7 +1,7 @@
 {
-  "version": "35b8e01243",
-  "date": "2026-11-30T09:09:17Z",
-  "notes": "Thêm 45 câu thực tế (Gemini hỗ trợ, đã kiểm tra) và 17 câu chính sách pháp luật",
+  "version": "9734ff261a",
+  "date": "2026-11-30T21:20:24Z",
+  "notes": "Thêm 11 câu hỏi tư vấn giá gói Hybrid HMT",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

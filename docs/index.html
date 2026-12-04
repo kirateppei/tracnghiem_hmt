@@ -954,6 +954,15 @@ html{ scroll-behavior:smooth; }
 }
 </style>
 <style id="ui-v3">
+  .pg-kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0; }
+  .pg-kpis div, .pg-mine div{ background:var(--glass, rgba(255,255,255,.08)); border-radius:12px; padding:8px 6px; text-align:center; display:flex; flex-direction:column; gap:2px; }
+  .pg-kpis b{ font-size:1.05rem; font-variant-numeric:tabular-nums; } .pg-kpis small, .pg-mine small{ font-size:.72rem; opacity:.8; }
+  .pg-mine{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } .pg-mine b{ font-size:1.1rem; }
+  .pg-chart{ display:flex; align-items:flex-end; gap:2px; height:90px; margin:6px 0 12px; }
+  .pg-chart span{ flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; min-width:0; }
+  .pg-chart i{ display:block; width:100%; max-width:26px; min-height:2px; border-radius:4px 4px 0 0; background:linear-gradient(180deg,#FFB547,#FF7A3C); }
+  .pg-chart small{ font-size:.62rem; opacity:.75; height:14px; }
+  .pg-tbl td{ white-space:nowrap; }
   .pb-tbl-wrap{ overflow-x:auto; margin:8px 0; }
   .pb-tbl{ width:100%; border-collapse:collapse; font-size:.8rem; font-variant-numeric:tabular-nums; }
   .pb-tbl th, .pb-tbl td{ padding:5px 6px; border-bottom:1px solid rgba(127,127,127,.25); text-align:right; }
@@ -1393,6 +1402,7 @@ body:has(#view-games.gm-fs) #mascot, body:has(#gm-runner-full) #mascot{ display:
   <!-- HỌC: chọn chủ đề và mức độ, không tính giờ (bài học chạy trong khung làm bài) -->
   <section id="view-learn" class="view">
     <div class="card learn-box" id="learn-box"></div>
+    <div class="card learn-box" id="prog-mine" style="margin-top:12px;"></div>
   </section>
 
   <section id="view-leaderboard" class="view">
@@ -1468,6 +1478,7 @@ body:has(#view-games.gm-fs) #mascot, body:has(#gm-runner-full) #mascot{ display:
     </div>
     <div class="manage-header"><span id="acc-count">0 tài khoản</span></div>
     <div id="acc-list"></div>
+    <div class="card" style="margin-top:14px;"><div class="st-title" style="margin-top:0;">📈 Tiến độ học bài của thành viên</div><div id="prog-admin"></div></div>
     <div class="card" style="margin-top:14px;"><div class="st-title" style="margin-top:0;">📣 Báo lỗi câu hỏi từ nhân viên</div><div id="rp-list"></div></div>
   </section>
 
@@ -1678,20 +1689,21 @@ body:has(#view-games.gm-fs) #mascot, body:has(#gm-runner-full) #mascot{ display:
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="version.js?v=9e4bd96790"></script>
-<script src="firebase-config.js?v=9e4bd96790"></script>
-<script src="questions.js?v=9e4bd96790"></script>
-<script src="music.js?v=9e4bd96790"></script>
-<script src="inverters.js?v=9e4bd96790"></script>
-<script src="drawings.js?v=9e4bd96790"></script>
-<script src="games.js?v=9e4bd96790"></script>
-<script src="app.js?v=9e4bd96790"></script>
-<script src="leaderboard.js?v=9e4bd96790"></script>
-<script src="auth.js?v=9e4bd96790"></script>
-<script src="update.js?v=9e4bd96790"></script>
-<script src="mascot.js?v=9e4bd96790"></script>
-  <script src="reminder.js?v=9e4bd96790"></script>
-  <script src="khachle.js?v=9e4bd96790"></script>
-  <script src="exam.js?v=9e4bd96790"></script>
+<script src="version.js?v=3827bc41a9"></script>
+<script src="firebase-config.js?v=3827bc41a9"></script>
+<script src="questions.js?v=3827bc41a9"></script>
+<script src="music.js?v=3827bc41a9"></script>
+<script src="inverters.js?v=3827bc41a9"></script>
+<script src="drawings.js?v=3827bc41a9"></script>
+<script src="games.js?v=3827bc41a9"></script>
+<script src="app.js?v=3827bc41a9"></script>
+<script src="leaderboard.js?v=3827bc41a9"></script>
+<script src="auth.js?v=3827bc41a9"></script>
+<script src="update.js?v=3827bc41a9"></script>
+<script src="mascot.js?v=3827bc41a9"></script>
+  <script src="reminder.js?v=3827bc41a9"></script>
+  <script src="khachle.js?v=3827bc41a9"></script>
+  <script src="exam.js?v=3827bc41a9"></script>
+  <script src="progress.js?v=3827bc41a9"></script>
 </body>
 </html>

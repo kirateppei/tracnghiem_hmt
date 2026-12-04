@@ -125,9 +125,9 @@ function switchTab(name){
   });
   if(name === 'manage'){ manageRenderLimit = 30; renderManage(); }
   if(name === 'quiz') backToSetup();
-  if(name === 'learn'){ quizLearn = false; renderLearnBox(); }
+  if(name === 'learn'){ quizLearn = false; renderLearnBox(); if(window.Progress) Progress.renderMine(); }
   if(name === 'leaderboard') renderLeaderboard();
-  if(name === 'accounts'){ renderAccounts(); renderReports(); }
+  if(name === 'accounts'){ renderAccounts(); renderReports(); if(window.Progress) Progress.renderAdmin(); }
   if(name === 'games' && window.renderGames) window.renderGames();
 }
 document.querySelectorAll('nav.tabs button').forEach(b=>{
@@ -516,7 +516,7 @@ const LEARN_LEVELS = [['de', 'Dễ'], ['tb', 'Trung bình'], ['kho', 'Khó']];
 function learnKey(){ return 'hmt-learned-' + ((session && session.uid) || 'guest'); }
 function loadLearned(){ try{ const a = JSON.parse(localStorage.getItem(learnKey()) || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); }catch(e){ return new Set(); } }
 function saveLearned(s){ try{ localStorage.setItem(learnKey(), JSON.stringify([...s].slice(-5000))); }catch(e){} }
-function markLearned(id, ok){ const s = loadLearned(), k = String(id); if(ok) s.add(k); else s.delete(k); saveLearned(s); }
+function markLearned(id, ok){ const s = loadLearned(), k = String(id); if(ok && !s.has(k) && window.Progress) Progress.learned(); if(ok) s.add(k); else s.delete(k); saveLearned(s); }
 function learnPool(level, cat){ return questions.filter((q) => (q.difficulty || 'tb') === level && (cat === '__ALL__' || (q.category || 'Khác') === cat)); }
 function renderLearnBox(){
   const box = document.getElementById('learn-box'); if(!box) return;
@@ -557,7 +557,7 @@ function learnReveal(){
   if(!opts.length || opts[0].disabled) return;
   opts.forEach((o) => { o.disabled = true; }); opts[q.correct].classList.add('correct');
   answers.push({ id: q.id, question: q.question, options: q.options, chosen: null, correct: q.correct, isCorrect: false, explanation: q.explanation });
-  markLearned(q.id, false); recordWrongAnswer(q.id, false);
+  markLearned(q.id, false); recordWrongAnswer(q.id, false); if(window.Progress) Progress.answer('learn', false);
   showExplanationBox(q, false, true);
   document.getElementById('next-btn').disabled = false; learnRevealBtn(false); saveProgress();
 }
@@ -748,7 +748,7 @@ function selectAnswer(idx){
   else{ opts[idx].classList.add(isCorrect ? 'correct' : 'wrong'); if(!isCorrect){ opts[q.correct].classList.add('correct'); } }
   if(isCorrect) score++;
   answers.push({ id: q.id, question: q.question, options: q.options, chosen: idx, correct: q.correct, isCorrect, explanation: q.explanation });
-  recordWrongAnswer(q.id, isCorrect); recordStat(q, isCorrect); if(quizLearn){ markLearned(q.id, isCorrect); learnRevealBtn(false); } saveProgress();
+  recordWrongAnswer(q.id, isCorrect); recordStat(q, isCorrect); if(window.Progress) Progress.answer(quizExam ? 'exam' : quizLearn ? 'learn' : 'quiz', isCorrect); if(quizLearn){ markLearned(q.id, isCorrect); learnRevealBtn(false); } saveProgress();
   try{ navigator.vibrate && navigator.vibrate(isCorrect ? 20 : [40, 40, 40]); }catch(e){}
   document.getElementById('q-score-live').textContent = quizExam ? 'Thi · ' + EXAM_LEVELS[examLevel] : quizLearn ? `Đúng: ${score}` : `Điểm: ${score}`;
   document.getElementById('next-btn').disabled = false;
@@ -829,6 +829,7 @@ function showResult(){
   else if(pct >= 50) msg = `Khá ổn, ${session.name}, cố gắng thêm nhé.`;
   else msg = `${session.name} cần ôn lại thêm một chút.`;
   const eb = document.getElementById('exam-break'); if(eb) eb.innerHTML = '';
+  if(window.Progress) setTimeout(() => Progress.flush(), 1500);
   lastWasExam = wasExam; const wasLearn = quizLearn; lastWasLearn = wasLearn; quizLearn = false; learnRevealBtn(false);
   if(wasExam){
     const ex = examScore(), g = examGrade(ex.score);

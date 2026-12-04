@@ -1,7 +1,7 @@
 {
-  "version": "9e4bd96790",
-  "date": "2026-11-30T21:51:05Z",
-  "notes": "Thêm công cụ ước tính hoàn vốn gói Hybrid và 8 câu hỏi tư vấn hoàn vốn",
+  "version": "3827bc41a9",
+  "date": "2026-12-04T00:37:22Z",
+  "notes": "Báo cáo tiến độ học bài theo ngày, tuần, tháng",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

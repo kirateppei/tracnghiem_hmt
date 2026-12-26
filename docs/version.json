@@ -1,7 +1,7 @@
 {
-  "version": "bb59b90672",
-  "date": "2026-12-26T03:04:57Z",
-  "notes": "Sửa chữ Ngày / Tuần / Tháng bị trắng trong báo cáo tiến độ học",
+  "version": "337f216906",
+  "date": "2026-12-26T03:41:13Z",
+  "notes": "Thêm 500 câu hỏi mới (200 Dễ, 200 Trung bình, 100 Khó); cập nhật câu luật về nơi gửi thông báo lắp điện mặt trời",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

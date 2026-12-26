@@ -20,3 +20,9 @@ Hình là mô phỏng, không phải ảnh chụp thật. Có ảnh/video thật
 ## hq230–hq239: máy đo cách điện Hioki IR4053, đo kiểm tại biến tần, đào rãnh, Huawei đang vận hành, đo AC (`site_q2.py`; đã làm mờ mặt người, GPS, bản đồ, cắt dấu thời gian).
 ## hq240–hq305: 66 câu từ ảnh công trình thật (`site_q3.py`): phòng biến tần, tủ điện, MBA, hệ Solis hybrid, tủ gom chuỗi, Sungrow + app, đầu MC4 cháy/nứt, tấm pin vỡ/cháy, phát quang, đo cách điện, đo nhiệt. Đã làm mờ mặt người, GPS, bản đồ, dấu thời gian/địa điểm; bỏ ảnh trùng.
 ## hq306–hq329: 24 câu tư vấn khách hàng từ bộ poster 7 ngày của HMT (`sale_q.py`): giá điện bậc thang từ 01/11/2026, chọn kWp theo kWh/tháng, quy trình 4 bước, bán 50% điện dư, hòa lưới vs hybrid, 5 hiểu lầm, bảo hành 10 năm và cú pháp SOLAR.
+
+## hq457–hq956: 500 câu mới (26/12/2026) – 200 Dễ, 200 Trung bình, 100 Khó
+- Nội dung ở `bank500/*.txt` (`de*` = Dễ, `tb*` = Trung bình, `kho*` = Khó). Mỗi dòng: `câu hỏi|đáp án đúng|sai 1|sai 2|sai 3|giải thích`, dòng `@…` là danh mục.
+- `build500.py`: chạy không có `--write` để xem các cặp nghi trùng (so với ngân hàng cũ và giữa các câu mới, tính cả đáp án) và thống kê độ dài đáp án; thêm `--write` mới ghi vào `docs/questions.js` (đã chạy một lần, chạy lại sẽ thêm trùng).
+- Câu pháp luật lấy từ tra cứu web (QCVN 25:2025/BCT, Nghị định 62/2025, 58/2025, 243/2026, Quyết định 768/QĐ-TTg); quy định hay đổi nên cần rà định kỳ.
+- Đáp án đúng chỉ là đáp án dài nhất ở khoảng 25% số câu, để không đoán được theo độ dài.

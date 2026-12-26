@@ -1,0 +1,29 @@
+@Lắp đặt
+Vì sao phải đeo găng tay khi cầm khung nhôm, tôn mới cắt?|Mép kim loại sắc dễ cắt vào tay|Để tay khỏi dính sơn|Để cầm được chặt điện thoại|Để tấm pin không bị lạnh|Găng chống cắt dùng khi cầm vật sắc. Khi làm phần điện phải đổi sang găng cách điện.
+Bao bì, xốp, dây đai của tấm pin sau khi lắp xong nên làm gì?|Thu gom mang đi, không để lại nhà khách|Nhét xuống dưới dàn pin|Đốt trước cổng nhà khách|Xếp gọn sau tủ điện để dành khi cần tháo dỡ|Rác nhét dưới dàn pin rất dễ bắt cháy và cản gió làm mát.
+Trước khi khoan tường nhà khách, cần hỏi hoặc dò điều gì?|Có dây điện, ống nước âm tường hay không|Tường được sơn năm nào|Tường quay hướng nào|Tường có đủ dày để giấu dây điện của biến tần|Khoan trúng dây điện hoặc ống nước vừa nguy hiểm vừa phải đền bù.
+@Tấm pin quang điện
+Tấm pin mặt trời có hoạt động được khi trời lạnh nhưng có nắng không?|Có, còn hiệu quả hơn khi trời nóng|Không, phải trên 30 °C mới chạy|Không, tấm pin sẽ đóng băng|Có, nhưng chỉ phát điện AC|Tấm pin cần ánh sáng, không cần nóng. Vùng lạnh như Đà Lạt có nắng vẫn cho sản lượng tốt.
+Số 'VOC', 'ISC', 'VMP', 'IMP' của tấm pin tìm thấy ở đâu?|Nhãn thông số dán ở mặt sau tấm|Trên hóa đơn tiền điện|Trên mặt kính phía trước|Trong app thời tiết|Nhãn mặt sau và tài liệu kỹ thuật (datasheet) ghi đủ các thông số này.
+@Pin lưu trữ
+Để kéo dài tuổi thọ, nên tránh để pin lưu trữ ở tình trạng nào quá lâu?|Cạn kiệt hoàn toàn|Còn khoảng một nửa|Ở trong phòng mát|Có dán nhãn cảnh báo|Pin để cạn lâu ngày có thể tụt áp sâu, không sạc lại được.
+Khi mất điện, muốn pin lưu trữ dùng được lâu hơn thì nên làm gì?|Tắt bớt thiết bị không cần thiết|Bật hết thiết bị cho pin nóng|Rút dây tiếp địa của pin|Mở cửa phòng đặt pin|Thời gian dùng phụ thuộc lượng điện tiêu thụ: dùng ít thì pin kéo dài hơn.
+@Biến tần
+Biến tần nối WiFi nhà khách để làm gì?|Gửi dữ liệu lên app giám sát|Tăng công suất phát điện|Làm mát máy|Thay cho dây điện AC|Mất WiFi thì máy vẫn phát điện bình thường, chỉ là app không cập nhật.
+Trẻ em, vật nuôi có thể chạm tới biến tần thì nên làm gì?|Lắp cao vừa tầm người lớn hoặc có rào, tủ che thoáng|Trùm mền kín máy|Tắt máy ban ngày|Đặt máy sát sàn nhà, phía sau cánh cửa để trẻ không nhìn thấy|Vỏ máy có thể nóng khi chạy, dây và công tắc cũng không nên để trẻ nghịch.
+@An toàn điện
+Nơi đặt tủ điện, biến tần có được dùng làm chỗ chứa xăng, sơn, giấy vụn không?|Không, phải để trống và tránh vật dễ cháy|Được, nếu đậy nắp kín|Được, nếu để ban đêm|Được, nếu tủ điện có cửa và luôn được khóa kín|Chỉ cần một tia lửa điện nhỏ là có thể bắt cháy đồ xung quanh.
+Dây điện trên công trường bị tróc vỏ hở lõi đồng, việc nên làm là gì?|Cắt điện, thay dây khác|Tránh chạm vào và dùng tiếp|Lấy giấy gói lại|Ngâm vào nước cho nguội|Dây hở lõi chạm vào mái tôn có thể làm cả mái nhiễm điện.
+Đang đứng trên mái mà thấy chóng mặt, hoa mắt thì làm gì?|Ngồi xuống, giữ chắc, gọi đồng đội hỗ trợ xuống|Cố làm nốt cho xong|Chạy nhanh xuống thang|Men theo mép mái ra chỗ có gió mát rồi nghỉ một lúc|Đi lại khi chóng mặt rất dễ ngã, hãy ngồi thấp xuống trước.
+@Dụng cụ đo lường
+Đồng hồ đo góc (inclinometer) hoặc app đo nghiêng dùng để đo gì trên mái?|Độ dốc của mái|Chiều dài xà gồ|Độ dày lớp tôn|Tốc độ gió|Biết độ dốc mái để tính góc nghiêng tấm pin và chọn biện pháp an toàn.
+@Đấu nối lưới điện
+Cầu dao, aptomat cấp cho hệ điện mặt trời nên được dán nhãn thế nào?|Ghi rõ là nguồn điện mặt trời|Không cần dán gì|Ghi tên chủ nhà|Ghi tên hãng và giá của aptomat|Người sửa điện sau này sẽ biết tủ có thêm một nguồn điện nữa ngoài lưới.
+Biến tần 3 pha đấu vào lưới cần mấy dây pha?|3 dây pha|1 dây pha|2 dây pha|6 dây pha|Ngoài ba dây pha còn dây tiếp địa và thường có dây trung tính tùy loại máy.
+@Giám sát vận hành
+Biểu đồ công suất ngày nắng đẹp trên app thường có hình gì?|Hình quả đồi, cao nhất quanh trưa|Đường thẳng đi ngang cả ngày|Hình răng cưa vào ban đêm|Cao nhất lúc 6 giờ sáng|Sáng lên dần, trưa cao nhất, chiều giảm dần theo độ cao mặt trời.
+@Kiến thức cơ bản
+Điện mặt trời hòa lưới có giúp giảm tiền điện hằng tháng không?|Có, vì phần điện tự làm ra không phải mua|Không, tiền điện giữ nguyên|Không, tiền điện sẽ tăng|Có, nhưng chỉ giảm khi hệ thống có pin lưu trữ đi kèm|Mức giảm tùy công suất hệ và thói quen dùng điện ban ngày.
+Bao nhiêu W thì bằng 1 kW?|1.000 W|100 W|10 W|10.000 W|Ví dụ dàn pin 6.250 W tức là 6,25 kWp.
+@Vận hành & bảo trì
+Tháp nước, chậu cây mới đặt cạnh dàn pin gây bóng đổ thì nên làm gì?|Dời đi chỗ khác không che nắng tấm pin|Để yên vì bóng nhỏ không sao|Phủ thêm bạt cho đều|Tháo bớt biến tần|Một vệt bóng nhỏ cũng có thể kéo giảm công suất của cả nhóm tấm.

@@ -1,5 +1,5 @@
 
-const CATEGORIES = ["Kiến thức cơ bản","Tấm pin quang điện","Biến tần","Pin lưu trữ","Lắp đặt","An toàn điện","Vận hành & bảo trì","Đấu nối lưới điện","Tính toán hệ thống","Dụng cụ đo lường","Giám sát vận hành","Khác"];
+const CATEGORIES = ["Kiến thức cơ bản","Tấm pin quang điện","Biến tần","Pin lưu trữ","Lắp đặt","An toàn điện","Vận hành & bảo trì","Đấu nối lưới điện","Tính toán hệ thống","Dụng cụ đo lường","Giám sát vận hành","Chính sách & pháp luật","Khác"];
 
 
 let questions = [];

@@ -1,7 +1,7 @@
 {
-  "version": "3827bc41a9",
-  "date": "2026-12-04T00:37:22Z",
-  "notes": "Báo cáo tiến độ học bài theo ngày, tuần, tháng",
+  "version": "bb59b90672",
+  "date": "2026-12-26T03:04:57Z",
+  "notes": "Sửa chữ Ngày / Tuần / Tháng bị trắng trong báo cáo tiến độ học",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

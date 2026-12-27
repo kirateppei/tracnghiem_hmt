@@ -1,7 +1,7 @@
 {
-  "version": "337f216906",
-  "date": "2026-12-26T03:41:13Z",
-  "notes": "Thêm 500 câu hỏi mới (200 Dễ, 200 Trung bình, 100 Khó); cập nhật câu luật về nơi gửi thông báo lắp điện mặt trời",
+  "version": "630a3d5c04",
+  "date": "2026-12-27T07:58:19Z",
+  "notes": "Ôn thông minh 1–3–7 ngày, lộ trình nhân viên mới 4 tuần, lưu tiến độ theo tài khoản; gộp câu trùng ý còn 1.135 câu",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

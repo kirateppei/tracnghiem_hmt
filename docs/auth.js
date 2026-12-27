@@ -231,6 +231,7 @@ async function handleAuthChange(user){
   startSyncListeners();
   enterApp();
   flushPendingResults();
+  if(window.Study) Study.sync();
 }
 
 function teardownSession(){

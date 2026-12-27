@@ -1,0 +1,32 @@
+// Kiểm thử luật user_state (tiến độ học theo tài khoản).
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { readFileSync } from 'node:fs';
+import { serverTimestamp, doc, setDoc, getDoc, getDocs, deleteDoc, collection, runTransaction, Timestamp } from 'firebase/firestore';
+const env = await initializeTestEnvironment({ projectId: 'demo-hmt', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8089 } });
+const ctx = (u, e) => env.authenticatedContext(u, { email: e, email_verified: true }).firestore();
+const me = ctx('uA', 'a@x.com'), other = ctx('uB', 'b@x.com'), locked = ctx('uL', 'l@x.com'), admin = ctx('uQ', 'q@x.com'), anon = env.unauthenticatedContext().firestore();
+await env.withSecurityRulesDisabled(async (c) => {
+  const f = c.firestore();
+  await setDoc(doc(f, 'allowed/l@x.com'), { role: 'member', active: false, name: 'L' });
+  await setDoc(doc(f, 'allowed/q@x.com'), { role: 'admin', active: true, name: 'Q' });
+});
+const good = (o = {}) => ({ v: 1, q: '{"hq1":[1,0,0,5]}', s: '{}', p: '{}', ts: serverTimestamp(), ...o });
+let pass = 0, fail = 0;
+const t = async (name, fn) => { try { await fn(); pass++; console.log('ok  ', name); } catch (e) { fail++; console.log('LỖI', name, '->', String(e.message || e).split('\n')[0].slice(0, 140)); } };
+const D = (db, u) => doc(db, 'user_state/' + u);
+await t('đọc khi chưa có tài liệu', () => assertSucceeds(getDoc(D(me, 'uA'))));
+await t('giao dịch đọc rồi ghi lần đầu', () => assertSucceeds(runTransaction(me, async (tx) => { await tx.get(D(me, 'uA')); tx.set(D(me, 'uA'), good()); })));
+await t('ghi đè lần sau', () => assertSucceeds(setDoc(D(me, 'uA'), good({ p: '{"t1":90}' }))));
+await t('người khác đọc -> chặn', () => assertFails(getDoc(D(other, 'uA'))));
+await t('người khác ghi -> chặn', () => assertFails(setDoc(D(other, 'uA'), good())));
+await t('liệt kê tất cả -> chặn', () => assertFails(getDocs(collection(me, 'user_state'))));
+await t('trường lạ -> chặn', () => assertFails(setDoc(D(me, 'uA'), good({ hack: 1 }))));
+await t('sai kiểu -> chặn', () => assertFails(setDoc(D(me, 'uA'), good({ q: { a: 1 } }))));
+await t('quá lớn -> chặn', () => assertFails(setDoc(D(me, 'uA'), good({ q: 'x'.repeat(400001) }))));
+await t('ts giả -> chặn', () => assertFails(setDoc(D(me, 'uA'), good({ ts: Timestamp.fromDate(new Date(2020, 1, 1)) }))));
+await t('tài khoản bị khoá ghi -> chặn', () => assertFails(setDoc(D(locked, 'uL'), good())));
+await t('chưa đăng nhập -> chặn', () => assertFails(getDoc(D(anon, 'uA'))));
+await t('tự xoá -> chặn', () => assertFails(deleteDoc(D(me, 'uA'))));
+await t('quản trị xoá', () => assertSucceeds(deleteDoc(D(admin, 'uA'))));
+console.log('\nđạt', pass, ' lỗi', fail);
+await env.cleanup(); process.exit(fail ? 1 : 0);

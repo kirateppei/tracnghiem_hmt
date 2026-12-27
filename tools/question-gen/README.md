@@ -26,3 +26,7 @@ Hình là mô phỏng, không phải ảnh chụp thật. Có ảnh/video thật
 - `build500.py`: chạy không có `--write` để xem các cặp nghi trùng (so với ngân hàng cũ và giữa các câu mới, tính cả đáp án) và thống kê độ dài đáp án; thêm `--write` mới ghi vào `docs/questions.js` (đã chạy một lần, chạy lại sẽ thêm trùng).
 - Câu pháp luật lấy từ tra cứu web (QCVN 25:2025/BCT, Nghị định 62/2025, 58/2025, 243/2026, Quyết định 768/QĐ-TTg); quy định hay đổi nên cần rà định kỳ.
 - Đáp án đúng chỉ là đáp án dài nhất ở khoảng 25% số câu, để không đoán được theo độ dài.
+
+## Gộp câu viết lại và cân độ dài đáp án (27/12/2026)
+- Các nhóm (`group`) có nhiều câu cùng ý chỉ giữ 1 câu: 1.408 → 1.135 câu. Mã câu bỏ đi nối sang câu giữ lại qua `QUESTION_ALIAS`.
+- Số câu cũ có đáp án đúng dài hơn hẳn (trên 10%) mọi đáp án sai: 171/635 (27%), cả ngân hàng 272/1.135 (24%). Khi thêm câu mới, viết ít nhất một đáp án sai dài ngang đáp án đúng.

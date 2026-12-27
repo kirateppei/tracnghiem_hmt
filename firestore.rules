@@ -169,6 +169,22 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------- Tiến độ học theo tài khoản (câu đã thuộc, câu sai, lịch ôn, lộ trình): chỉ chính chủ đọc/ghi ----------
+    function validStudy() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['v', 'q', 's', 'p', 'ts'])
+        && d.keys().hasOnly(['v', 'q', 's', 'p', 'ts'])
+        && d.v == 1 && d.ts == request.time
+        && d.q is string && d.q.size() <= 400000
+        && d.s is string && d.s.size() <= 200000
+        && d.p is string && d.p.size() <= 5000;
+    }
+    match /user_state/{uid} {
+      allow get: if isMember() && request.auth.uid == uid;
+      allow create, update: if isMember() && request.auth.uid == uid && validStudy();
+      allow delete: if isAdmin();
+    }
+
     // ---------- Báo câu hỏi sai (nhân viên gửi, quản trị viên đọc và xoá) ----------
     match /reports/{id} {
       allow create: if isMember() && validReport();

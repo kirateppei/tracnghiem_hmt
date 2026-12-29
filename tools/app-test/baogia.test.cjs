@@ -138,6 +138,21 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   await p.evaluate(async () => { await loadGuideData(); toggleTocSection('tools'); document.getElementById('pb-bill').value = '4.5'; calcPayback(); }); await p.click('[data-bg=calc]'); await p.waitForTimeout(600);
   ok('nút ở thẻ hoàn vốn mang số sang', /4\.500\.000 đ[\s\S]*Gói 07/.test(await live(p)), await live(p));
 
+  // thẻ Công cụ tính nhanh: gói dùng số của tờ gói, không có số nào trái nhau; hệ tự nhập dùng số app tính và ghi rõ
+  const card = (bill, pack, extra) => p.evaluate(([b, k, x]) => { for (const [i, v] of Object.entries({ 'pb-bill': b, 'pb-pack': k, ...x })) document.getElementById(i).value = v; calcPayback(); const o = document.getElementById('pb-out'); return { txt: o.innerText, res: [...o.querySelectorAll('.calc-res')].map((e) => e.innerText), col: [...o.querySelectorAll('.pb-tbl tr')].slice(1).map((t) => t.lastElementChild.innerText), on: (o.querySelector('.pb-on td') || {}).innerText, use: document.getElementById('pb-use').offsetParent !== null }; }, [String(bill), pack, extra || {}]);
+  const PAYS = ['4,2', '3,2', '3,1', '2,6', '2,2', '2,4', '2,5', '2,2', '2'], c9 = []; for (const b of [1.2, 1.8, 2.2, 2.8, 3.2, 3.8, 4.5, 5.5, 6.5]) c9.push(await card(b, 'auto'));
+  ok('tính nhanh: 9 gói ra đúng số hoàn vốn của tờ gói, ở kết quả và ở bảng', c9.every((c, i) => c.res.length === 1 && c.res[0] === `Hoàn vốn theo tờ gói: ${PAYS[i]} năm` && c.on === `0${i + 1}` && c.col.join() === PAYS.join() && !/tiết kiệm/i.test(c.txt) && !c.use), c9.map((c) => c.res));
+  r = await card(2.8, '07'); ok('tính nhanh: chọn gói ngoài mức thì nói rõ, không đưa số hoàn vốn làm kết quả', r.res.length === 1 && /dành cho tiền điện 4 đến 5 triệu/.test(r.res[0]) && /nên dùng gói 04/.test(r.res[0]) && !/Hoàn vốn theo tờ gói:/.test(r.res[0]), r.res);
+  r = [await card(0.6, 'auto'), await card(9, 'auto'), await card(9, '09')]; ok('tính nhanh: dưới 1 hoặc trên 7 triệu thì nhắc khảo sát', r.every((c) => c.res.length >= 1 && /khảo sát/.test(c.res.join()) && !/tờ gói:/.test(c.res.join())), r.map((c) => c.res));
+  r = await card(3.5, 'custom', { 'pb-kwp': '8.475', 'pb-price': '99' }); ok('tính nhanh: hệ tự nhập dùng số app tính, ghi rõ, không kèm bảng tờ gói', r.res.length === 1 && r.res[0].startsWith(`Hoàn vốn app tự ước tính: ${(99e6 / saved / 12).toFixed(1).replace('.', ',')} năm`) && !r.col.length && r.use && /không có tờ gói/.test(r.txt), r);
+  r = await card(3.5, 'auto', { 'pb-use': '' }); ok('tính nhanh: ô chỉ dành cho hệ tự nhập không chặn gói', r.res[0] === 'Hoàn vốn theo tờ gói: 2,2 năm', r.res);
+  r = await p.evaluate(() => { const old = HMT_PACKS, n = old.map((g) => g.slice()); n[4][9] = 2.9; n[5][9] = 0; setHmtPacks(n); const o = [3.2, 3.8].map((b) => { document.getElementById('pb-bill').value = b; calcPayback(); return document.querySelector('#pb-out .calc-res').innerText; }); setHmtPacks(old); return o; }); ok('tính nhanh: theo số hoàn vốn quản trị sửa; để trống thì nói chưa có', r[0] === 'Hoàn vốn theo tờ gói: 2,9 năm' && /chưa có số hoàn vốn/.test(r[1]), r);
+  for (const w of [320, 360]) { await p.setViewportSize({ width: w, height: 760 }); await card(2.8, '07'); r = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); ok(`tính nhanh ${w}px: không tràn ngang`, r[0] <= r[1], r); }
+  if (shots) for (const [n, b, k] of [['a', 3.2, 'auto'], ['b', 2.8, '07'], ['c', 3.5, 'custom']]) { await card(b, k); await p.locator('#pb-out').locator('xpath=ancestor::*[contains(@class,"calc-card")]').screenshot({ path: `${shots}/5-tinh-nhanh-${n}.png` }); }
+  // ảnh poster: đúng ngày với câu hỏi
+  r = await p.evaluate(() => { const by = {}; DEFAULT_QUESTIONS.forEach((x) => { if (/^hq3(1[89]|2\d)$/.test(x.id)) (by[x.mediaData] = by[x.mediaData] || []).push(x.id.slice(2)); }); return by; });
+  ok('poster: Ngày 5 (hòa lưới, hybrid) ở hq318–321, Ngày 6 ở hq322–326, Ngày 7 (ưu đãi, SOLAR) ở hq327–329', (r['media/8b9d1e7352a9.webp'] || []).join() === '318,319,320,321' && (r['media/874e61adfcfc.webp'] || []).join() === '322,323,324,325,326' && (r['media/48cc66c3c75a.webp'] || []).join() === '327,328,329', r);
+
   // ---- 7. Bảng giá quản trị ----
   await p.evaluate(() => switchTab('prices')); await p.waitForTimeout(150);
   if (shots) await p.screenshot({ path: shots + '/3-bang-gia.png' });

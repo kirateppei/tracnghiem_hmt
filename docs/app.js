@@ -2030,7 +2030,7 @@ function ccTypeChange(){
   document.getElementById('cc-pf-row').style.display = t === 'dc' ? 'none' : '';
   calcCable();
 }
-/* Ước tính hoàn vốn theo biểu giá điện 5 bậc (từ 01/11/2026) và bảng gói Hybrid HMT */
+/* Hoàn vốn: gói HMT lấy số in trên tờ gói; hệ tự nhập app tự ước tính theo biểu giá điện 5 bậc (từ 01/11/2026) */
 const PRICE_TIERS = [[100, 1901], [100, 2289], [200, 2894], [300, 3456], [Infinity, 3844]];   // kWh mỗi bậc, đ/kWh chưa VAT
 // Bảng gốc theo các tờ gói tấm JA Solar 565 W của HMT (30/12/2026), chưa gồm VAT. Gói 04 chưa có tờ gói: số do quản trị duyệt ngày 30/12/2026.
 // [tên gói, giá (triệu đ), kWp, pin (kWh), số tấm, W mỗi tấm, tiền điện từ, đến (triệu đ/tháng), biến tần, hoàn vốn in trên tờ gói (năm)]
@@ -2076,34 +2076,50 @@ function calcPayback(){
   const bill = numVal('pb-bill') * 1e6, yld = numVal('pb-yld'), vat = numVal('pb-vat') / 100, use = numVal('pb-use') / 100;
   const sel = document.getElementById('pb-pack').value;
   document.getElementById('pb-custom').style.display = sel === 'custom' ? 'contents' : 'none';
-  if([bill, yld, vat, use].some(isNaN) || bill <= 0 || yld <= 0 || use <= 0){ out.innerHTML = '<p class="form-hint">Nhập đủ các giá trị để tính.</p>'; return; }
-  const cons = kwhFromBill(bill, vat);
-  const sg = suggestPack(bill / 1e6), pack = sel === 'auto' ? sg.pack : HMT_PACKS.find((g) => g[0] === sel);
-  let kwp, price, name;
-  if(sel === 'custom'){ kwp = numVal('pb-kwp'); price = numVal('pb-price'); name = 'Hệ tự nhập'; if([kwp, price].some(isNaN) || kwp <= 0 || price <= 0){ out.innerHTML = '<p class="form-hint">Nhập công suất và giá hệ thống.</p>'; return; } }
-  else if(pack){ kwp = pack[2]; price = pack[1]; name = `Gói ${escapeHtml(pack[0])} (${fmtN(pack[2], 3)} kWp · pin ${fmtN(pack[3], 1)} kWh)`; }
-  const r = kwp ? paybackOf(bill, kwp, price * 1e6, yld, vat, use) : null;
-  const yrs = r && isFinite(r.years) ? fmtN(r.years, 1) + ' năm' : '—';
-  const rows = HMT_PACKS.map((g) => { const x = paybackOf(bill, g[2], g[1] * 1e6, yld, vat, use); return `<tr${g === pack && sel !== 'custom' ? ' class="pb-on"' : ''}><td>${escapeHtml(g[0])}</td><td>${fmtN(g[2], 2)}</td><td>${fmtN(g[1], 3)}</td><td>${fmtN(x.save / 1e6, 2)}</td><td><b>${isFinite(x.years) ? fmtN(x.years, 1) : '—'}</b></td></tr>`; }).join('');
-  out.innerHTML = `
-    <div class="calc-line">Điện tiêu thụ ước tính: <b>${fmtN(cons, 0)} kWh/tháng</b> (phần cuối ở bậc ${tierOf(cons)})</div>
-    ${r ? `<div class="calc-line">${name}: sản lượng ~<b>${fmtN(r.prod, 0)} kWh/tháng</b>, dùng được ~${fmtN(r.used, 0)} kWh</div>
-    <div class="calc-line">Tiết kiệm ước tính: <b>${fmtN(r.save / 1e6, 2)} triệu/tháng</b> · ${fmtN(r.save * 12 / 1e6, 1)} triệu/năm${sel === 'auto' ? ` · gói gợi ý theo mức tiền điện: <b>${escapeHtml(pack[0])}</b>` : ''}</div>
-    <div class="calc-res ${r.years <= 4 ? 'ok' : 'warn'}">Hoàn vốn ước tính: <b>${yrs}</b> (giá ${fmtN(price, 3)} triệu)</div>` : ''}
-    ${sel === 'auto' && sg.note ? `<div class="calc-res warn">⚠ ${escapeHtml(sg.note)}</div>` : ''}
-    <div class="pb-tbl-wrap"><table class="pb-tbl"><tr><th>Gói</th><th>kWp</th><th>Giá (tr)</th><th>Tiết kiệm/tháng (tr)</th><th>Hoàn vốn (năm)</th></tr>${rows}</table></div>
-    <p class="form-hint">Cách tính: quy tiền điện ra kWh theo giá 5 bậc từ 01/11/2026 (cộng VAT), sản lượng trừ ~8% hao hụt sạc xả pin, giả sử khách dùng tối đa ${fmtN(use * 100, 0)}% nhu cầu bằng điện mặt trời, không tính tiền bán điện dư. Chưa tính chi phí thay pin lưu trữ sau khoảng 10 năm, mùa mưa, mái bị che bóng. Đây là số ước tính để tư vấn, không phải cam kết. Thẻ này tính riêng theo tiền điện bạn nhập và có trừ hao hụt, nên có thể khác số hoàn vốn in trên tờ gói và báo giá.${window.BaoGia ? BaoGia.vatNote() : ''}</p>`;
+  const custom = sel === 'custom';
+  document.getElementById('pb-use-row').style.display = custom ? 'contents' : 'none';
+  if([bill, yld, vat].some(isNaN) || bill <= 0 || yld <= 0 || (custom && !(use > 0))){ out.innerHTML = '<p class="form-hint">Nhập đủ các giá trị để tính.</p>'; return; }
+  const cons = kwhFromBill(bill, vat), tr = bill / 1e6;
+  const head = `<div class="calc-line">Điện tiêu thụ ước tính: <b>${fmtN(cons, 0)} kWh/tháng</b> (phần cuối ở bậc ${tierOf(cons)})</div>`;
+  const vatTxt = window.BaoGia ? BaoGia.vatNote() : '';
+  if(custom){                                            // hệ tự nhập: không có tờ gói, dùng số app tự tính và ghi rõ như vậy
+    const kwp = numVal('pb-kwp'), price = numVal('pb-price');
+    if([kwp, price].some(isNaN) || kwp <= 0 || price <= 0){ out.innerHTML = '<p class="form-hint">Nhập công suất và giá hệ thống.</p>'; return; }
+    const r = paybackOf(bill, kwp, price * 1e6, yld, vat, use);
+    out.innerHTML = `${head}
+    <div class="calc-line">Hệ tự nhập: sản lượng ~<b>${fmtN(r.prod, 0)} kWh/tháng</b>, dùng được ~${fmtN(r.used, 0)} kWh</div>
+    <div class="calc-line">Tiết kiệm ước tính: <b>${fmtN(r.save / 1e6, 2)} triệu/tháng</b> · ${fmtN(r.save * 12 / 1e6, 1)} triệu/năm</div>
+    <div class="calc-res ${r.years <= 4 ? 'ok' : 'warn'}">Hoàn vốn app tự ước tính: <b>${isFinite(r.years) ? fmtN(r.years, 1) + ' năm' : '—'}</b> (giá ${fmtN(price, 3)} triệu)</div>
+    <p class="form-hint">Hệ tự nhập không có tờ gói nên app tự tính, đừng so với số hoàn vốn in trên tờ gói vì hai cách tính khác nhau. Cách tính: quy tiền điện ra kWh theo giá 5 bậc từ 01/11/2026 (cộng VAT), sản lượng trừ ~8% hao hụt sạc xả pin, giả sử khách dùng tối đa ${fmtN(use * 100, 0)}% nhu cầu bằng điện mặt trời, không tính tiền bán điện dư. Chưa tính chi phí thay pin lưu trữ sau khoảng 10 năm, mùa mưa, mái bị che bóng. Đây là số ước tính để tư vấn, không phải cam kết.</p>`;
+    return;
+  }
+  // Gói: chỉ hiện số hoàn vốn in trên tờ gói (g[9]). Số đó chỉ đúng trong mức tiền điện của gói, nên ngoài mức thì không đưa ra làm kết quả.
+  const sg = suggestPack(tr), auto = sel === 'auto', g = auto ? sg.pack : HMT_PACKS.find((x) => x[0] === sel);
+  const range = (x) => `${fmtN(x[6], 2)} đến ${fmtN(x[7], 2)}`, pay = (x) => (x[9] > 0 ? fmtN(x[9], 1) : '—');
+  const inRange = g && tr >= g[6] - 1e-9 && tr <= g[7] + 1e-9;
+  let res = '';
+  if(g){
+    res = `<div class="calc-line">${auto ? 'Gói gợi ý theo mức tiền điện: ' : ''}<b>Gói ${escapeHtml(g[0])}</b> (${fmtN(g[2], 3)} kWp · pin ${fmtN(g[3], 1)} kWh), giá <b>${fmtN(g[1], 3)} triệu</b>, sản lượng ~${fmtN(g[2] * yld / 12 * 0.92, 0)} kWh/tháng</div>`;
+    if(inRange) res += g[9] > 0 ? `<div class="calc-res ok">Hoàn vốn theo tờ gói: <b>${pay(g)} năm</b></div>` : '<div class="calc-res warn">Bảng giá chưa có số hoàn vốn cho gói này.</div>';
+    else if(!auto) res += `<div class="calc-res warn">⚠ Gói ${escapeHtml(g[0])} dành cho tiền điện ${range(g)} triệu, số hoàn vốn trên tờ gói không áp dụng cho khách này.${sg.pack ? ` Mức này nên dùng gói ${escapeHtml(sg.pack[0])}.` : ''}</div>`;
+  }
+  if(sg.note && (auto || !sg.pack)) res += `<div class="calc-res warn">⚠ ${escapeHtml(sg.note)}${g && !inRange && auto ? ' Số hoàn vốn trên tờ gói chưa áp dụng cho mức này.' : ''}</div>`;
+  const rows = HMT_PACKS.map((x) => `<tr${x === g ? ' class="pb-on"' : ''}><td>${escapeHtml(x[0])}</td><td>${fmtN(x[2], 2)}</td><td>${fmtN(x[1], 3)}</td><td>${fmtN(x[6], 2)}–${fmtN(x[7], 2)}</td><td><b>${pay(x)}</b></td></tr>`).join('');
+  out.innerHTML = `${head}
+    ${res}
+    <div class="pb-tbl-wrap"><table class="pb-tbl"><tr><th>Gói</th><th>kWp</th><th>Giá (tr)</th><th>Tiền điện (tr/tháng)</th><th>Hoàn vốn theo tờ gói (năm)</th></tr>${rows}</table></div>
+    <p class="form-hint">Hoàn vốn lấy theo tờ gói của HMT, giống số in trên báo giá. Mỗi số chỉ đúng khi tiền điện của khách nằm trong mức của gói đó. Điện tiêu thụ quy từ tiền điện theo giá 5 bậc từ 01/11/2026 (cộng VAT), sản lượng đã trừ ~8% hao hụt sạc xả pin. Đây là số ước tính để tư vấn, không phải cam kết.${vatTxt}</p>`;
 }
 function calcField(id, label, val, step){ return `<label class="calc-f"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" step="${step || 'any'}" value="${val}"></label>`; }
 function toolsHtml(){
   return `
   <div class="card calc-card">
-    <div class="st-title" style="margin-top:0;">💰 Ước tính tiết kiệm và hoàn vốn (gói Hybrid HMT)</div>
+    <div class="st-title" style="margin-top:0;">💰 Hoàn vốn gói Hybrid HMT</div>
     <div class="calc-grid" oninput="calcPayback()" onchange="calcPayback()">
       ${calcField('pb-bill', 'Tiền điện hằng tháng (triệu đ)', 3)}
       <label class="calc-f"><span>Gói</span><select id="pb-pack">${packOpts()}</select></label>
       <span id="pb-custom" style="display:none;">${calcField('pb-kwp', 'Công suất (kWp)', 5)}${calcField('pb-price', 'Giá hệ thống (triệu đ)', 80)}</span>
-      ${calcField('pb-yld', 'Sản lượng (kWh/kWp/năm)', 1350)}${calcField('pb-vat', 'VAT tiền điện (%)', elecVatPct())}${calcField('pb-use', 'Tỉ lệ nhu cầu dùng bằng điện mặt trời (%)', 90)}
+      ${calcField('pb-yld', 'Sản lượng (kWh/kWp/năm)', 1350)}${calcField('pb-vat', 'VAT tiền điện (%)', elecVatPct())}<span id="pb-use-row" style="display:none;">${calcField('pb-use', 'Tỉ lệ nhu cầu dùng bằng điện mặt trời (%)', 90)}</span>
     </div>
     <div id="pb-out" class="calc-out"></div>
     <button type="button" class="secondary" style="width:100%; margin-top:8px;" data-bg="calc">🧾 Lập báo giá từ số này</button>

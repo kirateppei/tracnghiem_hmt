@@ -16,4 +16,4 @@ Thêm từ lần kiểm tra thứ hai (30/12/2026):
 - `no-shuffle.test.cjs` (node thuần): câu nào không được xáo đáp án.
 - `newusers.test.mjs`: báo người mới đăng nhập, từ đăng nhập tới thêm/khoá, chạy trong jsdom nối trình giả lập Firebase (Auth + Firestore) với đúng `firestore.rules`; cách chạy ở đầu file.
 - `c-features.test.cjs` có thêm ca nhập Excel khó (`fixtures/nhap-kho.xlsx`, tạo bằng `fixtures/make-xlsx-fixtures.py`) và ca mạng chậm khi ghi tiến độ.
-- `phieu.test.cjs`: Phiếu lắp đặt, chạy bằng jsdom nên không cần trình duyệt (`npm i jsdom fake-indexeddb @napi-rs/canvas` ở thư mục ngoài repo rồi đặt `NODE_PATH`). Không thay được việc thử máy ảnh và chia sẻ trên điện thoại thật.
+- `phieu.test.cjs` (Phiếu lắp đặt) và `phieu-gui.test.cjs` (xác nhận, gửi quản lý, script `tools/gui-phieu`): dùng chung `phieu-dom.cjs`, chạy bằng jsdom nên không cần trình duyệt (`npm i jsdom fake-indexeddb @napi-rs/canvas` ở thư mục ngoài repo rồi đặt `NODE_PATH`). Không thay được việc thử máy ảnh và chia sẻ trên điện thoại thật.

@@ -1,7 +1,7 @@
 {
-  "version": "7245fb9f85",
-  "date": "2026-12-29T21:45:31Z",
-  "notes": "Bỏ email báo lỗi khỏi mã; chuẩn bị app Android có chia sẻ file và chụp ảnh",
+  "version": "d33fe9a54c",
+  "date": "2026-12-29T21:55:30Z",
+  "notes": "Thêm Phiếu lắp đặt: chụp ảnh, ghi serial, số đo, nghiệm thu và xuất PDF ngay trên điện thoại",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

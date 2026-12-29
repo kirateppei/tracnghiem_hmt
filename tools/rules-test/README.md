@@ -8,3 +8,7 @@ cp <repo>/firestore.rules . && cp <repo>/tools/rules-test/runner-rules.test.mjs 
 echo '{ "firestore": { "rules": "firestore.rules" }, "emulators": { "firestore": { "port": 8089 }, "ui": { "enabled": false } } }' > firebase.json
 npx firebase emulators:exec --only firestore --project demo-hmt "node test.mjs"
 ```
+
+Thêm từ lần kiểm tra thứ hai (30/12/2026):
+- `tighten-rules.test.mjs`: các điều kiện mới (mã báo lỗi 20 ký tự, pct khớp điểm, giá trị cat/wrong, email đúng tài khoản). Chạy như trên, chép file này thành test.mjs.
+- `static-check.mjs`: kiểm tĩnh không cần trình giả lập, `node tools/rules-test/static-check.mjs`. Thêm chủ đề mới vào CATEGORIES thì phải thêm mã vào catKeys() trong firestore.rules.

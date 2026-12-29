@@ -6,3 +6,12 @@ NODE_PATH=<thư mục node_modules có playwright> node tools/app-test/study.tes
 Kiểm tra: chuyển dữ liệu cũ, đồng bộ hai máy, lịch ôn 1–3–7 ngày, lộ trình 4 tuần, tỉ lệ đề thi.
 
 Các bộ khác: `docs.test.cjs` (tab Tài liệu), `c-features.test.cjs` (tải tài liệu/trò chơi khi cần, đề thi cân theo chủ đề, báo cáo theo chủ đề, nhập Excel với file `fixtures/cau-hoi-thu.xlsx`).
+
+Thêm từ lần kiểm tra thứ hai (30/12/2026):
+- `quiz-fixes.test.cjs`: đồng hồ bài luyện, kết thúc sớm, nộp bài thi một lần, chế độ Học, tiếp tục bài, ẩn danh, CSV, nhạc nền.
+- `admin-xss.test.cjs`: chặn chèn mã ở báo lỗi và tên chủ đề, nhập JSON, đề thi có nhiều chủ đề tự tạo, nén ảnh câu hỏi.
+- `ui-layout.test.cjs [thư-mục-ảnh] [thư-mục-docs]`: giao diện điện thoại 320/360/390 px.
+- `sw.test.cjs`: service worker khi mạng chậm.
+- `privacy.test.cjs` (node thuần): PDF bản vẽ là ảnh phẳng, ảnh không còn metadata, đường dẫn ảnh đủ.
+- `no-shuffle.test.cjs` (node thuần): câu nào không được xáo đáp án.
+- `c-features.test.cjs` có thêm ca nhập Excel khó (`fixtures/nhap-kho.xlsx`, tạo bằng `fixtures/make-xlsx-fixtures.py`) và ca mạng chậm khi ghi tiến độ.

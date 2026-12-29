@@ -3,7 +3,7 @@
    - Script có ?v=..., ảnh/video/nhạc, biểu tượng: dùng bản đã lưu trước (script đổi ?v= khi có bản mới).
    - Firebase SDK (gstatic): lưu lại để mở được khi offline.
    Dữ liệu Firestore (đăng nhập, bảng xếp hạng) không đi qua đây. */
-const CACHE = 'dmt-static-v2';   // đổi tên để xoá ảnh bản vẽ cũ (chưa che khung tên) khỏi bộ nhớ máy
+const CACHE = 'dmt-static-v3';   // đổi tên để máy đã cài tải ảnh đã che serial, bản vẽ đổi tên, logo mới
 const SDK_HOST = 'www.gstatic.com';
 
 self.addEventListener('install', () => self.skipWaiting());

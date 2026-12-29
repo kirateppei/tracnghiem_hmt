@@ -1381,7 +1381,7 @@ a.secondary{ border:1.5px solid var(--line); color:var(--card-ink); font-family:
     <button data-tab="quiz" class="active"><span class="ti">📝</span><span class="tl">Làm bài</span></button>
     <button data-tab="learn"><span class="ti">📖</span><span class="tl">Học</span></button>
     <button data-tab="leaderboard"><span class="ti">🏆</span><span class="tl">Xếp hạng</span></button>
-    <button data-tab="guide"><span class="ti">📚</span><span class="tl">Tài liệu</span></button>
+    <button data-tab="guide"><span class="ti">🧰</span><span class="tl">Công cụ</span></button>
     <button data-tab="games"><span class="ti">🎮</span><span class="tl">Chơi</span></button>
     <button data-tab="admin" id="tab-admin"><span class="ti">⚙</span><span class="tl">Quản trị</span></button>
   </nav>
@@ -1432,7 +1432,7 @@ a.secondary{ border:1.5px solid var(--line); color:var(--card-ink); font-family:
       <div class="setup-field">
         <label class="toggle"><input type="checkbox" id="setup-anon"><span class="switch"></span><span>Làm bài ẩn danh<small>Tên của bạn không hiện trên bảng xếp hạng (quản trị viên vẫn biết là ai)</small></span></label>
       </div>
-      <div id="first-tip" class="tip-card" style="display:none;">👋 <b>Mới dùng?</b> <b>Làm bài</b> để luyện và tích điểm · <b>Xếp hạng</b> so với đồng nghiệp · <b>Tài liệu</b> có hướng dẫn biến tần, bản vẽ và công cụ tính nhanh · <b>Chơi</b> để giải trí.<button type="button" class="ghost" onclick="dismissTip()">Đã hiểu</button></div>
+      <div id="first-tip" class="tip-card" style="display:none;">👋 <b>Mới dùng?</b> <b>Làm bài</b> để luyện và tích điểm · <b>Xếp hạng</b> so với đồng nghiệp · <b>Công cụ</b> có phiếu lắp đặt, hướng dẫn biến tần, bản vẽ và công cụ tính nhanh · <b>Chơi</b> để giải trí.<button type="button" class="ghost" onclick="dismissTip()">Đã hiểu</button></div>
       <div id="resume-row" style="display:none; margin-bottom:10px;"><button class="primary" id="resume-btn" style="width:100%;" onclick="resumeQuiz()">▶ Tiếp tục bài đang làm</button></div>
       <button class="primary" style="width:100%;" onclick="startQuiz()">Bắt đầu làm bài</button>
       <button id="btn-due-review" class="secondary" style="width:100%; margin-top:8px; display:none;" onclick="Path.startDue()">🧠 Ôn thông minh</button>
@@ -1827,21 +1827,22 @@ a.secondary{ border:1.5px solid var(--line); color:var(--card-ink); font-family:
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="version.js?v=7f85c62583"></script>
-<script src="firebase-config.js?v=7f85c62583"></script>
-<script src="questions.js?v=7f85c62583"></script>
-<script src="music.js?v=7f85c62583"></script>
-<script src="study.js?v=7f85c62583"></script>
-<script src="app.js?v=7f85c62583"></script>
-<script src="path.js?v=7f85c62583"></script>
-<script src="leaderboard.js?v=7f85c62583"></script>
-<script src="auth.js?v=7f85c62583"></script>
-<script src="update.js?v=7f85c62583"></script>
-<script src="mascot.js?v=7f85c62583"></script>
-  <script src="reminder.js?v=7f85c62583"></script>
-  <script src="khachle.js?v=7f85c62583"></script>
-  <script src="baogia.js?v=7f85c62583"></script>
-  <script src="exam.js?v=7f85c62583"></script>
-  <script src="progress.js?v=7f85c62583"></script>
+<script src="version.js?v=7c04690e69"></script>
+<script src="firebase-config.js?v=7c04690e69"></script>
+<script src="questions.js?v=7c04690e69"></script>
+<script src="music.js?v=7c04690e69"></script>
+<script src="study.js?v=7c04690e69"></script>
+<script src="app.js?v=7c04690e69"></script>
+<script src="path.js?v=7c04690e69"></script>
+<script src="leaderboard.js?v=7c04690e69"></script>
+<script src="auth.js?v=7c04690e69"></script>
+<script src="update.js?v=7c04690e69"></script>
+<script src="mascot.js?v=7c04690e69"></script>
+  <script src="reminder.js?v=7c04690e69"></script>
+  <script src="khachle.js?v=7c04690e69"></script>
+  <script src="phieu.js?v=7c04690e69"></script>
+  <script src="baogia.js?v=7c04690e69"></script>
+  <script src="exam.js?v=7c04690e69"></script>
+  <script src="progress.js?v=7c04690e69"></script>
 </body>
 </html>

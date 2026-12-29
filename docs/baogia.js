@@ -508,7 +508,8 @@
   function start(){
     closeView(); st = blank(); seq++; ad = null; adDirty = false; byName = (session && session.name) || ''; byPhone = '';
     try{ byPhone = clean(localStorage.getItem(phoneKey()), 20); }catch(e){}
-    mount(); $('bg-section').style.display = allowed() ? '' : 'none'; document.body.classList.toggle('no-bg', !allowed());
+    mount(); $('toc-list').before($('bg-section'));      // đứng ngay sau Phiếu lắp đặt (phieu.js gắn mục số 1 lúc vào app)
+    $('bg-section').style.display = allowed() ? '' : 'none'; document.body.classList.toggle('no-bg', !allowed());
     if(cfgState !== 'may-chu') loadCached(); else renderForm();
   }
   function reset(){ closeView(); st = blank(); seq++; ad = null; adDirty = false; byName = byPhone = ''; cfgState = 'goc'; const b = $('bg-body'), p = $('prices-box'), s = $('bg-section'); if(b) b.innerHTML = ''; if(p) p.innerHTML = ''; if(s) s.classList.remove('open'); }

@@ -286,7 +286,7 @@
     if(hits.length){
       html += hits.map((h, i) => {
         const snip = (typeof dsSnippet === 'function') ? dsSnippet(h.e, h.terms) : '';
-        return `<div class="mc-card"><div class="mc-cap">📚 ${esc(h.e.title || 'Tài liệu')}</div><div class="mc-snip">${snip}</div><button type="button" class="mc-act" data-act="doc" data-i="${i}">Mở trong Tài liệu →</button></div>`;
+        return `<div class="mc-card"><div class="mc-cap">📚 ${esc(h.e.title || 'Tài liệu')}</div><div class="mc-snip">${snip}</div><button type="button" class="mc-act" data-act="doc" data-i="${i}">Mở trong Công cụ →</button></div>`;
       }).join('');
     }
     return bot(pick(['Mình tìm được cái này nè 👇', 'Đây là thông tin liên quan 👇', 'Xem thử nhé 👇']) + html + aiNote(), 'happy');

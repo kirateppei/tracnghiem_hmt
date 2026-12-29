@@ -59,6 +59,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   r = await calc({ bill: '0,1' }); ok('tiền điện rất thấp vẫn ra số hữu hạn', !r.err && isFinite(r.years) && r.after >= 0, r);
 
   // ---- 3. Màn nhập ----
+  ok('Phiếu lắp đặt đứng đầu tab Công cụ, Báo giá nhanh ngay sau', await p.evaluate(() => { const y = (id) => document.getElementById(id).getBoundingClientRect(); return y('pl-muc').height > 0 && y('pl-muc').top < y('bg-section').top && y('bg-section').top < y('toc-list').top; }));
   await go(p); ok('ô chọn không có "tự nhập giá" với nhân viên', !(await p.locator('#bg-pack option[value=custom]').count()));
   await type(p, 'bill', '3.500.000'); ok('gõ tiền điện ra gợi ý ngay', /Gợi ý: Gói 03[\s\S]*97\.000\.000 đ[\s\S]*hoàn vốn khoảng 2,\d năm/.test(await live(p)), await live(p));
   if (shots) { await type(p, 'name', 'Khách Mẫu'); await p.locator('#bg-section').scrollIntoViewIfNeeded(); await p.evaluate(() => document.getElementById('bg-section').scrollIntoView()); await p.waitForTimeout(100); await p.screenshot({ path: shots + '/1-lap-bao-gia.png' }); }

@@ -1997,16 +1997,21 @@ function calcBat(){
     <div class="calc-res ${h >= 4 ? 'ok' : 'warn'}">Dùng được khoảng <b>${mm === 60 ? hh + 1 : hh} giờ ${mm === 60 ? 0 : mm} phút</b></div>
     <div class="calc-line">Chỉ tính phần pin, chưa cộng điện mặt trời ban ngày. Tổng tải cùng lúc không được vượt công suất ngõ dự phòng của biến tần.</div>`;
 }
+/* So Voc đo được của chuỗi với Voc dự kiến theo tem và nhiệt độ. Dùng chung cho ô công cụ và phiếu lắp đặt (phieu.js). */
+function vocCheck(n, voc, k, t, m){
+  const one = voc * (1 + k / 100 * (t - 25)), exp = one * n, d = (m - exp) / one; let ok = false, msg;
+  if(m < 0) msg = 'Số âm: <b>ngược cực</b>. Kiểm tra lại đầu MC4 hoặc que đo.';
+  else if(m < exp * 0.05) msg = 'Gần 0 V: <b>hở mạch</b>, quên cắm một đầu MC4 hoặc đứt dây.';
+  else if(Math.abs(m - exp) <= Math.min(0.05 * exp, 0.5 * one)){ ok = true; msg = 'Hợp lý. So thêm với các chuỗi cùng số tấm.'; }
+  else if(d < 0) msg = `Thấp hơn khoảng <b>${fmtN(-d, 1)} tấm</b>: đếm lại số tấm, xem tấm bị che, hỏng diode hoặc hỏng tấm.`;
+  else msg = `Cao hơn khoảng <b>${fmtN(d, 1)} tấm</b>: có thể thừa tấm. <b>Chưa cắm vào biến tần</b>, đếm lại.`;
+  return { one, exp, ok, msg };
+}
 function calcVoc(){
   const n = numVal('cv-n'), voc = numVal('cv-voc'), k = numVal('cv-k'), t = numVal('cv-t'), m = numVal('cv-m'), out = document.getElementById('cv-out');
   if([n, voc, k, t, m].some(isNaN) || n < 1 || voc <= 0){ out.innerHTML = '<p class="form-hint">Nhập đủ các giá trị để tính.</p>'; return; }
-  const one = voc * (1 + k / 100 * (t - 25)), exp = one * n, d = (m - exp) / one; let cls = 'bad', msg;
-  if(m < 0) msg = 'Số âm: <b>ngược cực</b>. Kiểm tra lại đầu MC4 hoặc que đo.';
-  else if(m < exp * 0.05) msg = 'Gần 0 V: <b>hở mạch</b>, quên cắm một đầu MC4 hoặc đứt dây.';
-  else if(Math.abs(m - exp) <= Math.min(0.05 * exp, 0.5 * one)){ cls = 'ok'; msg = 'Hợp lý. So thêm với các chuỗi cùng số tấm.'; }
-  else if(d < 0) msg = `Thấp hơn khoảng <b>${fmtN(-d, 1)} tấm</b>: đếm lại số tấm, xem tấm bị che, hỏng diode hoặc hỏng tấm.`;
-  else msg = `Cao hơn khoảng <b>${fmtN(d, 1)} tấm</b>: có thể thừa tấm. <b>Chưa cắm vào biến tần</b>, đếm lại.`;
-  out.innerHTML = `<div class="calc-line">Voc dự kiến ở ${fmtN(t, 0)}°C: <b>${fmtN(exp, 0)} V</b> (${fmtN(one, 1)} V mỗi tấm)</div><div class="calc-res ${cls}">${msg}</div>`;
+  const r = vocCheck(n, voc, k, t, m);
+  out.innerHTML = `<div class="calc-line">Voc dự kiến ở ${fmtN(t, 0)}°C: <b>${fmtN(r.exp, 0)} V</b> (${fmtN(r.one, 1)} V mỗi tấm)</div><div class="calc-res ${r.ok ? 'ok' : 'bad'}">${r.msg}</div>`;
 }
 function ccTypeChange(){
   const t = document.getElementById('cc-type').value, u = document.getElementById('cc-u');
@@ -2211,6 +2216,7 @@ function checklistHtml(){
     <label class="calc-f" style="margin-top:12px;"><span>📝 Ghi chú chung cho công trình</span><textarea id="ck-gnote" class="ck-note" rows="3" maxlength="1000" placeholder="Ví dụ: mái tôn cũ cần gia cố, chủ nhà hẹn bàn giao thứ 7…" oninput="ckSaveNote('${gk}', this.value)">${escapeHtml(notes[gk] || '')}</textarea></label>
     <div id="ck-progress" class="form-hint" style="margin-top:10px;"></div>
     <div style="display:flex; gap:8px; margin-top:8px;"><button class="secondary" type="button" style="flex:1;" onclick="ckReset()">Bỏ chọn hết</button><button class="primary" type="button" style="flex:1;" onclick="ckShare()">Chia sẻ</button></div>
+    ${ckMode === 'lap' && window.PhieuLapDat ? '<button class="secondary" type="button" style="width:100%; margin-top:8px;" onclick="PhieuLapDat.tuChecklist()">Lập phiếu lắp đặt từ checklist này</button>' : ''}
     <p class="form-hint">Danh sách chung để tham khảo; theo sách hướng dẫn của từng model và quy định tại công trình.</p>
   </div>`;
 }
@@ -2339,10 +2345,11 @@ const tocSectionsDef = () => [
 function renderTOC(){
   const wrap = document.getElementById('toc-list');
   if(!wrap) return;
+  // Số 1 là Phiếu lắp đặt (phieu.js, nằm ngay trên danh sách này)
   wrap.innerHTML = TOC_SECTIONS.map((s, i) => `
     <div class="toc-item" id="toc-${s.id}">
       <div class="toc-head" onclick="toggleTocSection('${s.id}')">
-        <span class="toc-num">${i+1}</span>
+        <span class="toc-num">${i+2}</span>
         <span class="toc-titles">
           <div class="toc-title">${escapeHtml(s.title)}</div>
           <div class="toc-sub">${escapeHtml(s.sub)}</div>
@@ -2393,11 +2400,11 @@ function loadGuideData(){
   }
   return guideLoading;
 }
-// tải sẵn khi app đã mở xong, để vào tab Tài liệu là có ngay và xem được khi mất mạng
+// tải sẵn khi app đã mở xong, để vào tab Công cụ là có ngay và xem được khi mất mạng
 if(document.readyState === 'complete') setTimeout(() => loadGuideData().catch(() => {}), 2500);
 else window.addEventListener('load', () => setTimeout(() => loadGuideData().catch(() => {}), 2500));
 
-/* ---------- Tìm kiếm trong tab Tài liệu ---------- */
+/* ---------- Tìm kiếm trong tab Công cụ ---------- */
 let docIndex = null;
 function dsNorm(s){
   return String(s || '').replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
@@ -2687,6 +2694,9 @@ function setupAndroidBackButton(){
     const AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
     if(!AppPlugin) return; // đang chạy trên trình duyệt / web bình thường thì bỏ qua, không cần xử lý
     AppPlugin.addListener('backButton', ()=>{
+      if(document.getElementById('confirm-modal-backdrop').classList.contains('show')){ resolveConfirm(false); return; }
+      if(document.getElementById('img-zoom').classList.contains('show')){ closeZoom(); return; }
+      if(window.PhieuLapDat && window.PhieuLapDat.lui()) return;
       const editBackdrop = document.getElementById('edit-backdrop');
       const exportBackdrop = document.getElementById('export-backdrop');
       if(document.getElementById('bg-view')){ BaoGia.closeView(); return; }

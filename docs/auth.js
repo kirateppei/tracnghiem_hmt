@@ -244,6 +244,7 @@ function teardownSession(){
   stopLb();
   lbRows = [];
   lbInvalidate();
+  if(window.BaoGia) BaoGia.reset();
   session = null;
   dbNS = null;
   qSyncMode = 'local';
@@ -304,7 +305,11 @@ function startSyncListeners(){
     ));
   };
   listen('custom_questions', (snap) => { qSyncCustom = {}; snap.docs.forEach((d) => { qSyncCustom[d.id] = d.data(); }); });
-  listen('question_edits', (snap) => { qSyncEdits = {}; snap.docs.forEach((d) => { qSyncEdits[d.id] = d.data(); }); });
+  listen('question_edits', (snap) => {
+    qSyncEdits = {}; let priceCfg = null;                 // cfg-bao-gia: bảng giá gói (baogia.js), không phải câu hỏi
+    snap.docs.forEach((d) => { if(d.id === BG_CFG_ID) priceCfg = d.data(); else qSyncEdits[d.id] = d.data(); });
+    if(window.BaoGia) BaoGia.onServerConfig(priceCfg, !!(snap.metadata && snap.metadata.fromCache));
+  });
   listen('question_deletes', (snap) => { qSyncDeletes = {}; snap.docs.forEach((d) => { qSyncDeletes[d.id] = true; }); });
 }
 

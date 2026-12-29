@@ -155,10 +155,10 @@ async function onExcelFile(ev){
 /* ---------- Tabs ---------- */
 let quizDone = false;      // bài đang xem đã chấm xong (showResult chỉ chạy một lần mỗi bài)
 let resultUnseen = false;  // bài thi hết giờ và nộp khi người dùng đang ở tab khác
-const ADMIN_VIEWS = ['add', 'manage', 'accounts'];
+const ADMIN_VIEWS = ['add', 'manage', 'accounts', 'prices'];
 let lastAdminView = 'manage';
 function switchTab(name){
-  if((name === 'add' || name === 'manage' || name === 'accounts') && (!session || session.role !== 'admin')) return;
+  if(ADMIN_VIEWS.indexOf(name) >= 0 && (!session || session.role !== 'admin')) return;
   let keepQuiz = false;
   if(name === 'quiz' && examRunning()){
     if(document.getElementById('view-quiz').classList.contains('active')){
@@ -200,6 +200,7 @@ function switchTab(name){
       }).catch(() => { const l = document.getElementById('games-loading'); if(l) l.textContent = 'Chưa tải được trò chơi (mạng yếu?). Mở lại tab này sau.'; if(v) delete v.dataset.loading; });
     }
   }
+  if(name === 'prices' && window.BaoGia) BaoGia.renderAdmin();
   if(name === 'guide') loadGuideData();
 }
 document.querySelectorAll('nav.tabs button').forEach(b=>{
@@ -1115,6 +1116,7 @@ function escapeAttr(s){ return String(s).replace(/"/g,'&quot;'); }
 /* ---------- Đồng bộ ngân hàng câu hỏi trực tuyến ---------- */
 // Chỉ đồng bộ PHẦN THAY ĐỔI (câu tự thêm / sửa / xoá) qua 3 collection nhỏ,
 // gộp lại với bộ câu hỏi gốc (DEFAULT_QUESTIONS) đã có sẵn trong app.
+const BG_CFG_ID = 'cfg-bao-gia';   // tài liệu trong question_edits giữ bảng giá gói (baogia.js), không phải câu hỏi
 let qSyncMode = 'local'; // 'shared' hoặc 'local'
 let qSyncCustom = {};    // id -> câu hỏi mới do admin thêm
 let qSyncEdits = {};     // id -> các trường đã chỉnh sửa
@@ -1500,7 +1502,7 @@ async function confirmResetDefault(){
       const cols = ['custom_questions','question_edits','question_deletes'];
       for(const c of cols){
         const snap = await dbNS.collection(c).limit(1000).get();
-        for(const d of snap.docs){ await dbNS.collection(c).doc(d.id).delete(); }
+        for(const d of snap.docs){ if(c === 'question_edits' && d.id === BG_CFG_ID) continue; await dbNS.collection(c).doc(d.id).delete(); }   // giữ bảng giá gói
       }
       showToast('Đã khôi phục bộ mặc định cho mọi người dùng chung.');
     }catch(e){
@@ -2015,17 +2017,29 @@ function ccTypeChange(){
 }
 /* Ước tính hoàn vốn theo biểu giá điện 5 bậc (từ 01/11/2026) và bảng gói Hybrid HMT */
 const PRICE_TIERS = [[100, 1901], [100, 2289], [200, 2894], [300, 3456], [Infinity, 3844]];   // kWh mỗi bậc, đ/kWh chưa VAT
-const HMT_PACKS = [['01', 79, 4.375, 16], ['02', 87, 6.25, 16], ['03', 97, 8.75, 16], ['04', 125, 10, 21.5], ['05', 133, 11.25, 21.5], ['06', 172, 13.75, 37]];
+// [tên gói, giá (triệu đ), kWp, pin (kWh), số tấm, W mỗi tấm]. Đây là bảng gốc; quản trị sửa giá trong Quản trị → 💰 Bảng giá (baogia.js gọi setHmtPacks).
+let HMT_PACKS = [['01', 79, 4.375, 16, 7, 625], ['02', 87, 6.25, 16, 10, 625], ['03', 97, 8.75, 16, 14, 625], ['04', 125, 10, 21.5, 16, 625], ['05', 133, 11.25, 21.5, 18, 625], ['06', 172, 13.75, 37, 22, 625]];
+// VAT tiền điện: 8% hết 31/12/2026 (Nghị quyết 204/2025/QH15), từ 01/01/2027 trở lại 10%
+function elecVatPct(now){ return (now || Date.now()) >= Date.parse('2027-01-01T00:00:00+07:00') ? 10 : 8; }
+const packOpts = () => `<option value="auto">Tự gợi ý theo tiền điện</option>${HMT_PACKS.map((g) => `<option value="${escapeHtml(g[0])}">Gói ${escapeHtml(g[0])} · ${fmtN(g[2], 3)} kWp · ${fmtN(g[1], 3)} tr</option>`).join('')}<option value="custom">Tự nhập công suất và giá</option>`;
+function setHmtPacks(list){
+  HMT_PACKS = list;
+  const s = document.getElementById('pb-pack'); if(!s) return;
+  const v = s.value; s.innerHTML = packOpts(); s.value = v; if(s.selectedIndex < 0) s.value = 'auto';
+  calcPayback();
+}
 function elecBill(kwh, vat){ let s = 0, r = Math.max(0, kwh); for(const [n, pr] of PRICE_TIERS){ const u = Math.min(r, n); s += u * pr; r -= u; if(r <= 0) break; } return s * (1 + vat); }
 function kwhFromBill(b, vat){ let lo = 0, hi = 20000; for(let i = 0; i < 60; i++){ const m = (lo + hi) / 2; if(elecBill(m, vat) < b) lo = m; else hi = m; } return lo; }
-function paybackOf(billVnd, kwp, priceVnd, yld, vat, use){
+function paybackOf(billVnd, kwp, priceVnd, yld, vat, use, loss = 0.08){
   const cons = kwhFromBill(billVnd, vat);
-  const prod = kwp * yld / 12 * 0.92;                 // trừ ~8% hao hụt sạc xả pin
+  const prod = kwp * yld / 12 * (1 - loss);            // mặc định trừ ~8% hao hụt sạc xả pin
   const used = Math.min(prod, cons * use);
   const save = billVnd - elecBill(cons - used, vat);
   return { cons, prod, used, save, years: save > 0 ? priceVnd / (save * 12) : Infinity };
 }
 function tierOf(kwh){ let acc = 0; for(let i = 0; i < PRICE_TIERS.length; i++){ acc += PRICE_TIERS[i][0]; if(kwh <= acc) return i + 1; } return 5; }
+// gói gợi ý: gói nhỏ nhất có sản lượng gần đủ nhu cầu, nếu không thì gói lớn nhất
+function suggestPack(cons, yld, use){ return HMT_PACKS.find((g) => g[2] * yld / 12 * 0.92 >= cons * use * 0.85) || HMT_PACKS[HMT_PACKS.length - 1]; }
 function calcPayback(){
   const out = document.getElementById('pb-out'); if(!out) return;
   const bill = numVal('pb-bill') * 1e6, yld = numVal('pb-yld'), vat = numVal('pb-vat') / 100, use = numVal('pb-use') / 100;
@@ -2033,20 +2047,19 @@ function calcPayback(){
   document.getElementById('pb-custom').style.display = sel === 'custom' ? 'contents' : 'none';
   if([bill, yld, vat, use].some(isNaN) || bill <= 0 || yld <= 0 || use <= 0){ out.innerHTML = '<p class="form-hint">Nhập đủ các giá trị để tính.</p>'; return; }
   const cons = kwhFromBill(bill, vat);
-  // gói gợi ý: gói nhỏ nhất có sản lượng gần đủ nhu cầu, nếu không thì gói lớn nhất
-  const sugg = HMT_PACKS.find((g) => g[2] * yld / 12 * 0.92 >= cons * use * 0.85) || HMT_PACKS[HMT_PACKS.length - 1];
+  const sugg = suggestPack(cons, yld, use);
   let pack = sel === 'auto' ? sugg : HMT_PACKS.find((g) => g[0] === sel);
   let kwp, price, name;
   if(sel === 'custom'){ kwp = numVal('pb-kwp'); price = numVal('pb-price'); name = 'Hệ tự nhập'; if([kwp, price].some(isNaN) || kwp <= 0 || price <= 0){ out.innerHTML = '<p class="form-hint">Nhập công suất và giá hệ thống.</p>'; return; } }
-  else { kwp = pack[2]; price = pack[1]; name = `Gói ${pack[0]} (${fmtN(pack[2], 3)} kWp · pin ${fmtN(pack[3], 1)} kWh)`; }
+  else { kwp = pack[2]; price = pack[1]; name = `Gói ${escapeHtml(pack[0])} (${fmtN(pack[2], 3)} kWp · pin ${fmtN(pack[3], 1)} kWh)`; }
   const r = paybackOf(bill, kwp, price * 1e6, yld, vat, use);
   const yrs = isFinite(r.years) ? fmtN(r.years, 1) + ' năm' : '—';
-  const rows = HMT_PACKS.map((g) => { const x = paybackOf(bill, g[2], g[1] * 1e6, yld, vat, use); return `<tr${g === pack && sel !== 'custom' ? ' class="pb-on"' : ''}><td>${g[0]}</td><td>${fmtN(g[2], 2)}</td><td>${g[1]}</td><td>${fmtN(x.save / 1e6, 2)}</td><td><b>${isFinite(x.years) ? fmtN(x.years, 1) : '—'}</b></td></tr>`; }).join('');
+  const rows = HMT_PACKS.map((g) => { const x = paybackOf(bill, g[2], g[1] * 1e6, yld, vat, use); return `<tr${g === pack && sel !== 'custom' ? ' class="pb-on"' : ''}><td>${escapeHtml(g[0])}</td><td>${fmtN(g[2], 2)}</td><td>${fmtN(g[1], 3)}</td><td>${fmtN(x.save / 1e6, 2)}</td><td><b>${isFinite(x.years) ? fmtN(x.years, 1) : '—'}</b></td></tr>`; }).join('');
   out.innerHTML = `
     <div class="calc-line">Điện tiêu thụ ước tính: <b>${fmtN(cons, 0)} kWh/tháng</b> (phần cuối ở bậc ${tierOf(cons)})</div>
     <div class="calc-line">${name}: sản lượng ~<b>${fmtN(r.prod, 0)} kWh/tháng</b>, dùng được ~${fmtN(r.used, 0)} kWh</div>
-    <div class="calc-line">Tiết kiệm ước tính: <b>${fmtN(r.save / 1e6, 2)} triệu/tháng</b> · ${fmtN(r.save * 12 / 1e6, 1)} triệu/năm${sel === 'auto' ? ` · gói gợi ý theo nhu cầu: <b>${sugg[0]}</b>` : ''}</div>
-    <div class="calc-res ${r.years <= 4 ? 'ok' : 'warn'}">Hoàn vốn ước tính: <b>${yrs}</b> (giá ${fmtN(price, 0)} triệu)</div>
+    <div class="calc-line">Tiết kiệm ước tính: <b>${fmtN(r.save / 1e6, 2)} triệu/tháng</b> · ${fmtN(r.save * 12 / 1e6, 1)} triệu/năm${sel === 'auto' ? ` · gói gợi ý theo nhu cầu: <b>${escapeHtml(sugg[0])}</b>` : ''}</div>
+    <div class="calc-res ${r.years <= 4 ? 'ok' : 'warn'}">Hoàn vốn ước tính: <b>${yrs}</b> (giá ${fmtN(price, 3)} triệu)</div>
     <div class="pb-tbl-wrap"><table class="pb-tbl"><tr><th>Gói</th><th>kWp</th><th>Giá (tr)</th><th>Tiết kiệm/tháng (tr)</th><th>Hoàn vốn (năm)</th></tr>${rows}</table></div>
     <p class="form-hint">Cách tính: quy tiền điện ra kWh theo giá 5 bậc từ 01/11/2026 (cộng VAT), sản lượng trừ ~8% hao hụt sạc xả pin, giả sử khách dùng tối đa ${fmtN(use * 100, 0)}% nhu cầu bằng điện mặt trời, không tính tiền bán điện dư. Chưa tính chi phí thay pin lưu trữ sau khoảng 10 năm, mùa mưa, mái bị che bóng. Đây là số ước tính để tư vấn, không phải cam kết.</p>`;
 }
@@ -2057,11 +2070,12 @@ function toolsHtml(){
     <div class="st-title" style="margin-top:0;">💰 Ước tính tiết kiệm và hoàn vốn (gói Hybrid HMT)</div>
     <div class="calc-grid" oninput="calcPayback()" onchange="calcPayback()">
       ${calcField('pb-bill', 'Tiền điện hằng tháng (triệu đ)', 3)}
-      <label class="calc-f"><span>Gói</span><select id="pb-pack"><option value="auto">Tự gợi ý theo tiền điện</option>${HMT_PACKS.map((g) => `<option value="${g[0]}">Gói ${g[0]} · ${fmtN(g[2], 3)} kWp · ${g[1]} tr</option>`).join('')}<option value="custom">Tự nhập công suất và giá</option></select></label>
+      <label class="calc-f"><span>Gói</span><select id="pb-pack">${packOpts()}</select></label>
       <span id="pb-custom" style="display:none;">${calcField('pb-kwp', 'Công suất (kWp)', 5)}${calcField('pb-price', 'Giá hệ thống (triệu đ)', 80)}</span>
-      ${calcField('pb-yld', 'Sản lượng (kWh/kWp/năm)', 1350)}${calcField('pb-vat', 'VAT tiền điện (%)', 8)}${calcField('pb-use', 'Tỉ lệ nhu cầu dùng bằng điện mặt trời (%)', 90)}
+      ${calcField('pb-yld', 'Sản lượng (kWh/kWp/năm)', 1350)}${calcField('pb-vat', 'VAT tiền điện (%)', elecVatPct())}${calcField('pb-use', 'Tỉ lệ nhu cầu dùng bằng điện mặt trời (%)', 90)}
     </div>
     <div id="pb-out" class="calc-out"></div>
+    <button type="button" class="secondary" style="width:100%; margin-top:8px;" data-bg="calc">🧾 Lập báo giá từ số này</button>
   </div>
   <div class="card calc-card">
     <div class="st-title" style="margin-top:0;">🔌 Số tấm pin tối đa / tối thiểu trên một chuỗi</div>
@@ -2675,6 +2689,7 @@ function setupAndroidBackButton(){
     AppPlugin.addListener('backButton', ()=>{
       const editBackdrop = document.getElementById('edit-backdrop');
       const exportBackdrop = document.getElementById('export-backdrop');
+      if(document.getElementById('bg-view')){ BaoGia.closeView(); return; }
       if(editBackdrop && editBackdrop.classList.contains('show')){ closeEdit(); return; }
       if(exportBackdrop && exportBackdrop.classList.contains('show')){ closeExportModal(); return; }
       const lbDetail = document.getElementById('lb-detail-backdrop');

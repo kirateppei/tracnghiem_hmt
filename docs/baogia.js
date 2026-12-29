@@ -111,7 +111,7 @@
   }
   function cfgLine(){
     if(cfgState === 'loi') return '⚠ Bảng giá trên máy chủ bị lỗi, đang dùng bảng trước đó. Báo quản trị viên kiểm tra trước khi gửi khách.';
-    if(!cfg.updatedAt) return 'Bảng giá đang dùng: các gói tấm 565 W ngày 30/12/2026, chưa có gói 04.';
+    if(!cfg.updatedAt) return 'Bảng giá đang dùng: 9 gói tấm 565 W ngày 30/12/2026.';
     const d = `Bảng giá cập nhật ngày ${dmy(new Date(cfg.updatedAt))}.`;
     return cfgState === 'luu' ? d + ' Đang mất mạng hoặc chưa đồng bộ, giá có thể đã đổi.' : d;
   }

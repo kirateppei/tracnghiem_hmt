@@ -2022,12 +2022,13 @@ function ccTypeChange(){
 }
 /* Ước tính hoàn vốn theo biểu giá điện 5 bậc (từ 01/11/2026) và bảng gói Hybrid HMT */
 const PRICE_TIERS = [[100, 1901], [100, 2289], [200, 2894], [300, 3456], [Infinity, 3844]];   // kWh mỗi bậc, đ/kWh chưa VAT
-// Bảng gốc theo các tờ gói tấm JA Solar 565 W của HMT (30/12/2026), chưa gồm VAT; chưa có tờ gói 04.
+// Bảng gốc theo các tờ gói tấm JA Solar 565 W của HMT (30/12/2026), chưa gồm VAT. Gói 04 chưa có tờ gói: số do quản trị duyệt ngày 30/12/2026.
 // [tên gói, giá (triệu đ), kWp, pin (kWh), số tấm, W mỗi tấm, tiền điện từ, đến (triệu đ/tháng), biến tần, hoàn vốn in trên tờ gói (năm)]
 // Quản trị sửa trong Quản trị → 💰 Bảng giá (baogia.js gọi setHmtPacks).
 const INV_6K = 'Senergy SE 6K ECO II, 6 kW, 1 pha', INV_12K = 'Senergy SE 12K PRO G2, 12 kW, 1 pha';
 let HMT_PACKS = [
   ['01', 74, 3.955, 16, 7, 565, 1, 1.5, INV_6K, 4.2], ['02', 78, 5.085, 16, 9, 565, 1.5, 2, INV_6K, 3.2], ['03', 91, 6.215, 21.5, 11, 565, 2, 2.5, INV_6K, 3.1],
+  ['04', 95, 7.345, 21.5, 13, 565, 2.5, 3, INV_6K, 2.6],
   ['05', 99, 8.475, 21.5, 15, 565, 3, 3.5, INV_6K, 2.2], ['06', 119, 9.605, 21.5, 17, 565, 3.5, 4, INV_12K, 2.4], ['07', 152, 10.735, 37, 19, 565, 4, 5, INV_12K, 2.5],
   ['08', 159, 12.43, 37, 22, 565, 5, 6, INV_12K, 2.2], ['09', 168, 14.69, 37, 26, 565, 6, 7, INV_12K, 2]];
 // VAT tiền điện: 8% hết 31/12/2026 (Nghị quyết 204/2025/QH15), từ 01/01/2027 trở lại 10%

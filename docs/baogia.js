@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Báo giá nhanh (tab Tài liệu → 🧾 Báo giá nhanh) và bảng giá gói (Quản trị → 💰 Bảng giá)
+   Báo giá nhanh (tab Công cụ → 🧾 Báo giá nhanh) và bảng giá gói (Quản trị → 💰 Bảng giá)
    - Nhập tiền điện → gợi ý gói, tiết kiệm, hoàn vốn → xuất ảnh PNG / PDF A4 có logo để gửi khách.
    - Cách tính dùng chung với thẻ "Ước tính tiết kiệm và hoàn vốn" trong app.js
      (kwhFromBill, paybackOf, suggestPack, HMT_PACKS). Không viết lại ở đây.

@@ -4,18 +4,18 @@
 # Mỗi file JSON: { "id": { "0": "đáp án mới ở vị trí 0", "2": "...",           (thay đáp án theo vị trí)
 #                          "options": [...4], "c": 1,                          (thay cả bộ đáp án và chỉ số đúng — chỉ khi đổi có chủ ý)
 #                          "q": "câu hỏi mới", "e": "giải thích mới", "e_sub": [["cũ", "mới"]], "d": "tb", "g": "nhóm" } }
-# Không có "c" thì chỉ số đáp án đúng giữ nguyên. Chạy lại nhiều lần cho kết quả như nhau.
+# Các file áp dụng theo thứ tự tên; một câu có thể được file sau sửa tiếp. Không có "c" thì chỉ số đáp án đúng giữ nguyên. Chạy lại nhiều lần cho kết quả như nhau.
 import json, sys, glob, os, re, unicodedata
 WRITE = '--write' in sys.argv
 HERE = os.path.dirname(os.path.abspath(__file__))
 P = 'docs/questions.js'; src = open(P, encoding='utf-8').read(); a = src.index('['); b = src.index('];\n') + 1
 bank = json.loads(src[a:b]); by = {q['id']: q for q in bank}
 key = lambda s: re.sub(r'\s+', ' ', unicodedata.normalize('NFC', s)).strip().lower()
-seen = {}; changed = 0
+seen = {}; changed = 0; over = []
 for f in sorted(glob.glob(HERE + '/len4/*.json')):
     for qid, ch in json.load(open(f, encoding='utf-8')).items():
         assert qid in by, (f, qid)
-        assert qid not in seen, f'{qid} có ở cả {seen[qid]} và {f}'
+        if qid in seen: over.append(qid)  # file sau (theo tên) sửa tiếp câu đã có ở file trước
         seen[qid] = os.path.basename(f); q = by[qid]; before = json.dumps(q, ensure_ascii=False)
         if 'options' in ch:
             assert 'c' in ch and len(ch['options']) == 4, qid
@@ -33,6 +33,6 @@ for f in sorted(glob.glob(HERE + '/len4/*.json')):
         assert len({key(x) for x in o}) == 4, ('đáp án trùng', qid, o)
         assert 0 <= q['correct'] < 4, qid
         if json.dumps(q, ensure_ascii=False) != before: changed += 1
-print(f'{len(seen)} câu trong file sửa, {changed} câu thay đổi so với docs/questions.js hiện tại')
+print(f'{len(seen)} câu trong file sửa ({len(over)} câu được file sau sửa tiếp), {changed} câu thay đổi so với docs/questions.js hiện tại')
 if WRITE:
     open(P, 'w', encoding='utf-8').write(src[:a] + json.dumps(bank, ensure_ascii=False, separators=(',', ':')) + src[b:]); print('đã ghi', P)

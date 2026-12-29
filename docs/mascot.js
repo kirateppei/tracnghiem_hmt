@@ -441,5 +441,5 @@ Quy tắc:
     if(idle === 90){ mood('sleep'); say('Zzz… 😴 Chạm vào mình để cùng ôn bài nhé!', { ms: 5000 }); root.classList.add('ms-sleep'); }
   }, 5000);
 
-  window.Mascot = { say, mood, confetti, open: openChat, close: closeChat, ask };
+  window.Mascot = { svg: SVG_, say, mood, confetti, open: openChat, close: closeChat, ask };
 })();

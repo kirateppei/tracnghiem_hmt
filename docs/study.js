@@ -110,6 +110,20 @@
   function pathGet(k){ return state().p[k]; }
   function pathSet(k, v){ const p = state().p, old = p[k]; const nv = old === undefined ? v : (k[0] === 't' ? Math.max(old, v) : Math.min(old, v)); if(nv === old) return; p[k] = nv; touch(); }
 
+  /* ---------- Điểm danh: khoá 'd20261230' trong p = phút trong ngày lúc mở app lần đầu (hai máy thì lấy giờ sớm hơn) ----------
+     Giữ ATT_KEEP ngày gần nhất để p không vượt 5000 ký tự (firestore.rules). */
+  const ATT_KEEP = 200, ATT = /^d\d{8}$/;
+  const attKey = (day) => 'd' + day.replace(/-/g, '');
+  function trimAttend(p){ const ks = Object.keys(p).filter((k) => ATT.test(k)).sort(); ks.slice(0, Math.max(0, ks.length - ATT_KEEP)).forEach((k) => { delete p[k]; }); return p; }
+  function attendMark(day, min){ const p = state().p, k = attKey(day); if(p[k] !== undefined) return false; p[k] = min; trimAttend(p); touch(); return true; }
+  function attendAt(day){ return state().p[attKey(day)]; }
+  // Ngày có mặt = ngày đã điểm danh + ngày đã học (trước khi có điểm danh, ai học hôm đó tức là có mở app)
+  function attendDays(){
+    const days = new Set(stats().days);
+    Object.keys(state().p).forEach((k) => { if(ATT.test(k)) days.add(`${k.slice(1, 5)}-${k.slice(5, 7)}-${k.slice(7)}`); });
+    return [...days].sort();
+  }
+
   /* ---------- Gộp hai bản ---------- */
   function pick(a, b){
     if(a[3] !== b[3]) return (a[3] > b[3] ? a : b).slice();
@@ -123,13 +137,16 @@
       for(const d in o.s) if(!r.s[d] || o.s[d].n > r.s[d].n) r.s[d] = o.s[d];
       for(const k in o.p) r.p[k] = r.p[k] === undefined ? o.p[k] : (k[0] === 't' ? Math.max(r.p[k], o.p[k]) : Math.min(r.p[k], o.p[k]));
     }
+    trimAttend(r.p);
     return r;
   }
 
   /* ---------- Đồng bộ với tài khoản ---------- */
   let busy = false, status = 'local', syncedAt = 0, pulledUid = null;
   const parse = (t) => { try{ return JSON.parse(t); }catch(e){ return {}; } };
-  async function sync(){
+  let running = null;
+  function sync(){ return running || (running = syncOnce().finally(() => { running = null; })); }   // gọi chồng: chờ chung lượt đang chạy
+  async function syncOnce(){
     const d = db(), s = me(); if(busy || !d || !s) return;
     if(!state().dirty && pulledUid === s.uid) return;
     busy = true; const uid = s.uid, startRev = rev, ref = d.collection(COL).doc(uid);
@@ -172,6 +189,6 @@
     learned: () => new Set(ids(LEARNED)), setLearned: (id, on) => setFlag(id, LEARNED, on),
     wrong: () => ids(WRONG), answered,
     stars: () => ids(STAR), setStar: (id, on) => setFlag(id, STAR, on),
-    dueIds, waiting, stats, recordStat, pathGet, pathSet, today, alias, sync, renderStatus, merge,
+    dueIds, waiting, stats, recordStat, pathGet, pathSet, attendMark, attendAt, attendDays, today, alias, sync, renderStatus, merge,
   };
 })();

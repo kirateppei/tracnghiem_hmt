@@ -1,7 +1,7 @@
 {
-  "version": "d220f47aa1",
-  "date": "2026-12-29T22:13:38Z",
-  "notes": "Phiếu lắp đặt: xác nhận xong thì app tự gửi PDF cho quản lý, mất mạng thì chờ rồi gửi",
+  "version": "7ba2bb1944",
+  "date": "2026-12-29T22:32:19Z",
+  "notes": "Phiếu lắp đặt: quản trị gửi thử phiếu về mail quản lý",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

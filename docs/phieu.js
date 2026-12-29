@@ -19,8 +19,9 @@
   /* true: chỉ quản trị viên thấy mục này (dùng khi chạy thử); false: mọi nhân viên */
   const CHI_QUAN_TRI = false;
   /* Địa chỉ ứng dụng web của script tools/gui-phieu (https://script.google.com/macros/s/…/exec). Trống: ẩn phần gửi quản lý */
-  const GUI_URL = '';
-  const guiUrl = () => window.PHIEU_GUI_URL || GUI_URL;
+  const GUI_URL = 'https://script.google.com/macros/s/AKfycbxUo3VC6BN14wkideYs0RDxlwGF52A6d6n05yroCwSH5-WJOL_a3fd69JdseZ6znCUgOw/exec';
+  const GUI_CHI_QUAN_TRI = true;
+  const guiUrl = () => window.PHIEU_GUI_URL || (GUI_CHI_QUAN_TRI && (toi() || {}).role !== 'admin' ? '' : GUI_URL);
   const GUI_TOI_DA = 15 * 1048576;             // khớp TOI_DA_MB trong script
   const MOC_CACH_DIEN = 1;                     // MΩ, theo tài liệu trong app
   const ANH_CANH = 1600, ANH_NHO = 320, ANH_TOI_DA = 60;

@@ -1,0 +1,53 @@
+{
+  "hq1026": {"0": "Báo điện lực kiểm tra nếu điện áp tại công tơ cũng vượt mức cho phép"},
+  "hq1025": {
+    "0": "Máy phải thấy điện áp, tần số lưới ổn định đủ thời gian quy định mới hòa lại",
+    "2": "Vì máy phải tải lại cài đặt lưới từ máy chủ của hãng qua mạng rồi mới phát",
+    "g": "hq580"
+  },
+  "hq944": {
+    "q": "Hai tấm cùng công suất cùng lắp dọc: một tấm half-cut và một tấm full-cell thường. Sáng sớm, bóng lan can phủ một dải ngang ở cạnh dưới cả hai tấm. Lúc đó hai tấm phát điện thế nào?",
+    "options": [
+      "Cả hai tấm đều còn khoảng hai phần ba công suất vì chỉ một diode bypass dẫn",
+      "Bóng chỉ phủ vài cell nên cả hai tấm giảm không đáng kể, dưới 10%",
+      "Tấm half-cut còn khoảng nửa công suất, tấm full-cell gần như không phát",
+      "Tấm full-cell chịu bóng tốt hơn vì cell nguyên to, ít bị che hết diện tích"
+    ],
+    "c": 2,
+    "e": "Tấm half-cut chia hai nửa trên, dưới nối song song: lắp dọc, bóng ở dải dưới chỉ làm nửa dưới ngừng, nửa trên vẫn phát nên còn khoảng một nửa công suất. Ở tấm full-cell lắp dọc, mỗi nhóm cell chạy suốt chiều dài tấm, dải bóng ở cạnh dưới chạm cả ba nhóm nên cả ba diode bypass dẫn và tấm gần như không phát."
+  },
+  "hq1000": {"2": "Nối tiếp hai chuỗi 20 tấm thành một chuỗi 40 tấm cho điện áp cao hơn"},
+  "hq994": {"0": "INT_05, gồm 19 chuỗi với 304 tấm"},
+  "hq1016": {"3": "Có, vì nắng yếu thì dòng chỉ còn vài ampe, không đủ gây hồ quang khi rút"},
+  "hq1004": {"q": "Bản vẽ ghi số chuỗi trước số tấm (ví dụ 18*16 là 18 chuỗi, mỗi chuỗi 16 tấm). Bên trái mỗi dãy có ghi chú 2*15*18 string = 445*15*18*2 = 240,3 kWp. Ghi chú này nghĩa là gì?"},
+  "hq422": {"e": "Điều 3 khoản 4 và Điều 13 khoản 3 Nghị định 58/2025: lắp trên công trình xây dựng là nhà hoặc có kết cấu dạng nhà, gồm cả bề mặt bao che công trình, và phải bảo đảm an toàn điện, phòng cháy chữa cháy."},
+  "hq991": {"d": "tb"},
+  "hq730": {
+    "0": "Dùng file firmware của dòng máy khác, miễn là số phiên bản mới hơn",
+    "1": "Rút dây DC khi đang cập nhật để máy khởi động lại nhanh hơn",
+    "3": "Tắt bớt router, wifi trong nhà cho máy tải firmware tập trung"
+  },
+  "hq98": {"1": "Nhắc gia hạn gói cước 4G của bộ ghi dữ liệu, còn hơn hai tuần mới hết hạn"},
+  "hq109": {"0": "Nhiệt độ mùa mưa thấp làm tấm pin phát kém hơn so với mùa nắng nóng"},
+  "hq136": {
+    "0": "Thang đặt quá xa tường, nghiêng nhiều nên chân thang dễ trượt ra ngoài",
+    "2": "Thang gần như thẳng đứng, chân đặt nền mềm, không ai giữ hay buộc",
+    "3": "Không có vấn đề gì, thang dựng sát tường như vậy là vững nhất"
+  },
+  "hq209": {"1": "Pin đang được sạc bằng điện lưới với công suất rất nhỏ nên hiện 0,00 kW"},
+  "hq266": {
+    "2": "Đốt cỏ khô ngay dưới giàn cho gọn, chọn lúc trời lặng gió",
+    "3": "Phủ cỏ khô lên các đoạn cáp nằm trên mặt đất để che nắng cho cáp"
+  },
+  "hq57": {
+    "0": "Đổi chuỗi đó sang ngõ MPPT khác, máy sẽ tự nhận lại đúng cực",
+    "1": "Tắt máy, ngắt DC, đo lại cực tính từng chuỗi rồi đấu lại",
+    "3": "Bỏ qua, vì máy có diode chống ngược nên tự bảo vệ được ngõ vào"
+  },
+  "hq1013": {"g": "hq57"},
+  "hq1006": {"g": "hq106"},
+  "img2_765": {"options": ["A", "B", "C", "D"], "c": 2},
+  "img2_767": {"options": ["A", "B", "C", "D"], "c": 3},
+  "img2_791": {"options": ["A", "B", "C", "D"], "c": 0},
+  "img2_815": {"options": ["A", "B", "C", "D"], "c": 0}
+}

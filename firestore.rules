@@ -53,7 +53,7 @@ service cloud.firestore {
         && d.name is string && d.name.size() <= 80
         && d.level is string && d.level.size() <= 60
         && d.score is int && d.total is int
-        && d.score >= 0 && d.total >= 1 && d.total <= 200 && d.score <= d.total
+        && d.score >= 0 && d.total >= 10 && d.total <= 200 && d.score <= d.total
         && d.pct is number && d.pct >= 0 && d.pct <= 100;
     }
 
@@ -151,8 +151,12 @@ service cloud.firestore {
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 80
         && d.exam in ['de', 'kho']
         && d.score is number && d.score >= 0 && d.score <= 10
-        && d.correct is int && d.total is int && d.total >= 10 && d.total <= 100
+        && d.correct is int && d.total is int && d.total == 40
         && d.correct >= 0 && d.correct <= d.total
+        // Điểm phải khớp số câu đúng: đề Dễ tối đa 53 điểm thô, đề Khó 64 (câu Dễ 1, TB 1,5, Khó 2),
+        // nên điểm thang 10 nằm giữa correct×10/64 và correct×20/53.
+        && d.score <= d.correct * 20.0 / 53 + 0.01
+        && d.score >= d.correct * 10.0 / 64 - 0.01
         && d.dur is int && d.dur >= 0 && d.dur <= 7200;
     }
     match /exam_results/{id} {

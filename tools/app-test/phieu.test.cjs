@@ -47,7 +47,7 @@ const chuPdf = (b) => Buffer.from(b).toString('latin1');
 
 (async () => {
   let p = trang(); ok('app mở được, không lỗi khi vào', !p.w.__loiVao, p.w.__loiVao);
-  ok('mục Phiếu lắp đặt hiện trong tab Tài liệu', p.$('#pl-muc') && p.$('#pl-muc').style.display === '' && p.$('#pl-muc').nextElementSibling.id === 'toc-list');
+  ok('tab tên Công cụ, Phiếu lắp đặt là số 1, các mục sau từ số 2', p.$('[data-tab="guide"] .tl').textContent === 'Công cụ' && p.$('#pl-muc .toc-num').textContent === '1' && /toc-num">2</.test(p.w.eval("TOC_SECTIONS = [{ id: 'x', title: 'X', sub: '' }]; renderTOC(); const h = document.getElementById('toc-list').innerHTML; TOC_SECTIONS = []; h")) && p.$('#pl-muc').style.display === '' && p.$('#pl-muc').nextElementSibling.id === 'toc-list');
   await p.bam('#pl-muc .toc-head'); ok('mở danh sách, chưa có phiếu', p.$('#pl-man.mo') && !p.$('.pl-ds') && !p.$('[data-pl="moi-cu"]')); await p.chup('1-danh-sach-trong');
 
   // Lập phiếu, gõ, tự lưu

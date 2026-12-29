@@ -153,7 +153,6 @@
     if(document.getElementById('pl-css')) return;
     const s = document.createElement('style'); s.id = 'pl-css';
     s.textContent = `
-#pl-muc .toc-num{ background:linear-gradient(135deg,#1E9E6B,#3DA5FF); color:#fff; }
 #pl-man{ position:fixed; inset:0; z-index:2147482000; background:var(--card); color:var(--card-ink); display:none; flex-direction:column; font-family:var(--font-body); }
 #pl-man.mo{ display:flex; } html.pl-khoa, html.pl-khoa body{ overflow:hidden; }
 .pl-dau{ flex:none; display:flex; align-items:center; gap:10px; padding:calc(8px + env(safe-area-inset-top)) 12px 8px; border-bottom:1px solid var(--line); }
@@ -631,13 +630,13 @@
     toast('Đang tải ' + kq.ten); daXuat(kq);
   }
 
-  /* ---------- Gắn vào tab Tài liệu ---------- */
+  /* ---------- Gắn vào tab Công cụ ---------- */
   function gan(){
     const toc = document.getElementById('toc-list'); if(!toc) return;
     let m = document.getElementById('pl-muc');
     if(!m){
       css(); m = document.createElement('div'); m.id = 'pl-muc'; m.className = 'toc-item';
-      m.innerHTML = '<div class="toc-head" role="button" tabindex="0"><span class="toc-num">📋</span><span class="toc-titles"><div class="toc-title">Phiếu lắp đặt</div><div class="toc-sub">Ảnh, serial, số đo, nghiệm thu · ghi được khi mất mạng · xuất PDF</div></span><span class="toc-chev">›</span></div>';
+      m.innerHTML = '<div class="toc-head" role="button" tabindex="0"><span class="toc-num">1</span><span class="toc-titles"><div class="toc-title">Phiếu lắp đặt</div><div class="toc-sub">Ảnh, serial, số đo, nghiệm thu · ghi được khi mất mạng · xuất PDF</div></span><span class="toc-chev">›</span></div>';
       const h = m.firstChild; h.onclick = () => mo(); h.onkeydown = (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); mo(); } };
       toc.before(m);
     }

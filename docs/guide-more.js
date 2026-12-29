@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Bài hướng dẫn thực tế trong tab Tài liệu, chia theo mục (khoá = id mục trong TOC_SECTIONS).
+   Bài hướng dẫn thực tế trong tab Công cụ, chia theo mục (khoá = id mục trong TOC_SECTIONS).
    Mỗi bài: i mã · t tên · s dòng phụ · p mở đầu · st các bước · ul nhóm gạch đầu dòng [[tên, [ý…]]] · tb bảng {c, r} · n lưu ý.
    Nội dung được viết HTML đơn giản (<b>). Nạp trước app.js; app.js gọi moreHtml(id) và tự đưa vào ô tìm kiếm.
    ========================================================================== */

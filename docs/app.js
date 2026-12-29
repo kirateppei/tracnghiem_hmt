@@ -2331,10 +2331,11 @@ const tocSectionsDef = () => [
 function renderTOC(){
   const wrap = document.getElementById('toc-list');
   if(!wrap) return;
+  // Số 1 là Phiếu lắp đặt (phieu.js, nằm ngay trên danh sách này)
   wrap.innerHTML = TOC_SECTIONS.map((s, i) => `
     <div class="toc-item" id="toc-${s.id}">
       <div class="toc-head" onclick="toggleTocSection('${s.id}')">
-        <span class="toc-num">${i+1}</span>
+        <span class="toc-num">${i+2}</span>
         <span class="toc-titles">
           <div class="toc-title">${escapeHtml(s.title)}</div>
           <div class="toc-sub">${escapeHtml(s.sub)}</div>
@@ -2385,11 +2386,11 @@ function loadGuideData(){
   }
   return guideLoading;
 }
-// tải sẵn khi app đã mở xong, để vào tab Tài liệu là có ngay và xem được khi mất mạng
+// tải sẵn khi app đã mở xong, để vào tab Công cụ là có ngay và xem được khi mất mạng
 if(document.readyState === 'complete') setTimeout(() => loadGuideData().catch(() => {}), 2500);
 else window.addEventListener('load', () => setTimeout(() => loadGuideData().catch(() => {}), 2500));
 
-/* ---------- Tìm kiếm trong tab Tài liệu ---------- */
+/* ---------- Tìm kiếm trong tab Công cụ ---------- */
 let docIndex = null;
 function dsNorm(s){
   return String(s || '').replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')

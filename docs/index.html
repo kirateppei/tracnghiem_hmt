@@ -731,6 +731,24 @@ nav.tabs button{ flex:1 0 auto; white-space:nowrap; padding-left:12px; padding-r
 .acc-actions button{ padding:6px 12px; font-size:0.8rem; }
 .acc-tag{ font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#E4F6EC; color:#1E7A55; }
 .acc-tag.off{ background: var(--bad-bg); color: var(--bad); }
+/* Người mới đăng nhập (newusers.js) */
+#tab-admin, .subtabs button{ position:relative; }
+.nu-badge{ display:none; position:absolute; top:2px; right:6px; min-width:18px; height:18px; padding:0 5px; box-sizing:border-box; border-radius:999px; background:#D92D20; color:#fff; font-size:0.68rem; font-weight:800; line-height:18px; text-align:center; text-shadow:none; }
+.nu-badge.show{ display:block; }
+.subtabs .nu-badge{ top:-7px; right:-3px; }
+.nu-title{ font-weight:800; font-size:1rem; }
+.nu-hint{ margin:2px 0 10px; }
+.nu-row{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+.nu-row.seen{ opacity:.75; }
+.nu-who{ display:flex; gap:10px; align-items:center; }
+.nu-txt{ min-width:0; flex:1; }
+.nu-name{ font-weight:700; overflow-wrap:anywhere; }
+.nu-email{ font-size:0.82rem; overflow-wrap:anywhere; }
+.nu-time{ font-size:0.75rem; color:#6b756f; }
+.nu-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.nu-actions button{ flex:1 1 0; min-height:42px; padding:8px 12px; font-size:0.86rem; }
+.nu-actions button.primary{ flex:1 1 100%; }
+.nu-actions .nu-lock{ color:var(--bad); }
 .detail-row{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); font-size:0.85rem; }
 .detail-row small{ color:#8a9089; display:block; }
 .detail-row button{ border:none; background:none; color:var(--bad); cursor:pointer; font-size:1rem; }
@@ -1065,8 +1083,8 @@ html{ scroll-behavior:smooth; }
   .bg-vact{ display:flex; gap:10px; padding:12px 16px 16px; } .bg-vact button{ flex:1; margin:0; } .bg-vact .secondary{ background:transparent; color:#fff; border-color:rgba(255,255,255,.5); } .bg-vact p{ margin:0; font-size:.88rem; line-height:1.5; }
   #bg-view.bare .bg-vbar, #bg-view.bare .bg-vact{ display:none; }
   .kl-section .toc-num{ background:linear-gradient(135deg,#6B3FD8,#FF4F8B); color:#fff; }
-  .kl-section:not(.open) .toc-body{ display:none; }
-  .kl-section .toc-inner, #kl-modal .modal{ color:var(--card-ink); }
+  .kl-section:not(.open) .toc-body, .bg-section:not(.open) .toc-body{ display:none; }
+  .kl-section .toc-inner, .bg-section .toc-inner, #kl-modal .modal{ color:var(--card-ink); }
   .kl-bar{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
   .kl-bar > *{ flex:1; min-width:140px; text-align:center; cursor:pointer; }
   .kl-file{ display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; border-radius:16px; font-weight:700; font-size:.9rem; border:1.5px solid var(--line); color:var(--card-ink); }
@@ -1383,7 +1401,7 @@ a.secondary{ border:1.5px solid var(--line); color:var(--card-ink); font-family:
     <button data-tab="leaderboard"><span class="ti">🏆</span><span class="tl">Xếp hạng</span></button>
     <button data-tab="guide"><span class="ti">🧰</span><span class="tl">Công cụ</span></button>
     <button data-tab="games"><span class="ti">🎮</span><span class="tl">Chơi</span></button>
-    <button data-tab="admin" id="tab-admin"><span class="ti">⚙</span><span class="tl">Quản trị</span></button>
+    <button data-tab="admin" id="tab-admin"><span class="ti">⚙</span><span class="tl">Quản trị</span><span class="nu-badge"></span></button>
   </nav>
 
   <!-- QUIZ VIEW -->
@@ -1566,8 +1584,12 @@ a.secondary{ border:1.5px solid var(--line); color:var(--card-ink); font-family:
     <div class="subtabs">
       <button type="button" data-sub="add" onclick="switchTab('add')">➕ Thêm câu</button>
       <button type="button" data-sub="manage" onclick="switchTab('manage')">🗂 Quản lý</button>
-      <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản</button>
+      <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản<span class="nu-badge"></span></button>
       <button type="button" data-sub="prices" onclick="switchTab('prices')">💰 Bảng giá</button>
+    </div>
+    <div class="card" id="nu-card" style="display:none; margin-bottom:12px;">
+      <div class="nu-title" id="nu-title">🔔 Người mới đăng nhập</div>
+      <div id="nu-list"></div>
     </div>
     <div class="card">
       <label class="field-label" for="acc-mode">Ai được vào làm bài?</label>
@@ -1596,7 +1618,7 @@ a.secondary{ border:1.5px solid var(--line); color:var(--card-ink); font-family:
     <div class="subtabs">
       <button type="button" data-sub="add" onclick="switchTab('add')">➕ Thêm câu</button>
       <button type="button" data-sub="manage" onclick="switchTab('manage')">🗂 Quản lý</button>
-      <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản</button>
+      <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản<span class="nu-badge"></span></button>
       <button type="button" data-sub="prices" onclick="switchTab('prices')">💰 Bảng giá</button>
     </div>
     <div id="prices-box"></div>
@@ -1607,7 +1629,7 @@ a.secondary{ border:1.5px solid var(--line); color:var(--card-ink); font-family:
     <div class="subtabs">
       <button type="button" data-sub="add" onclick="switchTab('add')">➕ Thêm câu</button>
       <button type="button" data-sub="manage" onclick="switchTab('manage')">🗂 Quản lý</button>
-      <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản</button>
+      <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản<span class="nu-badge"></span></button>
       <button type="button" data-sub="prices" onclick="switchTab('prices')">💰 Bảng giá</button>
     </div>
     <p class="lb-note" id="qsync-note-add">Đang kiểm tra trạng thái đồng bộ...</p>
@@ -1651,7 +1673,7 @@ a.secondary{ border:1.5px solid var(--line); color:var(--card-ink); font-family:
     <div class="subtabs">
       <button type="button" data-sub="add" onclick="switchTab('add')">➕ Thêm câu</button>
       <button type="button" data-sub="manage" onclick="switchTab('manage')">🗂 Quản lý</button>
-      <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản</button>
+      <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản<span class="nu-badge"></span></button>
       <button type="button" data-sub="prices" onclick="switchTab('prices')">💰 Bảng giá</button>
     </div>
     <p class="lb-note" id="qsync-note-manage">Đang kiểm tra trạng thái đồng bộ...</p>
@@ -1827,22 +1849,23 @@ a.secondary{ border:1.5px solid var(--line); color:var(--card-ink); font-family:
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="version.js?v=7c04690e69"></script>
-<script src="firebase-config.js?v=7c04690e69"></script>
-<script src="questions.js?v=7c04690e69"></script>
-<script src="music.js?v=7c04690e69"></script>
-<script src="study.js?v=7c04690e69"></script>
-<script src="app.js?v=7c04690e69"></script>
-<script src="path.js?v=7c04690e69"></script>
-<script src="leaderboard.js?v=7c04690e69"></script>
-<script src="auth.js?v=7c04690e69"></script>
-<script src="update.js?v=7c04690e69"></script>
-<script src="mascot.js?v=7c04690e69"></script>
-  <script src="reminder.js?v=7c04690e69"></script>
-  <script src="khachle.js?v=7c04690e69"></script>
-  <script src="phieu.js?v=7c04690e69"></script>
-  <script src="baogia.js?v=7c04690e69"></script>
-  <script src="exam.js?v=7c04690e69"></script>
-  <script src="progress.js?v=7c04690e69"></script>
+<script src="version.js?v=7cd54479ee"></script>
+<script src="firebase-config.js?v=7cd54479ee"></script>
+<script src="questions.js?v=7cd54479ee"></script>
+<script src="music.js?v=7cd54479ee"></script>
+<script src="study.js?v=7cd54479ee"></script>
+<script src="app.js?v=7cd54479ee"></script>
+<script src="path.js?v=7cd54479ee"></script>
+<script src="leaderboard.js?v=7cd54479ee"></script>
+<script src="newusers.js?v=7cd54479ee"></script>
+<script src="auth.js?v=7cd54479ee"></script>
+<script src="update.js?v=7cd54479ee"></script>
+<script src="mascot.js?v=7cd54479ee"></script>
+  <script src="reminder.js?v=7cd54479ee"></script>
+  <script src="khachle.js?v=7cd54479ee"></script>
+  <script src="phieu.js?v=7cd54479ee"></script>
+  <script src="baogia.js?v=7cd54479ee"></script>
+  <script src="exam.js?v=7cd54479ee"></script>
+  <script src="progress.js?v=7cd54479ee"></script>
 </body>
 </html>

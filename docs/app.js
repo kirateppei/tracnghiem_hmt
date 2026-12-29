@@ -2022,8 +2022,14 @@ function ccTypeChange(){
 }
 /* Ước tính hoàn vốn theo biểu giá điện 5 bậc (từ 01/11/2026) và bảng gói Hybrid HMT */
 const PRICE_TIERS = [[100, 1901], [100, 2289], [200, 2894], [300, 3456], [Infinity, 3844]];   // kWh mỗi bậc, đ/kWh chưa VAT
-// [tên gói, giá (triệu đ), kWp, pin (kWh), số tấm, W mỗi tấm]. Đây là bảng gốc; quản trị sửa giá trong Quản trị → 💰 Bảng giá (baogia.js gọi setHmtPacks).
-let HMT_PACKS = [['01', 79, 4.375, 16, 7, 625], ['02', 87, 6.25, 16, 10, 625], ['03', 97, 8.75, 16, 14, 625], ['04', 125, 10, 21.5, 16, 625], ['05', 133, 11.25, 21.5, 18, 625], ['06', 172, 13.75, 37, 22, 625]];
+// Bảng gốc theo các tờ gói tấm JA Solar 565 W của HMT (30/12/2026), chưa gồm VAT; chưa có tờ gói 04.
+// [tên gói, giá (triệu đ), kWp, pin (kWh), số tấm, W mỗi tấm, tiền điện từ, đến (triệu đ/tháng), biến tần]
+// Quản trị sửa trong Quản trị → 💰 Bảng giá (baogia.js gọi setHmtPacks).
+const INV_6K = 'Senergy SE 6K ECO II, 6 kW, 1 pha', INV_12K = 'Senergy SE 12K PRO G2, 12 kW, 1 pha';
+let HMT_PACKS = [
+  ['01', 74, 3.955, 16, 7, 565, 1, 1.5, INV_6K], ['02', 78, 5.085, 16, 9, 565, 1.5, 2, INV_6K], ['03', 91, 6.215, 21.5, 11, 565, 2, 2.5, INV_6K],
+  ['05', 99, 8.475, 21.5, 15, 565, 3, 3.5, INV_6K], ['06', 119, 9.605, 21.5, 17, 565, 3.5, 4, INV_12K], ['07', 152, 10.735, 37, 19, 565, 4, 5, INV_12K],
+  ['08', 159, 12.43, 37, 22, 565, 5, 6, INV_12K], ['09', 168, 14.69, 37, 26, 565, 6, 7, INV_12K]];
 // VAT tiền điện: 8% hết 31/12/2026 (Nghị quyết 204/2025/QH15), từ 01/01/2027 trở lại 10%
 function elecVatPct(now){ return (now || Date.now()) >= Date.parse('2027-01-01T00:00:00+07:00') ? 10 : 8; }
 const packOpts = () => `<option value="auto">Tự gợi ý theo tiền điện</option>${HMT_PACKS.map((g) => `<option value="${escapeHtml(g[0])}">Gói ${escapeHtml(g[0])} · ${fmtN(g[2], 3)} kWp · ${fmtN(g[1], 3)} tr</option>`).join('')}<option value="custom">Tự nhập công suất và giá</option>`;
@@ -2043,8 +2049,17 @@ function paybackOf(billVnd, kwp, priceVnd, yld, vat, use, loss = 0.08){
   return { cons, prod, used, save, years: save > 0 ? priceVnd / (save * 12) : Infinity };
 }
 function tierOf(kwh){ let acc = 0; for(let i = 0; i < PRICE_TIERS.length; i++){ acc += PRICE_TIERS[i][0]; if(kwh <= acc) return i + 1; } return 5; }
-// gói gợi ý: gói nhỏ nhất có sản lượng gần đủ nhu cầu, nếu không thì gói lớn nhất
-function suggestPack(cons, yld, use){ return HMT_PACKS.find((g) => g[2] * yld / 12 * 0.92 >= cons * use * 0.85) || HMT_PACKS[HMT_PACKS.length - 1]; }
+// Gói gợi ý theo mức tiền điện in trên tờ gói (HMT_PACKS xếp theo mức tăng dần). Đúng mức giáp ranh (ví dụ 1,5 triệu) thì lấy gói nhỏ hơn.
+// Mức chưa có gói thì tạm lấy gói kế trên và ghi chú cho nhân viên; ngoài bảng thì không gợi ý, cần khảo sát.
+function suggestPack(bill){
+  const P = HMT_PACKS, tr = (x) => fmtN(x, 2), hit = P.find((g) => bill >= g[6] - 1e-9 && bill <= g[7] + 1e-9);
+  if(hit) return { pack: hit, note: '' };
+  if(bill < P[0][6]) return { pack: null, note: `Tiền điện dưới ${tr(P[0][6])} triệu chưa có gói phù hợp, cần khảo sát trước khi báo giá.` };
+  const i = P.findIndex((g) => g[6] > bill);
+  if(i < 0) return { pack: null, note: `Tiền điện trên ${tr(P[P.length - 1][7])} triệu cần khảo sát và thiết kế riêng, chưa có gói sẵn.` };
+  const a = P[i - 1], b = P[i], miss = /^\d+$/.test(a[0]) && /^\d+$/.test(b[0]) && +b[0] - +a[0] === 2 ? `gói ${String(+a[0] + 1).padStart(a[0].length, '0')}` : 'gói';
+  return { pack: b, note: `Bảng giá chưa có ${miss} cho mức trên ${tr(a[7])} đến dưới ${tr(b[6])} triệu, đang tạm dùng gói ${b[0]}.` };
+}
 function calcPayback(){
   const out = document.getElementById('pb-out'); if(!out) return;
   const bill = numVal('pb-bill') * 1e6, yld = numVal('pb-yld'), vat = numVal('pb-vat') / 100, use = numVal('pb-use') / 100;
@@ -2052,21 +2067,21 @@ function calcPayback(){
   document.getElementById('pb-custom').style.display = sel === 'custom' ? 'contents' : 'none';
   if([bill, yld, vat, use].some(isNaN) || bill <= 0 || yld <= 0 || use <= 0){ out.innerHTML = '<p class="form-hint">Nhập đủ các giá trị để tính.</p>'; return; }
   const cons = kwhFromBill(bill, vat);
-  const sugg = suggestPack(cons, yld, use);
-  let pack = sel === 'auto' ? sugg : HMT_PACKS.find((g) => g[0] === sel);
+  const sg = suggestPack(bill / 1e6), pack = sel === 'auto' ? sg.pack : HMT_PACKS.find((g) => g[0] === sel);
   let kwp, price, name;
   if(sel === 'custom'){ kwp = numVal('pb-kwp'); price = numVal('pb-price'); name = 'Hệ tự nhập'; if([kwp, price].some(isNaN) || kwp <= 0 || price <= 0){ out.innerHTML = '<p class="form-hint">Nhập công suất và giá hệ thống.</p>'; return; } }
-  else { kwp = pack[2]; price = pack[1]; name = `Gói ${escapeHtml(pack[0])} (${fmtN(pack[2], 3)} kWp · pin ${fmtN(pack[3], 1)} kWh)`; }
-  const r = paybackOf(bill, kwp, price * 1e6, yld, vat, use);
-  const yrs = isFinite(r.years) ? fmtN(r.years, 1) + ' năm' : '—';
+  else if(pack){ kwp = pack[2]; price = pack[1]; name = `Gói ${escapeHtml(pack[0])} (${fmtN(pack[2], 3)} kWp · pin ${fmtN(pack[3], 1)} kWh)`; }
+  const r = kwp ? paybackOf(bill, kwp, price * 1e6, yld, vat, use) : null;
+  const yrs = r && isFinite(r.years) ? fmtN(r.years, 1) + ' năm' : '—';
   const rows = HMT_PACKS.map((g) => { const x = paybackOf(bill, g[2], g[1] * 1e6, yld, vat, use); return `<tr${g === pack && sel !== 'custom' ? ' class="pb-on"' : ''}><td>${escapeHtml(g[0])}</td><td>${fmtN(g[2], 2)}</td><td>${fmtN(g[1], 3)}</td><td>${fmtN(x.save / 1e6, 2)}</td><td><b>${isFinite(x.years) ? fmtN(x.years, 1) : '—'}</b></td></tr>`; }).join('');
   out.innerHTML = `
     <div class="calc-line">Điện tiêu thụ ước tính: <b>${fmtN(cons, 0)} kWh/tháng</b> (phần cuối ở bậc ${tierOf(cons)})</div>
-    <div class="calc-line">${name}: sản lượng ~<b>${fmtN(r.prod, 0)} kWh/tháng</b>, dùng được ~${fmtN(r.used, 0)} kWh</div>
-    <div class="calc-line">Tiết kiệm ước tính: <b>${fmtN(r.save / 1e6, 2)} triệu/tháng</b> · ${fmtN(r.save * 12 / 1e6, 1)} triệu/năm${sel === 'auto' ? ` · gói gợi ý theo nhu cầu: <b>${escapeHtml(sugg[0])}</b>` : ''}</div>
-    <div class="calc-res ${r.years <= 4 ? 'ok' : 'warn'}">Hoàn vốn ước tính: <b>${yrs}</b> (giá ${fmtN(price, 3)} triệu)</div>
+    ${r ? `<div class="calc-line">${name}: sản lượng ~<b>${fmtN(r.prod, 0)} kWh/tháng</b>, dùng được ~${fmtN(r.used, 0)} kWh</div>
+    <div class="calc-line">Tiết kiệm ước tính: <b>${fmtN(r.save / 1e6, 2)} triệu/tháng</b> · ${fmtN(r.save * 12 / 1e6, 1)} triệu/năm${sel === 'auto' ? ` · gói gợi ý theo mức tiền điện: <b>${escapeHtml(pack[0])}</b>` : ''}</div>
+    <div class="calc-res ${r.years <= 4 ? 'ok' : 'warn'}">Hoàn vốn ước tính: <b>${yrs}</b> (giá ${fmtN(price, 3)} triệu)</div>` : ''}
+    ${sel === 'auto' && sg.note ? `<div class="calc-res warn">⚠ ${escapeHtml(sg.note)}</div>` : ''}
     <div class="pb-tbl-wrap"><table class="pb-tbl"><tr><th>Gói</th><th>kWp</th><th>Giá (tr)</th><th>Tiết kiệm/tháng (tr)</th><th>Hoàn vốn (năm)</th></tr>${rows}</table></div>
-    <p class="form-hint">Cách tính: quy tiền điện ra kWh theo giá 5 bậc từ 01/11/2026 (cộng VAT), sản lượng trừ ~8% hao hụt sạc xả pin, giả sử khách dùng tối đa ${fmtN(use * 100, 0)}% nhu cầu bằng điện mặt trời, không tính tiền bán điện dư. Chưa tính chi phí thay pin lưu trữ sau khoảng 10 năm, mùa mưa, mái bị che bóng. Đây là số ước tính để tư vấn, không phải cam kết.</p>`;
+    <p class="form-hint">Cách tính: quy tiền điện ra kWh theo giá 5 bậc từ 01/11/2026 (cộng VAT), sản lượng trừ ~8% hao hụt sạc xả pin, giả sử khách dùng tối đa ${fmtN(use * 100, 0)}% nhu cầu bằng điện mặt trời, không tính tiền bán điện dư. Chưa tính chi phí thay pin lưu trữ sau khoảng 10 năm, mùa mưa, mái bị che bóng. Đây là số ước tính để tư vấn, không phải cam kết.${window.BaoGia ? BaoGia.vatNote() : ''}</p>`;
 }
 function calcField(id, label, val, step){ return `<label class="calc-f"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" step="${step || 'any'}" value="${val}"></label>`; }
 function toolsHtml(){
@@ -2345,11 +2360,12 @@ const tocSectionsDef = () => [
 function renderTOC(){
   const wrap = document.getElementById('toc-list');
   if(!wrap) return;
-  // Số 1 là Phiếu lắp đặt (phieu.js, nằm ngay trên danh sách này)
+  // Số 1 là Phiếu lắp đặt (phieu.js), số 2 là Báo giá nhanh (baogia.js, chỉ hiện với người trong danh sách tài khoản)
+  const from = window.BaoGia && BaoGia.visible() ? 3 : 2;
   wrap.innerHTML = TOC_SECTIONS.map((s, i) => `
     <div class="toc-item" id="toc-${s.id}">
       <div class="toc-head" onclick="toggleTocSection('${s.id}')">
-        <span class="toc-num">${i+2}</span>
+        <span class="toc-num">${i+from}</span>
         <span class="toc-titles">
           <div class="toc-title">${escapeHtml(s.title)}</div>
           <div class="toc-sub">${escapeHtml(s.sub)}</div>

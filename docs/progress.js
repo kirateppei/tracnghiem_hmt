@@ -59,31 +59,51 @@
   function learned(){ bump({ newL: 1 }); }
 
   /* ---------- Gửi lên Firestore ---------- */
+  // Chống đếm đôi: trước khi ghi, lấy phần chờ gửi ra khỏi bộ nhớ máy (giữ một bản "đang gửi" trong biến).
+  // - Ghi xong: bỏ bản đang gửi.
+  // - Bị từ chối thật (SDK báo lỗi, ví dụ permission-denied): lần ghi đó không được áp dụng → cộng trả lại vào phần chờ gửi.
+  // - Quá 15 giây chưa có kết quả: SDK vẫn giữ lần ghi trong hàng đợi và tự gửi khi mạng ổn, nên KHÔNG gửi lại phần đó
+  //   (chấp nhận nguy cơ mất ít số liệu nếu đóng app trước khi SDK gửi được, còn hơn cộng hai lần).
   let flushing = false, rulesMissing = false, topicDenied = false;   // topicDenied: luật Firestore cũ chưa nhận cat/wrong
+  let TIMEOUT = 15000;
+  function addBack(k, r){
+    const cur = loadPend(), t = cur[k] || (cur[k] = {});
+    for(const f of F) if(r[f]) t[f] = (t[f] || 0) + r[f];
+    if(r.cat) for(const ck in r.cat){ const c = (t.cat = t.cat || {})[ck] || (t.cat[ck] = [0, 0]); c[0] += r.cat[ck][0] || 0; c[1] += r.cat[ck][1] || 0; }
+    if(r.wrong) for(const id in r.wrong){ t.wrong = t.wrong || {}; t.wrong[id] = (t.wrong[id] || 0) + r.wrong[id]; }
+    savePend(cur);
+  }
   async function flush(){
     const d = db(), s = me(); if(flushing || !d || !s || rulesMissing) return;
-    const all = loadPend(), keys = Object.keys(all).filter((k) => k.startsWith(s.uid + '|'));
+    const keys = Object.keys(loadPend()).filter((k) => k.startsWith(s.uid + '|'));
     if(!keys.length) return;
     flushing = true;
     const total = typeof loadLearned === 'function' ? loadLearned().size : 0;
     try{
       for(const k of keys){
-        const day = k.split('|')[1], r = all[k];
+        // lấy ra và xoá phần chờ gửi của ngày này; câu trả lời mới trong lúc gửi sẽ vào một phần chờ gửi mới
+        const cur = loadPend(), r = cur[k]; if(!r) continue;
+        delete cur[k]; savePend(cur);
+        const day = k.split('|')[1];
         const data = { uid: s.uid, name: String(s.name || '').slice(0, 80), email: String(s.email || '').slice(0, 120), day, totalL: Math.min(total, 100000), ts: firebase.firestore.FieldValue.serverTimestamp() };
         const inc = (v) => firebase.firestore.FieldValue.increment(Math.max(0, Math.round(v || 0)));
         for(const f of F) data[f] = inc(r[f]);
         const extra = {};
         if(r.cat && Object.keys(r.cat).length){ extra.cat = {}; for(const ck in r.cat) extra.cat[ck] = { n: inc(r.cat[ck][0]), ok: inc(r.cat[ck][1]) }; }
         if(r.wrong && Object.keys(r.wrong).length){ extra.wrong = {}; for(const id in r.wrong) if(qidOk(id)) extra.wrong[id] = inc(r.wrong[id]); }
-        const put = (obj) => Promise.race([d.collection(COL).doc(`${s.uid}_${day}`).set(obj, { merge: true }), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15000))]);
-        if(!topicDenied && (extra.cat || extra.wrong)){
-          try{ await put(Object.assign({}, data, extra)); }
-          catch(e){
-            if(!(e && e.code === 'permission-denied')) throw e;
-            topicDenied = true; await put(data);   // luật cũ: vẫn ghi phần tiến độ, bỏ phần chủ đề
-          }
-        } else await put(data);
-        const cur = loadPend(); delete cur[k]; savePend(cur);
+        const put = (obj) => Promise.race([d.collection(COL).doc(`${s.uid}_${day}`).set(obj, { merge: true }), new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'timeout' })), TIMEOUT))]);
+        try{
+          if(!topicDenied && (extra.cat || extra.wrong)){
+            try{ await put(Object.assign({}, data, extra)); }
+            catch(e){
+              if(!(e && e.code === 'permission-denied')) throw e;
+              topicDenied = true; await put(data);   // luật cũ: vẫn ghi phần tiến độ, bỏ phần chủ đề
+            }
+          } else await put(data);
+        }catch(e){
+          if(e && e.code === 'timeout') break;   // SDK còn giữ lần ghi này: không cộng trả lại, dừng lượt gửi (mạng chậm)
+          addBack(k, r); throw e;                // bị từ chối thật: số liệu chưa lên máy chủ, giữ lại để gửi lần sau
+        }
       }
     }catch(e){ if(e && e.code === 'permission-denied') rulesMissing = true; }
     finally{ flushing = false; }
@@ -238,6 +258,7 @@
 
   window.Progress = {
     answer, learned, flush, renderMine, renderAdmin, csv, csvTopic, catKey,
+    _setTimeout(ms){ TIMEOUT = ms; },   // chỉ dùng khi kiểm thử
     setRange(r){ range = r; offset = 0; renderAdmin(); },
     shift(n){ offset = Math.min(0, offset + n); renderAdmin(); }
   };

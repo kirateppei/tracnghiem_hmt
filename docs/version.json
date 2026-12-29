@@ -1,6 +1,6 @@
 {
-  "version": "5d1b6a522a",
-  "date": "2026-12-29T18:54:41Z",
+  "version": "686edb9d3c",
+  "date": "2026-12-29T19:28:26Z",
   "notes": "Sửa lỗi bảo mật màn quản trị, đồng hồ bài luyện, chấm khi kết thúc sớm; nhập Excel tốt hơn; cân lại đáp án; che thêm thông tin riêng",
   "apk": {
     "version": "1.2.0",

@@ -53,3 +53,8 @@ Hình là mô phỏng, không phải ảnh chụp thật. Có ảnh/video thật
 - `check_struct.py [--orig bản_cũ.js]`: 4 đáp án, chỉ số hợp lệ, id/alias, đáp án trùng sau chuẩn hoá, ảnh tồn tại; so với bản cũ để thấy câu hỏi/nhóm/ảnh nào bị đổi.
 - Kết quả: hạng 1–4 của đáp án đúng 24/31/26/19% (trước 29/54/5/12%); nằm trong 2 dài nhất 55% (trước 83%; Khó 94,5% → 55%); chênh dấu phẩy +9 điểm (trước +31), "và" +7 (trước +20). Câu số: thay ×0,85/×1,15 bằng lỗi tính thật (quên nhân số tấm, đếm thiếu, chia nhầm, nhân hệ số 1,25, lấy điện áp sạc đầy, đọc nhầm điểm MPP).
 - Khi viết câu mới: đáp án sai là hiểu lầm thật, dài và cấu trúc tương đương đáp án đúng (có thể có dấu phẩy, "và"); đáp án đúng không nên luôn là câu "đầy đủ, liệt kê nhiều ý"; chạy `bias_check.py` trước khi nạp.
+
+### Rà lần 3 (30/12/2026)
+- `bias_check.py` đo thêm "dấu hiệu duy nhất" (";", "hoặc", "(", "/"), bộ đoán gộp, tỉ lệ câu Khó chọn đáp án dài thứ hai, thứ tự giá trị ở câu đáp án số.
+- `len4/60_*` đến `len4/74_*`: sửa theo lượt soát chéo (câu cụ thể, đáp án số, dấu hiệu dấu câu, cân lại chỉ số). Áp bằng `len4_apply.py --write` như các lô trước.
+- Còn lại cho lượt sau: dấu ":" (ít câu) và câu số có đáp án đúng ở giữa 64%.

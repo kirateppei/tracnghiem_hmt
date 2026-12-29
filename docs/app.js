@@ -23,17 +23,23 @@ const STORAGE_KEY_LEGACY = ['quiz-app-questions-v3','quiz-app-questions-v2','qui
    Câu sai cấu trúc bị bỏ qua để không làm hỏng app của mọi người. */
 const MEDIA_SRC_RE = /^(data:(image|video)\/[a-z0-9.+-]+;base64,[a-z0-9+\/=]+|media\/[a-z0-9._-]+)$/i;
 function safeMediaSrc(s){ return (typeof s === 'string' && MEDIA_SRC_RE.test(s)) ? s : ''; }
+const QUESTION_DIFFS = ['de', 'tb', 'kho'];
 function validQuestion(q){
   return !!q && typeof q === 'object'
     && typeof q.id === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(q.id)
     && typeof q.question === 'string' && q.question.trim().length > 0
     && Array.isArray(q.options) && q.options.length === 4 && q.options.every((o) => typeof o === 'string' && o.trim().length > 0)
     && Number.isInteger(q.correct) && q.correct >= 0 && q.correct < 4
+    // chủ đề phải nằm trong danh sách cố định, độ khó chỉ Dễ / TB / Khó (thiếu thì app hiểu là Khác / Trung bình)
+    && (q.category == null || CATEGORIES.includes(q.category))
+    && (q.difficulty == null || QUESTION_DIFFS.includes(q.difficulty))
     && (q.mediaType == null || ((q.mediaType === 'image' || q.mediaType === 'video') && safeMediaSrc(q.mediaData) !== ''))
     && (q.explanation == null || typeof q.explanation === 'string');
 }
 function applyDelta(base, custom, edits, deletes){
-  let result = base.slice();
+  // chép từng câu: sửa câu (Object.assign) không được đụng vào DEFAULT_QUESTIONS, nếu không computeLocalDelta
+  // so câu đã sửa với chính nó, không thấy khác biệt và bản sửa trên máy bị mất khi mở lại app
+  let result = base.map((q) => Object.assign({}, q));
   (custom||[]).forEach(q=>{ if(validQuestion(q) && !result.find(x=>x.id===q.id)) result.push(q); });
   const ed = edits||{};
   result = result.map(q => { if(!ed[q.id]) return q; const m = Object.assign({}, q, ed[q.id]); return validQuestion(m) ? m : q; });
@@ -60,16 +66,25 @@ function loadQuestions(){
     STORAGE_KEY_LEGACY.forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
     const delta = loadLocalDelta();
     questions = applyDelta(DEFAULT_QUESTIONS, delta.custom, delta.edits, delta.deletes);
-  }catch(e){ questions = DEFAULT_QUESTIONS.slice(); }
+  }catch(e){ questions = DEFAULT_QUESTIONS.map((q) => Object.assign({}, q)); }
 }
 
+// Trả về true nếu lưu được, false nếu bộ nhớ đầy (đã báo lỗi) — nơi gọi không nên báo "đã lưu" khi false.
 function saveQuestions(){
   const delta = computeLocalDelta(); // so sánh `questions` hiện tại với DEFAULT_QUESTIONS, chỉ lấy phần khác biệt
   const ok = saveLocalDelta(delta);
   if(!ok){ showToast('Không thể lưu thay đổi trên thiết bị này (bộ nhớ đầy). Thử xuất ra file để sao lưu.'); }
+  return ok;
 }
 
-function uid(){ return 'q' + Date.now() + Math.random().toString(36).slice(2,7); }
+// Mã câu hỏi: 'q' + thời gian + 12 ký tự ngẫu nhiên [a-z0-9] (vẫn khớp ^[A-Za-z0-9_-]{1,60}$)
+function uid(){
+  const A = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let r = '';
+  try{ const b = new Uint8Array(12); crypto.getRandomValues(b); b.forEach((x) => { r += A[x % 36]; }); }
+  catch(e){ while(r.length < 12) r += A[Math.floor(Math.random() * 36)]; }
+  return 'q' + Date.now() + r;
+}
 
 function showToast(msg){
   const t = document.getElementById('toast');
@@ -328,9 +343,12 @@ function renderStatsPanel(){
     </div>
     <div class="st-title">Theo chủ đề</div>
     ${cats.map((x) => `<div class="st-row"><span class="st-name">${escapeHtml(x.c)}</span><span class="st-bar"><i style="width:${x.pct}%"></i></span><span class="st-pct">${x.pct}%</span></div>`).join('')}
-    ${weak.length ? `<button class="secondary st-weak" onclick="startCategoryPractice(decodeURIComponent('${encodeURIComponent(weak[0].c)}'))">🎯 Luyện chủ đề yếu nhất: ${escapeHtml(weak[0].c)} (${Math.round(weak[0].pct)}%)</button>` : ''}
+    ${weak.length ? `<button type="button" class="secondary st-weak" data-cat="${escapeHtml(weak[0].c)}">🎯 Luyện chủ đề yếu nhất: ${escapeHtml(weak[0].c)} (${Math.round(weak[0].pct)}%)</button>` : ''}
     <div class="st-title">Huy hiệu</div>
     <div class="st-badges">${BADGES.map((b) => `<span class="st-badge ${b.ok(s, k) ? 'on' : ''}" title="${escapeHtml(b.desc)}"><i>${b.icon}</i>${escapeHtml(b.name)}</span>`).join('')}</div>`;
+  // tên chủ đề để trong data-cat (đã thoát), không ghép vào onclick
+  const wb = box.querySelector('.st-weak');
+  if(wb) wb.addEventListener('click', () => startCategoryPractice(wb.dataset.cat));
 }
 function startCategoryPractice(cat){
   quizLearn = false; quizTag = null;
@@ -443,11 +461,12 @@ function examMixCounts(level, total){
 // trong khi vẫn giữ đúng số câu Dễ / Trung bình / Khó của từng đề.
 const EXAM_TOPIC_MIN = { 'An toàn điện': 6 };
 const EXAM_TOPIC_MIN_DEFAULT = 2;
+// Đếm theo NHÓM câu (q.group), vì một đề không lấy hai câu cùng nhóm.
 function examTopicMins(pool){
   const have = {};
-  pool.forEach((q) => { const c = q.category || 'Khác'; have[c] = (have[c] || 0) + 1; });
+  pool.forEach((q) => { const c = q.category || 'Khác'; (have[c] = have[c] || new Set()).add(q.group || q.id); });
   const mins = {};
-  Object.keys(have).forEach((c) => { if(c === 'Khác') return; mins[c] = Math.min(have[c], EXAM_TOPIC_MIN[c] || EXAM_TOPIC_MIN_DEFAULT); });
+  Object.keys(have).forEach((c) => { if(c === 'Khác') return; mins[c] = Math.min(have[c].size, EXAM_TOPIC_MIN[c] || EXAM_TOPIC_MIN_DEFAULT); });
   return mins;
 }
 function buildExam(level, total){
@@ -456,9 +475,12 @@ function buildExam(level, total){
   const usedGroups = new Set(), picked = [];
   const gkey = (q) => q.group || q.id;
   const take = (q) => { picked.push(q); usedGroups.add(gkey(q)); left[q.difficulty || 'tb']--; };
-  // 1) phần tối thiểu theo chủ đề, chủ đề ít câu làm trước để không bị hết chỗ
+  // 1) phần tối thiểu theo chủ đề: chủ đề có mức tối thiểu riêng (An toàn điện) làm trước,
+  //    sau đó chủ đề ít câu làm trước để không bị hết chỗ
   const mins = examTopicMins(pool);
-  const cats = shuffle(Object.keys(mins)).sort((a, b) => pool.filter((q) => q.category === a).length - pool.filter((q) => q.category === b).length);
+  const nIn = {}; pool.forEach((q) => { nIn[q.category] = (nIn[q.category] || 0) + 1; });
+  const pri = (c) => (EXAM_TOPIC_MIN[c] ? 0 : 1);
+  const cats = shuffle(Object.keys(mins)).sort((a, b) => (pri(a) - pri(b)) || ((nIn[a] || 0) - (nIn[b] || 0)));
   let budget = total;
   for(const c of cats){
     for(let i = 0; i < mins[c] && budget > 0; i++){
@@ -944,7 +966,8 @@ function showResult(){
   });
 }
 
-function escapeHtml(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+// Thoát cả " và ' để dùng được trong thuộc tính (value="…", title="…", data-…="…")
+function escapeHtml(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
 /* ---------- Phóng to ảnh câu hỏi ---------- */
 function openZoom(src){
@@ -1022,8 +1045,10 @@ async function renderReports(){
       const ts = v.ts && v.ts.toMillis ? v.ts.toMillis() : 0;
       return `<div class="rp-item"><div class="rp-q">${escapeHtml(v.q || '')}</div><div class="rp-note">${escapeHtml(v.note || '')}</div>
         <div class="rp-meta">${escapeHtml(v.name || '')} · ${ts ? timeAgoVi(ts) : ''} · mã câu ${escapeHtml(String(v.qid || ''))}
-        <button type="button" class="rp-del" onclick="deleteReport('${d.id}')">Xoá</button></div></div>`;
+        <button type="button" class="rp-del" data-id="${escapeHtml(d.id)}">Xoá</button></div></div>`;
     }).join('');
+    // mã báo lỗi do người gửi tạo được: để trong data-id (đã thoát), không ghép vào onclick
+    box.querySelectorAll('.rp-del').forEach((b) => b.addEventListener('click', () => deleteReport(b.dataset.id)));
   }catch(e){
     box.innerHTML = '<p class="form-hint">Không tải được báo lỗi' + (e && e.code === 'permission-denied' ? ' (cần dán luật Firestore mới).' : '.') + '</p>';
   }
@@ -1141,21 +1166,49 @@ function handleImportFile(event){
     let payload;
     try{ payload = JSON.parse(reader.result); }
     catch(e){ showToast('File không đúng định dạng JSON.'); event.target.value=''; return; }
+    // file xuất từ app là một đối tượng {custom, edits, deletes}; một mảng được hiểu là danh sách câu mới
+    if(Array.isArray(payload)) payload = { custom: payload };
+    if(!payload || typeof payload !== 'object'){
+      showToast('File JSON không phải dữ liệu câu hỏi của app (cần file xuất từ nút "Xuất dữ liệu (.json)").'); event.target.value=''; return;
+    }
 
     const rawCustom = Array.isArray(payload.custom) ? payload.custom : [];
-    const custom = rawCustom.filter(validQuestion);
-    const rawEdits = (payload.edits && typeof payload.edits === 'object') ? payload.edits : {};
+    const rawEdits = (payload.edits && typeof payload.edits === 'object' && !Array.isArray(payload.edits)) ? payload.edits : {};
+    const rawDeletes = Array.isArray(payload.deletes) ? payload.deletes : [];
     const baseById = new Map(questions.map((q) => [q.id, q]));
-    const edits = {};
-    Object.keys(rawEdits).forEach((id) => { const b = baseById.get(id), e = rawEdits[id]; if(b && e && typeof e === 'object' && validQuestion(Object.assign({}, b, e))) edits[id] = e; });
-    const deletes = (Array.isArray(payload.deletes) ? payload.deletes : []).filter((id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(id));
-    const skipped = (rawCustom.length - custom.length) + (Object.keys(rawEdits).length - Object.keys(edits).length);
-    if(skipped > 0) showToast(`Bỏ qua ${skipped} câu sai cấu trúc trong file (thiếu đáp án, đáp án đúng không hợp lệ hoặc ảnh/video lỗi).`);
+    const defaultIds = new Set(DEFAULT_QUESTIONS.map((q) => q.id));
+    const EDIT_FIELDS = ['category', 'difficulty', 'question', 'options', 'correct', 'mediaType', 'mediaData', 'explanation'];
+    const editOf = (q) => { const e = {}; EDIT_FIELDS.forEach((f) => { e[f] = q[f] === undefined ? (f === 'explanation' ? '' : null) : q[f]; }); return e; };
+    const custom = [], edits = {};
+    let renamed = 0, bad = 0, same = 0;
+    rawCustom.forEach((q) => {
+      if(!validQuestion(q)){ bad++; return; }
+      if(defaultIds.has(q.id)){
+        // trùng mã câu có sẵn: cả hai chế độ đều hiểu là SỬA câu gốc (nếu câu gốc còn),
+        // còn câu gốc đã bị xoá thì thêm thành câu mới với mã mới
+        if(baseById.has(q.id)){
+          const e = editOf(q);
+          if(JSON.stringify(e) === JSON.stringify(editOf(baseById.get(q.id)))) same++;   // giống hệt câu đang có: không có tác dụng
+          else edits[q.id] = e;
+          return;
+        }
+        q = Object.assign({}, q, { id: uid() }); renamed++;
+      }
+      custom.push(q);
+    });
+    Object.keys(rawEdits).forEach((id) => { const b = baseById.get(id), e = rawEdits[id]; if(b && e && typeof e === 'object' && validQuestion(Object.assign({}, b, e))) edits[id] = e; else bad++; });
+    // chỉ tính câu xoá đang có trong ngân hàng (xoá câu không có thì không có tác dụng)
+    const deletes = [...new Set(rawDeletes.filter((id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(id) && baseById.has(id)))];
+    const notFound = rawDeletes.length - deletes.length;
+    if(bad > 0) showToast(`Bỏ qua ${bad} câu sai cấu trúc trong file (thiếu đáp án, đáp án đúng, chủ đề hoặc độ khó không hợp lệ, ảnh/video lỗi, hoặc câu cần sửa không còn).`);
 
     if(custom.length === 0 && Object.keys(edits).length === 0 && deletes.length === 0){
-      showToast('File không có dữ liệu để nhập.'); event.target.value=''; return;
+      showToast(bad || notFound || same ? 'File không có câu nào nhập được (sai cấu trúc, trùng hệt câu đang có hoặc câu không còn trong ngân hàng).' : 'File không có dữ liệu để nhập.'); event.target.value=''; return;
     }
-    const okConfirm = await showConfirm(`Nhập ${custom.length} câu mới, ${Object.keys(edits).length} câu đã sửa, ${deletes.length} câu đã xoá từ file này?`);
+    const nNew = custom.length, nEdit = Object.keys(edits).length, nDel = deletes.length;
+    const summary = `${nNew} câu mới, ${nEdit} câu sửa, ${nDel} câu xoá`;
+    const extra = (same ? ` · ${same} câu giống hệt câu đang có được bỏ qua` : '') + (renamed ? ` (${renamed} câu trùng mã câu gốc đã xoá được thêm với mã mới)` : '') + (notFound ? ` · bỏ qua ${notFound} mã xoá không có trong ngân hàng` : '');
+    const okConfirm = await showConfirm(`Nhập ${summary} từ file này?${extra}`);
     if(!okConfirm){ event.target.value=''; return; }
 
     if(qSyncMode === 'shared' && dbNS){
@@ -1163,14 +1216,13 @@ function handleImportFile(event){
         for(const q of custom){ await dbNS.collection('custom_questions').doc(q.id).set(q); }
         for(const id of Object.keys(edits)){ await dbNS.collection('question_edits').doc(id).set(edits[id]); }
         for(const id of deletes){ await dbNS.collection('question_deletes').doc(id).set({ deleted:true, ts: Date.now() }); }
-        showToast('Đã nhập dữ liệu và đồng bộ trực tuyến cho mọi người.');
+        showToast(`Đã nhập ${summary} và đồng bộ trực tuyến cho mọi người.`);
       }catch(e){
-        applyDeltaLocally(custom, edits, deletes);
-        showToast('Đồng bộ trực tuyến lỗi — đã áp dụng trên thiết bị này.');
+        const saved = applyDeltaLocally(custom, edits, deletes);
+        if(saved) showToast('Đồng bộ trực tuyến lỗi — đã áp dụng trên thiết bị này.');
       }
     } else {
-      applyDeltaLocally(custom, edits, deletes);
-      showToast('Đã nhập dữ liệu vào thiết bị này.');
+      if(applyDeltaLocally(custom, edits, deletes)) showToast(`Đã nhập ${summary} vào thiết bị này.`);
     }
     event.target.value = '';
   };
@@ -1188,16 +1240,39 @@ function applyDeltaLocally(custom, edits, deletes){
   });
   const delSet = new Set(deletes);
   questions = questions.filter(q => !delSet.has(q.id));
-  saveQuestions();
+  const ok = saveQuestions();   // false: bộ nhớ đầy, saveQuestions đã báo lỗi
   manageRenderLimit = 30;
   renderManage();
+  return ok;
 }
 
 /* ---------- Đính kèm ảnh / video ngắn cho câu hỏi ---------- */
 let pendingMedia = { f: null, e: null }; // {type:'image'|'video', data: dataURI} hoặc null
 // Firestore giới hạn mỗi tài liệu 1 MB, video lưu dạng base64 (tăng ~33%) nên giữ dưới 700 KB
 const MAX_VIDEO_BYTES = 700 * 1024;
-const MAX_IMAGE_WIDTH = 900;
+const MAX_IMAGE_WIDTH = 900, MAX_IMAGE_HEIGHT = 1600;
+// Ảnh lưu dạng dataURL trong tài liệu câu hỏi: giữ chuỗi dưới ~900 KB để cả tài liệu < 1 MiB
+const MAX_IMAGE_DATAURL = 900 * 1024;
+// Thu ảnh vào khung rộng ≤ 900, cao ≤ 1600, rồi hạ chất lượng JPEG (và nếu cần thu nhỏ tiếp) tới khi đủ nhỏ.
+// Trả về dataURL, hoặc '' nếu không thể nén xuống dưới giới hạn.
+function compressImageToDataUrl(img){
+  let scale = Math.min(1, MAX_IMAGE_WIDTH / img.width, MAX_IMAGE_HEIGHT / img.height);
+  for(let round = 0; round < 4; round++){
+    const w = Math.max(1, Math.round(img.width * scale));
+    const h = Math.max(1, Math.round(img.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);   // ảnh PNG trong suốt: nền trắng thay vì đen
+    ctx.drawImage(img, 0, 0, w, h);
+    for(const qlt of [0.78, 0.65, 0.5, 0.38]){
+      const dataUrl = canvas.toDataURL('image/jpeg', qlt);
+      if(dataUrl.length <= MAX_IMAGE_DATAURL) return dataUrl;
+    }
+    scale *= 0.7;
+  }
+  return '';
+}
 
 function handleMediaSelect(event, prefix){
   const file = event.target.files[0];
@@ -1228,14 +1303,12 @@ function handleMediaSelect(event, prefix){
     reader.onload = ()=>{
       const img = new Image();
       img.onload = ()=>{
-        const scale = Math.min(1, MAX_IMAGE_WIDTH / img.width);
-        const w = Math.max(1, Math.round(img.width * scale));
-        const h = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        const dataUrl = compressImageToDataUrl(img);
+        if(!dataUrl){
+          showToast('Ảnh quá lớn, không nén được dưới 900 KB. Hãy cắt bớt hoặc chọn ảnh nhỏ hơn.');
+          event.target.value = '';
+          return;
+        }
         pendingMedia[prefix] = { type: 'image', data: dataUrl };
         renderMediaPreview(prefix);
       };
@@ -1296,14 +1369,13 @@ function saveQuestion(){
     dbNS.collection('custom_questions').doc(newQ.id).set(newQ)
       .then(()=>{ showToast('Đã lưu câu hỏi mới (đồng bộ trực tuyến)!'); clearForm(); })
       .catch((e)=>{
-        questions.push(newQ); saveQuestions();
-        showToast('⚠ Chưa lưu lên máy chủ' + (e && e.code ? ' (' + e.code + ')' : '') + ' — câu này mới chỉ có trên thiết bị này, người khác chưa thấy.');
+        questions.push(newQ);
+        if(saveQuestions()) showToast('⚠ Chưa lưu lên máy chủ' + (e && e.code ? ' (' + e.code + ')' : '') + ' — câu này mới chỉ có trên thiết bị này, người khác chưa thấy.');
         clearForm();
       });
   } else {
     questions.push(newQ);
-    saveQuestions();
-    showToast('Đã lưu câu hỏi mới!');
+    if(saveQuestions()) showToast('Đã lưu câu hỏi mới!');   // false: đã báo bộ nhớ đầy
     clearForm();
   }
 }
@@ -1312,11 +1384,13 @@ function saveQuestion(){
 function onManageFilterChange(){ manageRenderLimit = 30; renderManage(); }
 
 function renderManage(){
-  const search = document.getElementById('manage-search').value.trim().toLowerCase();
+  // chuẩn hoá NFC + chữ thường cả hai phía: chữ tiếng Việt gõ dựng sẵn hay tổ hợp đều tìm được
+  const norm = (x) => String(x || '').normalize('NFC').toLowerCase();
+  const search = norm(document.getElementById('manage-search').value.trim());
   const cat = document.getElementById('manage-cat-filter').value;
   let list = questions;
   if(cat !== '__ALL__') list = list.filter(q => (q.category||'Khác') === cat);
-  if(search) list = list.filter(q => q.question.toLowerCase().includes(search) || q.options.some(o=>o.toLowerCase().includes(search)));
+  if(search) list = list.filter(q => norm(q.question).includes(search) || q.options.some(o=>norm(o).includes(search)));
   manageFilteredCache = list;
 
   document.getElementById('manage-count').textContent = `${list.length} câu hỏi (tổng ${questions.length})`;
@@ -1339,12 +1413,15 @@ function renderManage(){
       <div class="q-head">
         <p>${escapeHtml(q.question)}<br><span style="font-weight:400;font-size:0.75rem;color:#8a9089;">${escapeHtml(q.category||'Khác')}${mediaBadge}</span></p>
         <div class="actions">
-          <button class="icon-btn" title="Sửa" onclick="openEdit('${q.id}')">✎</button>
-          <button class="icon-btn danger" title="Xoá" onclick="deleteQuestion('${q.id}')">🗑</button>
+          <button type="button" class="icon-btn" title="Sửa" data-act="edit">✎</button>
+          <button type="button" class="icon-btn danger" title="Xoá" data-act="del">🗑</button>
         </div>
       </div>
       <div class="opts-mini">${optsHtml}</div>
     `;
+    // mã câu không ghép vào onclick nội tuyến
+    card.querySelector('[data-act="edit"]').addEventListener('click', () => openEdit(q.id));
+    card.querySelector('[data-act="del"]').addEventListener('click', () => deleteQuestion(q.id));
     wrap.appendChild(card);
   });
   loadMoreBtn.classList.toggle('hidden', list.length <= manageRenderLimit);
@@ -1359,14 +1436,14 @@ async function deleteQuestion(id){
       .then(()=> showToast('Đã xoá câu hỏi (đồng bộ trực tuyến).'))
       .catch(()=>{
         questions = questions.filter(q => q.id !== id);
-        saveQuestions(); renderManage();
-        showToast('Không đồng bộ được — đã xoá trên thiết bị này.');
+        const saved = saveQuestions(); renderManage();
+        if(saved) showToast('Không đồng bộ được — đã xoá trên thiết bị này.');
       });
   } else {
     questions = questions.filter(q => q.id !== id);
-    saveQuestions();
+    const saved = saveQuestions();
     renderManage();
-    showToast('Đã xoá câu hỏi.');
+    if(saved) showToast('Đã xoá câu hỏi.');
   }
 }
 
@@ -1387,10 +1464,10 @@ async function confirmResetDefault(){
     }
   } else {
     questions = DEFAULT_QUESTIONS.map(q => ({...q}));
-    saveQuestions();
+    const saved = saveQuestions();
     manageRenderLimit = 30;
     renderManage();
-    showToast('Đã khôi phục bộ mặc định.');
+    if(saved) showToast('Đã khôi phục bộ mặc định.');
   }
 }
 
@@ -1433,15 +1510,15 @@ function saveEdit(){
       .then(()=>{ closeEdit(); showToast('Đã cập nhật (đồng bộ trực tuyến).'); })
       .catch(()=>{
         Object.assign(q, updated);
-        saveQuestions(); closeEdit(); renderManage();
-        showToast('Không đồng bộ được — đã cập nhật trên thiết bị này.');
+        const saved = saveQuestions(); closeEdit(); renderManage();
+        if(saved) showToast('Không đồng bộ được — đã cập nhật trên thiết bị này.');
       });
   } else {
     Object.assign(q, updated);
-    saveQuestions();
+    const saved = saveQuestions();
     closeEdit();
     renderManage();
-    showToast('Đã cập nhật câu hỏi.');
+    if(saved) showToast('Đã cập nhật câu hỏi.');
   }
 }
 document.getElementById('edit-backdrop').addEventListener('click', (e)=>{

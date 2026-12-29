@@ -12,7 +12,7 @@ const NAMES = ['Nguyễn Thị Phương Thảo', 'Trần Văn Minh Khôi', 'Lê 
   async function page(w, h, opt = {}) {
     const cx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await cx.route(/^https?:/, (r) => r.abort());
-    const p = await cx.newPage(); p.on('pageerror', (e) => errs.push(`${w}: ${e.message}`));
+    const p = await cx.newPage(); await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>#dd-nen{display:none !important}</style>'))); p.on('pageerror', (e) => errs.push(`${w}: ${e.message}`));
     p.on('dialog', (d) => d.accept());
     await p.goto(url); await p.waitForTimeout(250);
     if (opt.login) return p;

@@ -13,7 +13,7 @@ const EVIL_CAT = "An toàn')+(window.__pwn3=1)+('";
   async function page(opt = {}) {
     const cx = await b.newContext({ viewport: { width: 380, height: 820 }, deviceScaleFactor: 1 });
     await cx.route(/^https?:/, (r) => r.abort());
-    const p = await cx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
+    const p = await cx.newPage(); await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>#dd-nen{display:none !important}</style>'))); p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(url); await p.waitForTimeout(200);
     await p.evaluate((opt) => {
       window.__writes = []; window.__deleted = []; window.__toasts = [];

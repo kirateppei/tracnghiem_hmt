@@ -8,7 +8,7 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; console.l
   async function device(legacy, days = 0, shared = store) {
     const cx = await b.newContext({ viewport: { width: 400, height: 850 }, deviceScaleFactor: 1 });
     await cx.route(/^https?:/, (r) => r.abort());
-    const p = await cx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
+    const p = await cx.newPage(); await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>#dd-nen{display:none !important}</style>'))); p.on('pageerror', (e) => errs.push(e.message));
     await p.exposeFunction('srvGet', (id) => shared[id] || null); await p.exposeFunction('srvSet', (id, v) => { if (shared.deny) throw new Error('deny'); shared[id] = v; });
     await p.addInitScript(({ legacy, days }) => {
       if (!sessionStorage.init) { sessionStorage.init = 1; for (const k in legacy) localStorage.setItem(k, JSON.stringify(legacy[k])); }

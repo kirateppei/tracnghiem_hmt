@@ -15,6 +15,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
     await cx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
     const p = await cx.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', (e) => errs.push(e.message));
     await p.clock.install({ time: new Date(opt.now || '2026-12-30T08:00:00+07:00') });
+    await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>#dd-nen{display:none !important}</style>')));   // cửa sổ điểm danh đầu ngày có bộ thử riêng
     if (opt.init) await p.addInitScript(opt.init, opt.arg);
     await p.goto(base); await p.waitForTimeout(200);
     await p.evaluate(({ admin, edits, cached, name, stranger }) => {

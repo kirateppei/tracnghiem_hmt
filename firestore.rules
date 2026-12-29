@@ -99,17 +99,10 @@ service cloud.firestore {
         'van_hanh_bao_tri', 'dau_noi_luoi_dien', 'tinh_toan_he_thong', 'dung_cu_do_luong', 'giam_sat_van_hanh',
         'chinh_sach_phap_luat', 'khac'];
     }
-    function catOk(c, k) {
-      return !(k in c) || (c[k] is map && c[k].keys().hasOnly(['n', 'ok'])
-        && cnt(c[k].get('n', 0), 20000) && cnt(c[k].get('ok', 0), 20000) && c[k].get('ok', 0) <= c[k].get('n', 0));
-    }
+    // Chỉ kiểm khoá chủ đề: kiểm giá trị từng chủ đề làm vượt giới hạn 1000 biểu thức của Firestore
+    // khi một ngày có đủ 13 chủ đề (đã thử trên trình giả lập 30/12/2026).
     function validCat(c) {
-      return c is map && c.size() <= 30 && c.keys().hasOnly(catKeys())
-        && catOk(c, 'kien_thuc_co_ban') && catOk(c, 'tam_pin_quang_dien') && catOk(c, 'bien_tan')
-        && catOk(c, 'pin_luu_tru') && catOk(c, 'lap_dat') && catOk(c, 'an_toan_dien')
-        && catOk(c, 'van_hanh_bao_tri') && catOk(c, 'dau_noi_luoi_dien') && catOk(c, 'tinh_toan_he_thong')
-        && catOk(c, 'dung_cu_do_luong') && catOk(c, 'giam_sat_van_hanh') && catOk(c, 'chinh_sach_phap_luat')
-        && catOk(c, 'khac');
+      return c is map && c.keys().hasOnly(catKeys());
     }
     // wrong: số lần trả lời sai theo mã câu trong một ngày, số nguyên 0…200.
     // Luật không duyệt được từng phần tử của map, nên so tập giá trị với danh sách số cho phép.

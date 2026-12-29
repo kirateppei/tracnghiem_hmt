@@ -12,8 +12,7 @@ const catKey = eval(catKeySrc);
 const ruleKeys = [...rules.match(/function catKeys\(\) \{\s*return \[([^\]]*)\]/)[1].matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
 const appKeys = CATEGORIES.map(catKey);
 ok('luật catKeys() khớp đúng mã chủ đề của app', JSON.stringify([...ruleKeys].sort()) === JSON.stringify([...appKeys].sort()), { ruleKeys, appKeys });
-const checked = [...rules.matchAll(/catOk\(c, '([a-z0-9_]+)'\)/g)].map((m) => m[1]);
-ok('validCat kiểm từng chủ đề trong catKeys()', JSON.stringify([...checked].sort()) === JSON.stringify([...ruleKeys].sort()), checked);
+ok('validCat chỉ kiểm khoá chủ đề (kiểm giá trị vượt giới hạn 1000 biểu thức)', /function validCat\(c\) \{\s*return c is map && c\.keys\(\)\.hasOnly\(catKeys\(\)\);/.test(rules));
 
 // 2) Giá trị wrong cho phép 0…200
 const vals = rules.match(/function wrongVals\(\) \{\s*return \[([^\]]*)\]/)[1].split(',').map((x) => +x.trim());
@@ -33,8 +32,7 @@ ok('mã tự sinh kiểu SDK khớp ^[A-Za-z0-9]{20}$', Array.from({ length: 100
 
 // 5) learn_daily: dựng đúng đối tượng progress.js gửi (increment đã cộng xong) và kiểm theo luật mới (viết lại bằng JS)
 const cnt = (v, m) => Number.isInteger(v) && v >= 0 && v <= m;
-const validCat = (c) => c && typeof c === 'object' && Object.keys(c).length <= 30 && Object.keys(c).every((k) => ruleKeys.includes(k))
-  && Object.values(c).every((v) => v && typeof v === 'object' && Object.keys(v).every((f) => f === 'n' || f === 'ok') && cnt(v.n ?? 0, 20000) && cnt(v.ok ?? 0, 20000) && (v.ok ?? 0) <= (v.n ?? 0));
+const validCat = (c) => c && typeof c === 'object' && Object.keys(c).every((k) => ruleKeys.includes(k));
 const validWrong = (w) => w && typeof w === 'object' && Object.keys(w).length <= 3000 && Object.values(w).every((v) => vals.includes(v));
 const validEmail = (e, token) => typeof e === 'string' && e.length <= 120 && (e === '' || e === token.toLowerCase());
 // giống progress.js bumpTopic + flush: r.cat[ck] = [n, ok], r.wrong[id] = số lần
@@ -47,6 +45,6 @@ ok('progress.js gửi wrong số nguyên: hợp lệ', validWrong(sent.wrong), s
 ok('progress.js ghi email = session.email (đã chữ thường) hoặc ""', /email: String\(s\.email \|\| ''\)\.slice\(0, 120\)/.test(prog) && validEmail('a@x.com', 'A@x.com') && validEmail('', 'a@x.com') && !validEmail('b@x.com', 'a@x.com'));
 ok('auth.js đặt session.email = user.email chữ thường', /email: \(user\.email \|\| ''\)\.toLowerCase\(\)/.test(readFileSync('docs/auth.js', 'utf8')));
 ok('progress.js dùng increment cho cat/wrong (luật kiểm giá trị SAU cộng)', /extra\.cat\[ck\] = \{ n: inc\(/.test(prog) && /extra\.wrong\[id\] = inc\(/.test(prog));
-ok('cat giá trị chuỗi / âm / ok>n / khoá lạ bị chặn', !validCat({ bien_tan: { n: '<x>', ok: 0 } }) && !validCat({ bien_tan: { n: -1, ok: 0 } }) && !validCat({ bien_tan: { n: 1, ok: 2 } }) && !validCat({ la: { n: 1, ok: 1 } }) && !validCat({ bien_tan: 5 }));
+ok('cat khoá chủ đề lạ bị chặn', !validCat({ la: { n: 1, ok: 1 } }) && !validCat({ '<img>': 1 }));
 ok('wrong chuỗi / âm / số thực / >200 bị chặn', !validWrong({ a: 'x' }) && !validWrong({ a: -1 }) && !validWrong({ a: 1.5 }) && !validWrong({ a: 201 }));
 console.log(`\n${pass} đạt, ${fail} lỗi`); process.exit(fail ? 1 : 0);

@@ -1,5 +1,5 @@
 // Kiểm thử các điều kiện luật mới: id báo lỗi, pct khớp score/total, giá trị cat/wrong và email trong learn_daily.
-// CHƯA CHẠY trên trình giả lập (môi trường viết không có firebase-tools). Chạy theo README.md, thay tên file test.
+// Đã chạy trên trình giả lập ngày 30/12/2026: đạt hết. Chạy theo README.md, thay tên file test.
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'node:fs';
 import { serverTimestamp, doc, setDoc, addDoc, collection, increment } from 'firebase/firestore';
@@ -28,6 +28,7 @@ await t('pct 100 mà chỉ đúng 3/20 -> chặn', () => assertFails(addDoc(coll
 await t('pct lệch 2 -> chặn', () => assertFails(addDoc(collection(me, 'results'), res(10, 20, { pct: 52 }))));
 
 // ---------- learn_daily ----------
+// Giá trị trong cat không được kiểm (vượt giới hạn 1000 biểu thức khi đủ 13 chủ đề); chỉ kiểm khoá chủ đề.
 const day = '2026-12-29';
 const base = (uid, email, o = {}) => ({ uid, name: 'Tên do quản trị đặt', email, day, learnN: increment(1), learnOk: increment(1), quizN: increment(0), quizOk: increment(0), examN: increment(0), examOk: increment(0), newL: increment(0), totalL: 3, sec: increment(30), ts: serverTimestamp(), ...o });
 const D = (db, uid) => doc(db, `learn_daily/${uid}_${day}`);
@@ -37,16 +38,17 @@ await t('email rỗng (tài khoản không có email) vẫn ghi', () => assertSu
 await t('email chữ hoa trong token, app ghi chữ thường', () => assertSucceeds(setDoc(D(upper, 'uU'), base('uU', 'up@x.com'), { merge: true })));
 await t('tên hiển thị khác tên Google vẫn ghi (không ràng buộc name)', () => assertSucceeds(setDoc(doc(me, 'learn_daily/uA_2026-12-27'), Object.assign(base('uA', 'a@x.com', { name: 'Biệt danh' }), { day: '2026-12-27' }), { merge: true })));
 await t('email người khác -> chặn', () => assertFails(setDoc(doc(me, 'learn_daily/uA_2026-12-26'), Object.assign(base('uA', 'b@x.com'), { day: '2026-12-26' }), { merge: true })));
-await t('cat giá trị là chuỗi -> chặn', () => assertFails(setDoc(doc(me, 'learn_daily/uA_2026-12-25'), Object.assign(base('uA', 'a@x.com', { cat: { bien_tan: { n: '<img>', ok: 0 } } }), { day: '2026-12-25' }), { merge: true })));
-await t('cat giá trị là số thay vì {n,ok} -> chặn', () => assertFails(setDoc(doc(me, 'learn_daily/uA_2026-12-25'), Object.assign(base('uA', 'a@x.com', { cat: { bien_tan: 5 } }), { day: '2026-12-25' }), { merge: true })));
-await t('cat âm -> chặn', () => assertFails(setDoc(doc(me, 'learn_daily/uA_2026-12-25'), Object.assign(base('uA', 'a@x.com', { cat: { bien_tan: { n: -1, ok: 0 } } }), { day: '2026-12-25' }), { merge: true })));
-await t('cat ok > n -> chặn', () => assertFails(setDoc(doc(me, 'learn_daily/uA_2026-12-25'), Object.assign(base('uA', 'a@x.com', { cat: { bien_tan: { n: 1, ok: 2 } } }), { day: '2026-12-25' }), { merge: true })));
-await t('cat trường lạ trong {n,ok} -> chặn', () => assertFails(setDoc(doc(me, 'learn_daily/uA_2026-12-25'), Object.assign(base('uA', 'a@x.com', { cat: { bien_tan: { n: 1, ok: 1, x: 1 } } }), { day: '2026-12-25' }), { merge: true })));
 await t('cat khoá chủ đề lạ -> chặn', () => assertFails(setDoc(doc(me, 'learn_daily/uA_2026-12-25'), Object.assign(base('uA', 'a@x.com', { cat: { chu_de_la: { n: 1, ok: 1 } } }), { day: '2026-12-25' }), { merge: true })));
 await t('wrong giá trị chuỗi -> chặn', () => assertFails(setDoc(doc(me, 'learn_daily/uA_2026-12-25'), Object.assign(base('uA', 'a@x.com', { wrong: { g1: 'x' } }), { day: '2026-12-25' }), { merge: true })));
 await t('wrong giá trị âm -> chặn', () => assertFails(setDoc(doc(me, 'learn_daily/uA_2026-12-25'), Object.assign(base('uA', 'a@x.com', { wrong: { g1: -3 } }), { day: '2026-12-25' }), { merge: true })));
 await t('wrong giá trị số thực -> chặn', () => assertFails(setDoc(doc(me, 'learn_daily/uA_2026-12-25'), Object.assign(base('uA', 'a@x.com', { wrong: { g1: 1.5 } }), { day: '2026-12-25' }), { merge: true })));
 await t('wrong > 200 lần/ngày -> chặn', () => assertFails(setDoc(doc(me, 'learn_daily/uA_2026-12-25'), Object.assign(base('uA', 'a@x.com', { wrong: { g1: 201 } }), { day: '2026-12-25' }), { merge: true })));
 await t('wrong 3000 câu, mỗi câu 1 lần (biên)', () => assertSucceeds(setDoc(doc(me, 'learn_daily/uA_2026-12-24'), Object.assign(base('uA', 'a@x.com', { wrong: Object.fromEntries(Array.from({ length: 3000 }, (_, i) => ['q' + i, 1 + (i % 200)])) }), { day: '2026-12-24' }), { merge: true })));
+
+const allCat = Object.fromEntries(['kien_thuc_co_ban', 'tam_pin_quang_dien', 'bien_tan', 'pin_luu_tru', 'lap_dat', 'an_toan_dien', 'van_hanh_bao_tri', 'dau_noi_luoi_dien', 'tinh_toan_he_thong', 'dung_cu_do_luong', 'giam_sat_van_hanh', 'chinh_sach_phap_luat', 'khac'].map((k) => [k, { n: increment(50), ok: increment(30) }]));
+const bigWrong = () => Object.fromEntries(Array.from({ length: 3000 }, (_, i) => ['q' + i, increment(1 + (i % 100))]));
+await t('ghi đủ 13 chủ đề + 3000 câu sai bằng increment (nặng nhất)', () => assertSucceeds(setDoc(doc(me, 'learn_daily/uA_2026-12-23'), Object.assign(base('uA', 'a@x.com', { cat: allCat, wrong: bigWrong() }), { day: '2026-12-23' }), { merge: true })));
+await t('cộng dồn lần hai lên tài liệu nặng nhất', () => assertSucceeds(setDoc(doc(me, 'learn_daily/uA_2026-12-23'), Object.assign(base('uA', 'a@x.com', { cat: allCat, wrong: bigWrong() }), { day: '2026-12-23' }), { merge: true })));
+await t('lần ghi dự phòng không kèm cat/wrong lên tài liệu nặng nhất', () => assertSucceeds(setDoc(doc(me, 'learn_daily/uA_2026-12-23'), Object.assign(base('uA', 'a@x.com'), { day: '2026-12-23' }), { merge: true })));
 
 await env.cleanup(); console.log(`\n${pass} đạt, ${fail} lỗi`); process.exit(fail ? 1 : 0);

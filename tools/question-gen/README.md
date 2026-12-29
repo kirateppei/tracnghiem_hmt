@@ -46,3 +46,10 @@ Hình là mô phỏng, không phải ảnh chụp thật. Có ảnh/video thật
 - Viết lại đáp án sai ở 220 câu, rút gọn đáp án đúng ở 36 câu, sửa các cặp đáp án sai gần trùng nhau (một cái là phần đầu của cái kia).
 - Đáp án đúng là câu dài nhất: 36,7% → 25,5% (ngẫu nhiên là 25%); là câu ngắn nhất: 6,0% → 9,5%; dài hơn mọi đáp án sai trên 10%: 21,7% → 9,7%.
 - Khi thêm câu mới: viết ít nhất một đáp án sai dài ngang đáp án đúng; khi nhập từ Excel, app cảnh báo dòng có đáp án đúng dài hơn hẳn.
+
+## Rà lần 2: đáp án không đoán được theo hình thức (29/12/2026)
+- `bias_check.py`: đo hạng độ dài đáp án đúng (1–4), tỉ lệ nằm trong 2 đáp án dài nhất (tổng, theo độ khó, chủ đề), dấu phẩy / "và" / từ tuyệt đối ở đáp án đúng so với sai, "số ở giữa" cho câu đáp án số, vị trí A–D; có thêm dấu hiệu theo dõi ("hoặc", "vì", ngoặc, "/", ";"). Chạy: `python3 tools/question-gen/bias_check.py [file] [--list]`.
+- `len4/*.json` + `len4_apply.py`: bản sửa theo id (đáp án theo vị trí, câu hỏi, giải thích, độ khó, nhóm), áp theo thứ tự tên file; không đổi chỉ số đáp án đúng trừ khi ghi `c`. Chạy không `--write` để xem số câu thay đổi. `len4_dump.py` in câu để soạn tiếp.
+- `check_struct.py [--orig bản_cũ.js]`: 4 đáp án, chỉ số hợp lệ, id/alias, đáp án trùng sau chuẩn hoá, ảnh tồn tại; so với bản cũ để thấy câu hỏi/nhóm/ảnh nào bị đổi.
+- Kết quả: hạng 1–4 của đáp án đúng 24/31/26/19% (trước 29/54/5/12%); nằm trong 2 dài nhất 55% (trước 83%; Khó 94,5% → 55%); chênh dấu phẩy +9 điểm (trước +31), "và" +7 (trước +20). Câu số: thay ×0,85/×1,15 bằng lỗi tính thật (quên nhân số tấm, đếm thiếu, chia nhầm, nhân hệ số 1,25, lấy điện áp sạc đầy, đọc nhầm điểm MPP).
+- Khi viết câu mới: đáp án sai là hiểu lầm thật, dài và cấu trúc tương đương đáp án đúng (có thể có dấu phẩy, "và"); đáp án đúng không nên luôn là câu "đầy đủ, liệt kê nhiều ý"; chạy `bias_check.py` trước khi nạp.

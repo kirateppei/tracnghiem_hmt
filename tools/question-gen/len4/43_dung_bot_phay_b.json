@@ -1,0 +1,200 @@
+{
+ "hq592": {
+  "1": "Điện nhà đang dùng cùng lượng mua và phát ra lưới"
+ },
+ "hq596": {
+  "2": "Dùng nắng để đun nước chứ không tạo ra điện"
+ },
+ "hq610": {
+  "0": "Trên mặt hồ hoặc mặt nước"
+ },
+ "hq616": {
+  "2": "Bình tĩnh lắng nghe rồi ghi nhận và hẹn thời gian xử lý"
+ },
+ "hq617": {
+  "2": "Nói về ưu điểm sản phẩm của mình mà không chê bai hãng khác"
+ },
+ "hq618": {
+  "0": "Gom về giao cho đơn vị thu gom hoặc tái chế phù hợp"
+ },
+ "hq624": {
+  "3": "Nên thuê người có đồ bảo hộ vì dễ trượt ngã và rò điện"
+ },
+ "hq627": {
+  "0": "Cất giữ kỹ kèm ảnh chụp lưu lại"
+ },
+ "hq634": {
+  "1": "Tra văn bản mới nhất hoặc hỏi lại UBND cấp xã hay điện lực"
+ },
+ "hq637": {
+  "1": "Chứng minh nguồn gốc khi bảo hành hay làm thủ tục"
+ },
+ "hq639": {
+  "0": "Thu gom mang đi chứ không để lại nhà khách"
+ },
+ "hq640": {
+  "3": "Có dây điện hay ống nước âm tường không"
+ },
+ "hq648": {
+  "3": "Cắt điện rồi thay dây khác"
+ },
+ "hq649": {
+  "2": "Ngồi xuống bám chắc rồi gọi đồng đội hỗ trợ xuống"
+ },
+ "hq653": {
+  "2": "Hình quả đồi cao nhất quanh trưa"
+ },
+ "hq657": {
+  "0": "Dùng kẹp chuyên dụng kẹp vào sóng tôn mà không cần khoan mái"
+ },
+ "hq658": {
+  "1": "Ray dễ võng cong khi có gió mạnh"
+ },
+ "hq660": {
+  "1": "Ăn mòn điện hóa làm nhôm mục dần"
+ },
+ "hq664": {
+  "1": "Nóng hơn nên giảm sản lượng"
+ },
+ "hq666": {
+  "2": "Giữ cáp và ngăn nước bụi lọt vào"
+ },
+ "hq668": {
+  "0": "Để nước mưa nhỏ xuống thay vì chảy theo dây vào tủ"
+ },
+ "hq670": {
+  "0": "Tấm lợp giòn dễ vỡ khi giẫm lên làm người rơi xuống"
+ },
+ "hq672": {
+  "0": "Phát hiện chỗ vướng ống nước hay mép mái trước khi khoan"
+ },
+ "hq675": {
+  "1": "Tránh bùn đất bắn lên và ngập nước"
+ },
+ "hq676": {
+  "2": "Bị nhiễu làm tín hiệu lúc mất lúc có"
+ },
+ "hq686": {
+  "1": "Mặt sau cũng là kính nên bền ẩm hơn nhưng nặng hơn"
+ },
+ "hq695": {
+  "2": "Làm yếu khung dễ nứt kính và mất bảo hành"
+ },
+ "hq697": {
+  "2": "Hai nửa trên dưới đấu song song nên nửa trên vẫn phát"
+ },
+ "hq702": {
+  "0": "Nắng trực tiếp cộng phản xạ từ rìa mây khi cell còn đang mát"
+ },
+ "hq711": {
+  "1": "Mỗi tấm chạy ở điểm tốt nhất riêng nên giảm ảnh hưởng bóng che"
+ },
+ "hq715": {
+  "0": "Không nên lắp mà phải chọn máy hoặc cách đấu khác"
+ },
+ "hq716": {
+  "2": "Các thiết bị nhạy như máy tính có bị tắt khi mất lưới không"
+ },
+ "hq724": {
+  "3": "Nổ cầu chì hoặc hỏng ngay phần công suất của máy"
+ },
+ "hq734": {
+  "3": "Mức sức khỏe pin tức dung lượng còn lại so với lúc mới"
+ },
+ "hq737": {
+  "3": "Lithium bám lên cực âm làm hỏng pin vĩnh viễn"
+ },
+ "hq747": {
+  "3": "Điểm nối nóng lên có thể chảy nhựa và cháy"
+ },
+ "hq748": {
+  "3": "Khí hydro dễ cháy nổ"
+ },
+ "hq750": {
+  "1": "BMS ước tính lệch nên cần sạc đầy một lần để hiệu chỉnh"
+ },
+ "hq764": {
+  "0": "Người sử dụng lao động cấp sau khi huấn luyện đạt sát hạch"
+ },
+ "hq767": {
+  "3": "Dây ép chặt đùi làm máu khó về tim nên có thể ngất"
+ },
+ "hq768": {
+  "3": "Tấm pin hứng gió như cánh buồm kéo ngã người cầm"
+ },
+ "hq769": {
+  "3": "Nếu bị điện giật sẽ không có ai cắt điện hay cấp cứu"
+ },
+ "hq773": {
+  "2": "Khói chứa khí độc gây hại phổi"
+ },
+ "hq777": {
+  "0": "Đo đúng cả khi dạng sóng bị méo do biến tần hay bộ nguồn"
+ },
+ "hq778": {
+  "2": "Vẽ đường dòng – áp của chuỗi để tìm tấm yếu hoặc bóng che"
+ },
+ "hq783": {
+  "0": "Dòng thay đổi theo nắng nên thiếu hai số này thì không so sánh được"
+ },
+ "hq786": {
+  "2": "Loại đúng dòng và điện áp hãng ghi"
+ },
+ "hq790": {
+  "0": "Không được đo mà phải dùng đồng hồ và que chịu áp cao hơn"
+ },
+ "hq791": {
+  "1": "Kiểm định hiệu chuẩn lại"
+ },
+ "hq805": {
+  "2": "Lệch pha làm một pha có điện áp cao hơn"
+ },
+ "hq810": {
+  "3": "Dòng phát lên lưới gần hình sin nên ít gây nhiễu"
+ },
+ "hq814": {
+  "3": "Dây pha tổng ngay sau công tơ trước mọi nhánh tải"
+ },
+ "hq816": {
+  "1": "Có thể đẩy ngược công suất làm hỏng máy phát"
+ },
+ "hq824": {
+  "1": "Mất mạng tạm thời nên logger lưu lại rồi gửi bù"
+ },
+ "hq829": {
+  "1": "Để tìm đúng thiết bị của khách khi có cảnh báo"
+ },
+ "hq833": {
+  "2": "Vừa trồng trọt hay chăn nuôi bên dưới vừa phát điện phía trên"
+ },
+ "hq834": {
+  "0": "Vật liệu xây dựng tích hợp sẵn pin mặt trời như kính hoặc ngói"
+ },
+ "hq835": {
+  "0": "Việt Nam nằm trong vùng nhiệt đới giữa xích đạo và chí tuyến Bắc"
+ },
+ "hq842": {
+  "2": "Để lại vết ố cặn trắng khó tẩy trên kính"
+ },
+ "hq847": {
+  "0": "Biến tần nóng hơn làm giảm công suất và tuổi thọ"
+ },
+ "hq958": {
+  "2": "Chuỗi 1.11 nằm trên hai dãy nên phải đi dây nối qua khoảng hở"
+ },
+ "hq976": {
+  "1": "Che cáp để báo cho người đào sau này biết có cáp"
+ },
+ "hq1008": {
+  "1": "Một chuỗi của MPPT2 bị hở mạch do đứt cầu chì hoặc tuột MC4"
+ },
+ "hq1009": {
+  "3": "So thời tiết hai tháng rồi xem tấm bẩn đều hay có bóng che mới"
+ },
+ "hq548": {
+  "2": "Bỏ hẳn không dùng để làm việc với điện"
+ },
+ "hq522": {
+  "3": "Không lắp mà để riêng nơi thoáng và báo hãng kiểm tra"
+ }
+}

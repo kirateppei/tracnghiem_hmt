@@ -29,16 +29,30 @@ async function put(cache, req, res){
   }catch(e){}
 }
 
-async function networkFirst(req, key){
-  const cache = await caches.open(CACHE);
+// Mạng trước, nhưng chờ tối đa NET_WAIT ms: sóng chập chờn thì trả bản đã lưu (nếu có) để khỏi treo màn trắng;
+// khi mạng trả về muộn vẫn cập nhật bộ nhớ cho lần mở sau.
+const NET_WAIT = 3500;
+async function networkFirst(req, key, e){
+  const k = key || req;
+  const cacheP = caches.open(CACHE);
+  let saved;
+  const net = fetch(req).then((res) => { const copy = res.clone(); saved = cacheP.then((c) => put(c, k, copy)); return res; });
+  // Gọi waitUntil ngay (đồng bộ) để service worker sống đến khi lưu xong bản mới, kể cả khi đã trả bản cũ.
+  if(e && e.waitUntil) e.waitUntil(net.then(() => saved, () => {}));
+  const cache = await cacheP;
+  let timer;
+  const slow = new Promise((r) => { timer = setTimeout(() => r('slow'), NET_WAIT); });
   try{
-    const res = await fetch(req);
-    put(cache, key || req, res);
-    return res;
-  }catch(e){
-    const hit = await cache.match(key || req, { ignoreSearch: false });
+    const first = await Promise.race([net, slow]);
+    if(first !== 'slow'){ clearTimeout(timer); return first; }
+    const hit = await cache.match(k, { ignoreSearch: false });
     if(hit) return hit;
-    throw e;
+    return await net;           // chưa có bản lưu: đợi mạng tiếp
+  }catch(err){
+    clearTimeout(timer);
+    const hit = await cache.match(k, { ignoreSearch: false });
+    if(hit) return hit;
+    throw err;
   }
 }
 
@@ -59,9 +73,9 @@ self.addEventListener('fetch', (e) => {
   if(same){
     // Âm thanh/video dùng Range: để trình duyệt tự xử lý khi có yêu cầu từng phần
     if(req.headers.has('range')) return;
-    if(u.pathname.endsWith('/version.json')){ e.respondWith(networkFirst(req, new Request(u.origin + u.pathname))); return; }
+    if(u.pathname.endsWith('/version.json')){ e.respondWith(networkFirst(req, new Request(u.origin + u.pathname), e)); return; }
     if(req.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('/index.html')){
-      e.respondWith(networkFirst(req, new Request(u.origin + u.pathname)));
+      e.respondWith(networkFirst(req, new Request(u.origin + u.pathname), e));
       return;
     }
     if(/\.(js|webp|png|jpg|jpeg|svg|mp3|mp4|webmanifest|ico)$/i.test(u.pathname)){ e.respondWith(cacheFirst(req)); return; }

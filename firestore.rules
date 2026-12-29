@@ -148,6 +148,26 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------- Người mới đăng nhập (email chưa có trong `allowed`), để báo quản trị viên ----------
+    // Mỗi tài khoản tạo đúng một bản mang mã của chính mình, email phải là email Google đã xác minh.
+    // Người dùng không đọc, không sửa, không xoá được; quản trị viên đọc, đánh dấu đã xem, xoá.
+    function validNewUser() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['email', 'name', 'ts'])
+        && d.keys().hasOnly(['email', 'name', 'ts'])
+        && d.email == myEmail() && d.email.size() <= 120
+        && d.name is string && d.name.size() <= 80
+        && d.ts == request.time;
+    }
+    match /new_users/{uid} {
+      allow create: if request.auth.uid == uid && isMember() && !hasAllowedDoc() && validNewUser();
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
+        && request.resource.data.seen == true;
+      allow delete: if isAdmin();
+    }
+
     // ---------- Chế độ truy cập ----------
     match /config/access {
       allow get: if signedIn();

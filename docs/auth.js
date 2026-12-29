@@ -9,6 +9,7 @@ let accessSeq = 0;           // chống chạy chồng khi trạng thái đăng 
 let qUnsubs = [];            // các listener câu hỏi dùng chung
 let accountsUnsub = null;
 let accountsList = [];       // [{email, name, role, active}]
+let accountsLoaded = false;  // đã nhận danh sách từ máy chủ (newusers.js cần biết trước khi báo người lạ)
 let accessUnsub = null;
 let accessOpenMode = true;  // true = mọi tài khoản Google; false = chỉ email trong danh sách
 
@@ -191,7 +192,7 @@ async function resolveAccess(user){
   if(!open){
     return { ok: false, message: `Tài khoản ${email} chưa được cấp quyền. Hãy gửi email này cho quản trị viên để được thêm vào danh sách.` };
   }
-  return { ok: true, role: 'member', name: String(fallbackName).slice(0, 60) };
+  return { ok: true, role: 'member', name: String(fallbackName).slice(0, 60), unlisted: true };
 }
 
 function accessErrorText(e){
@@ -232,6 +233,8 @@ async function handleAuthChange(user){
   enterApp();
   flushPendingResults();
   if(window.Study) Study.sync();
+  // Người mới (email chưa có trong danh sách): ghi nhận để báo quản trị viên; không chờ, lỗi thì bỏ qua
+  if(window.NewUsers){ if(res.unlisted) NewUsers.record(user); NewUsers.start(); }
 }
 
 function teardownSession(){
@@ -241,10 +244,12 @@ function teardownSession(){
   if(accountsUnsub){ try{ accountsUnsub(); }catch(e){} accountsUnsub = null; }
   if(accessUnsub){ try{ accessUnsub(); }catch(e){} accessUnsub = null; }
   accountsList = [];
+  accountsLoaded = false;
   stopLb();
   lbRows = [];
   lbInvalidate();
   session = null;
+  if(window.NewUsers) NewUsers.stop();
   dbNS = null;
   qSyncMode = 'local';
   qSyncCustom = {}; qSyncEdits = {}; qSyncDeletes = {};
@@ -309,14 +314,22 @@ function startSyncListeners(){
 }
 
 /* ---------- Tab Tài khoản (quản trị viên) ---------- */
+function watchAccounts(){
+  if(accountsUnsub) return;
+  accountsUnsub = fbDb.collection('allowed').onSnapshot(
+    (snap) => {
+      accountsList = snap.docs.map((d) => Object.assign({ email: d.id }, d.data()));
+      accountsLoaded = true;
+      drawAccounts();
+      if(window.NewUsers) NewUsers.refresh();
+    },
+    () => showToast('Không tải được danh sách tài khoản.')
+  );
+}
 function renderAccounts(){
   if(!fbDb || !session || session.role !== 'admin') return;
-  if(!accountsUnsub){
-    accountsUnsub = fbDb.collection('allowed').onSnapshot(
-      (snap) => { accountsList = snap.docs.map((d) => Object.assign({ email: d.id }, d.data())); drawAccounts(); },
-      () => showToast('Không tải được danh sách tài khoản.')
-    );
-  }
+  watchAccounts();
+  if(window.NewUsers) NewUsers.start();
   if(!accessUnsub){
     accessUnsub = fbDb.collection('config').doc('access').onSnapshot(
       (snap) => { accessOpenMode = !snap.exists || snap.data().open !== false; drawAccessMode(); },

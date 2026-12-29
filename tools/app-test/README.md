@@ -14,4 +14,5 @@ Thêm từ lần kiểm tra thứ hai (30/12/2026):
 - `sw.test.cjs`: service worker khi mạng chậm.
 - `privacy.test.cjs` (node thuần): PDF bản vẽ là ảnh phẳng, ảnh không còn metadata, đường dẫn ảnh đủ.
 - `no-shuffle.test.cjs` (node thuần): câu nào không được xáo đáp án.
+- `newusers.test.mjs`: báo người mới đăng nhập, từ đăng nhập tới thêm/khoá, chạy trong jsdom nối trình giả lập Firebase (Auth + Firestore) với đúng `firestore.rules`; cách chạy ở đầu file.
 - `c-features.test.cjs` có thêm ca nhập Excel khó (`fixtures/nhap-kho.xlsx`, tạo bằng `fixtures/make-xlsx-fixtures.py`) và ca mạng chậm khi ghi tiến độ.

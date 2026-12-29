@@ -119,6 +119,11 @@ Trên GitHub mở `docs/firebase-config.js` → biểu tượng bút chì → th
 - **Chỉ email trong danh sách**: dán email nhân viên (mỗi dòng một email) rồi **Thêm vào danh sách**; người ngoài đăng nhập Google được nhưng không vào được phần mềm.
 - Mỗi dòng có: sửa tên hiển thị, đổi vai trò (Nhân viên / Quản trị viên), **Khoá**, **Xoá**.
 
+**Báo người mới đăng nhập (`docs/newusers.js`):** khi một email chưa có trong danh sách vào app, tab Quản trị của quản trị viên hiện số đỏ (hiện ngay nếu đang mở app), kèm tên, email và giờ vào lần đầu ở đầu mục Tài khoản. Chọn **Thêm vào nhân viên**, **Khoá** hoặc **Đã xem**. App vẫn mở cho mọi tài khoản Google.
+- Báo chỉ hiện khi mở app; đẩy thông báo lúc app đang tắt cần Cloud Functions (gói Blaze trả phí) nên chưa làm.
+- Dữ liệu ở Firestore `new_users/{uid}` (email, tên Google, giờ vào), chỉ quản trị viên đọc được, tự xoá khi thêm hoặc khoá. **Cần dán lại toàn bộ `firestore.rules`** (mục 3); chưa dán thì mọi người vẫn đăng nhập bình thường, chỉ chưa có báo.
+- Bản ghi do app của người đăng nhập gửi, nên người rành kỹ thuật dùng mã riêng có thể tránh bị báo. Danh sách đầy đủ luôn có ở Firebase → Authentication → Users.
+
 Nếu thấy người lạ làm bài: chuyển sang "Chỉ email trong danh sách", hoặc khoá email đó, hoặc vào Firebase → Authentication → Users → **Disable account**. Lượt làm bài lạ xoá được trong bảng xếp hạng (bấm tên → 🗑).
 
 ## Bảng xếp hạng

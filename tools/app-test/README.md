@@ -15,3 +15,6 @@ Thêm từ lần kiểm tra thứ hai (30/12/2026):
 - `privacy.test.cjs` (node thuần): PDF bản vẽ là ảnh phẳng, ảnh không còn metadata, đường dẫn ảnh đủ.
 - `no-shuffle.test.cjs` (node thuần): câu nào không được xáo đáp án.
 - `c-features.test.cjs` có thêm ca nhập Excel khó (`fixtures/nhap-kho.xlsx`, tạo bằng `fixtures/make-xlsx-fixtures.py`) và ca mạng chậm khi ghi tiến độ.
+
+Thêm (đối chiếu sách biến tần, 12/2026):
+- `inverters.test.cjs [file-ảnh]`: mục Cài đặt biến tần, nhãn ✓ sách hãng / ⚠ tuỳ model, link sách đối chiếu, câu cảnh báo đầu mục.

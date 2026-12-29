@@ -1,7 +1,7 @@
 {
-  "version": "7245fb9f85",
-  "date": "2026-12-29T21:45:31Z",
-  "notes": "Bỏ email báo lỗi khỏi mã; chuẩn bị app Android có chia sẻ file và chụp ảnh",
+  "version": "3e6569c448",
+  "date": "2026-12-29T22:10:28Z",
+  "notes": "Tài liệu biến tần: đối chiếu sách chính hãng Deye, Lux Power, Solis, Sungrow, Huawei, GoodWe, SMA; nhãn ✓ sách hãng và link sách",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

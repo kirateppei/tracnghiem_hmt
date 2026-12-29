@@ -176,7 +176,7 @@ const GUIDE_MORE = {
       tb: { c: ['Khách hỏi', 'Gợi ý trả lời'], r: [
         ['Cúp điện có dùng được không?', 'Hệ hòa lưới thì không. Muốn có điện khi cúp phải chọn hybrid có pin, và chỉ các ổ nối ngõ dự phòng có điện.'],
         ['Trời mưa có điện không?', 'Có nhưng ít. Phần thiếu tự lấy từ điện lưới, trong nhà không thấy khác.'],
-        ['Bao lâu hoàn vốn?', 'Tùy tiền điện và giờ dùng. Mở Công cụ tính nhanh, nhập hóa đơn thật rồi nói theo khoảng.'],
+        ['Bao lâu hoàn vốn?', 'Tùy tiền điện và giờ dùng. Mở Báo giá nhanh để lấy số in trên tờ gói, hoặc Công cụ tính nhanh nếu hệ khác gói. Nói rõ là ước tính, không phải cam kết.'],
         ['Có làm dột mái không?', 'Bắt đúng vị trí, có ron và keo thì không. Chụp ảnh từng điểm bắt để khách xem.'],
         ['Có hút sét không?', 'Tấm pin không hút sét, nhưng cần tiếp địa và SPD để giảm hư hỏng khi sét đánh gần.'],
         ['Phải bảo trì nhiều không?', 'Chủ yếu vệ sinh và kiểm tra định kỳ. HMT bảo hành lắp đặt lên đến 10 năm theo chương trình.'],

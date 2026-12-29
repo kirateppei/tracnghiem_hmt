@@ -1,7 +1,7 @@
 {
-  "version": "6fdc147e77",
-  "date": "2026-12-29T22:39:46Z",
-  "notes": "Sửa cửa sổ điểm danh bị lệch trên điện thoại. Câu hỏi về gói Hybrid theo bảng 9 gói tấm 565 W",
+  "version": "61cca5cf87",
+  "date": "2026-12-29T22:53:38Z",
+  "notes": "Phiếu lắp đặt: bấm Xác nhận là phiếu PDF tự gửi về mail quản lý",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

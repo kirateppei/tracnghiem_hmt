@@ -44,6 +44,7 @@ const PDF = Buffer.from('%PDF-1.4 thử').toString('base64'), dung = (x = {}) =>
   const doi = async (f, n = 60) => { for (let i = 0; i < n && !f(); i++) await ngu(100); return f(); };
 
   g = google(); let m = mang(g), p = trang({ truoc: m.truoc }); vao(p); await lap(p, 'Nhà gửi thử');
+  ok('chưa gửi gì thì không thấy nút Gửi lại (CSS của nút không được đè hidden)', p.w.getComputedStyle(p.$('#pl-thu-lai')).display === 'none');
   await p.bam('[data-pl="xac-nhan"]'); ok('chưa chọn kết luận thì chưa cho xác nhận', /Chọn kết luận/.test(p.$('#toast').textContent) && !m.lan);
   await p.bam('[data-pl="kl"][data-v="dat"]'); const cau = await xn(p, false); await ngu(200); ok('hỏi lại rõ tên, kết luận, số ảnh; bấm Huỷ thì không gửi', /Nhà gửi thử/.test(cau) && /Đạt, bàn giao được/.test(cau) && /0 ảnh/.test(cau) && !m.lan, cau);
   m.cham = 400; await xn(p); await doi(() => m.lan === 1); ok('đang gửi: ghi "Đang gửi", chưa ghi "Đã gửi"', /Đang gửi/.test(p.$('#pl-gui').textContent) && !/Đã gửi/.test(p.$('#pl-gui').textContent), p.$('#pl-gui').textContent);

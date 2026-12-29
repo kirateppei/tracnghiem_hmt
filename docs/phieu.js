@@ -20,8 +20,7 @@
   const CHI_QUAN_TRI = false;
   /* Địa chỉ ứng dụng web của script tools/gui-phieu (https://script.google.com/macros/s/…/exec). Trống: ẩn phần gửi quản lý */
   const GUI_URL = 'https://script.google.com/macros/s/AKfycbxUo3VC6BN14wkideYs0RDxlwGF52A6d6n05yroCwSH5-WJOL_a3fd69JdseZ6znCUgOw/exec';
-  const GUI_CHI_QUAN_TRI = true;
-  const guiUrl = () => window.PHIEU_GUI_URL || (GUI_CHI_QUAN_TRI && (toi() || {}).role !== 'admin' ? '' : GUI_URL);
+  const guiUrl = () => (window.PHIEU_GUI_URL == null ? GUI_URL : window.PHIEU_GUI_URL);   // bộ thử đặt biến này để không gọi script thật
   const GUI_TOI_DA = 15 * 1048576;             // khớp TOI_DA_MB trong script
   const MOC_CACH_DIEN = 1;                     // MΩ, theo tài liệu trong app
   const ANH_CANH = 1600, ANH_NHO = 320, ANH_TOI_DA = 60;
@@ -186,6 +185,7 @@
 .pl-moc{ border-radius:12px; padding:9px 11px; font-size:.86rem; line-height:1.45; margin:0 0 12px; background:#eef1f5; color:#26323d; } .pl-moc:empty{ display:none; }
 .pl-moc.ok{ background:#E3FAF1; color:#0B5237; } .pl-moc.bad{ background:#FFE9EC; color:#8E1526; } .pl-moc.warn{ background:#FFF3D6; color:#5E4300; }
 .pl-goi{ font-size:.84rem; line-height:1.5; color:#55616d; margin:0 0 12px; }
+.pl-than [hidden]{ display:none !important; }
 .pl-nut{ min-height:48px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line); background:transparent; color:inherit; font:inherit; font-size:.92rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; text-align:center; }
 .pl-nut input[type=file]{ position:absolute; width:1px; height:1px; opacity:0; } .pl-nut:focus-within{ outline:2px solid var(--accent); }
 .pl-nut.nho{ min-height:44px; padding:0 12px; font-size:.84rem; } .pl-nut.xoa{ color:#C22235; } .pl-hang{ display:flex; gap:8px; flex-wrap:wrap; } .pl-hang > *{ flex:1; }

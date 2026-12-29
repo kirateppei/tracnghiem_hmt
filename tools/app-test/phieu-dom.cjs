@@ -18,6 +18,7 @@ function trang({ idb = new FDB.IDBFactory(), user = { uid: 'u1', name: 'Nguyễn
     w.URL.createObjectURL = (b) => { const u = 'blob:thu/' + ++i; kho.set(u, b); return u; }; w.URL.revokeObjectURL = (u) => kho.delete(u); w.__kho = kho;
     w.fetch = async (u) => { const f = path.join(docs, String(u).split('?')[0]); if (!fs.existsSync(f)) throw new Error('mất mạng'); return { ok: true, blob: async () => new Blob([fs.readFileSync(f)]), json: async () => JSON.parse(fs.readFileSync(f, 'utf8')) }; };
     w.Image = class { set src(u) { this._u = u; const b = kho.get(u); if (!b) { setTimeout(() => this.onerror && this.onerror(new Error('x')), 0); return; } b.arrayBuffer().then((a) => NC.loadImage(Buffer.from(a))).then((im) => { this._im = im; this.naturalWidth = this.width = im.width; this.naturalHeight = this.height = im.height; this.onload && this.onload(); }, () => this.onerror && this.onerror(new Error('hỏng'))); } };
+    w.PHIEU_GUI_URL = '';   // không bao giờ gọi script thật khi thử
     if (truoc) truoc(w);
     const taoGoc = w.Document.prototype.createElement;
     w.Document.prototype.createElement = function (t, o) {

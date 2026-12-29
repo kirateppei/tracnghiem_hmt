@@ -3239,7 +3239,7 @@ const GUIDE_INVERTERS = [
       1
      ],
      [
-      "Lắp lên tường đứng chịu lực, ngang tầm mắt. Khoảng trống theo sách: khoảng <b>50 cm</b> hai bên, trên và dưới, <b>100 cm</b> phía trước. Tránh nắng trực tiếp, mưa, tuyết; nhiệt độ làm việc −25 đến 60 °C.",
+      "Lắp lên tường đứng chịu lực, ngang tầm mắt. Khoảng trống theo sách: khoảng <b>50 cm</b> hai bên, trên và dưới, <b>100 cm</b> phía trước. Tránh nắng trực tiếp, mưa, tuyết; nhiệt độ làm việc −40 đến +60 °C, trên 45 °C máy giảm công suất (datasheet hãng 2023).",
       1
      ],
      [

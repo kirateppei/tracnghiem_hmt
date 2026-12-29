@@ -1,0 +1,194 @@
+{
+ "img3": {
+  "0": "35 V",
+  "1": "70 V",
+  "3": "11.7 V",
+  "e": "Đáp án: 105 V. Nối tiếp thì điện áp cộng lại, dòng giữ nguyên: 3 × 35 V = 105 V. 35 V là điện áp một tấm (nhầm sang cách tính song song), 70 V là đếm thiếu một tấm, 11.7 V là đem chia điện áp cho số tấm."
+ },
+ "img2_77": {
+  "1": "46 V",
+  "2": "92 V",
+  "3": "15.3 V",
+  "e": "Đáp án: 138 V. Nối tiếp thì điện áp cộng lại, dòng giữ nguyên: 3 × 46 V = 138 V. 46 V là điện áp một tấm (nhầm sang cách tính song song), 92 V là đếm thiếu một tấm, 15.3 V là đem chia điện áp cho số tấm."
+ },
+ "img2_115": {
+  "1": "48 V",
+  "2": "96 V",
+  "3": "180 V",
+  "e": "Đáp án: 144 V. Nối tiếp thì điện áp cộng lại, dòng giữ nguyên: 3 × 48 V = 144 V. 48 V là điện áp một tấm, 96 V là đếm thiếu một tấm, 180 V là nhân thêm hệ số 1,25 — hệ số này dùng khi tính dòng chọn dây, cầu chì, không dùng cho Voc."
+ },
+ "img2_83": {
+  "1": "38 V",
+  "2": "19 V",
+  "3": "95 V",
+  "e": "Đáp án: 76 V. Nối tiếp thì điện áp cộng lại, dòng giữ nguyên: 2 × 38 V = 76 V. 38 V là điện áp một tấm, 19 V là đem chia đôi, 95 V là nhân thêm hệ số 1,25 — hệ số này dùng khi tính dòng chọn dây, cầu chì, không dùng cho Voc."
+ },
+ "img23": {
+  "0": "10.5 A",
+  "1": "26.25 A",
+  "2": "5.25 A",
+  "e": "Đáp án: 21 A. Song song thì dòng cộng lại, điện áp giữ nguyên: 2 × 10.5 A = 21 A. 10.5 A là dòng một chuỗi (nhầm sang cách tính nối tiếp), 5.25 A là đem chia đôi, 26.25 A là đã nhân hệ số 1,25 dùng khi chọn dây và cầu chì, không phải Isc."
+ },
+ "img35": {
+  "0": "8.5 A",
+  "1": "4.25 A",
+  "3": "10.6 A",
+  "e": "Đáp án: 17 A. Song song thì dòng cộng lại, điện áp giữ nguyên: 2 × 8.5 A = 17 A. 8.5 A là dòng một chuỗi, 4.25 A là đem chia đôi, 10.6 A là dòng một chuỗi nhân 1,25 (dòng dùng chọn cầu chì cho từng chuỗi)."
+ },
+ "img2_183": {
+  "0": "9 A",
+  "1": "22.5 A",
+  "2": "4.5 A",
+  "e": "Đáp án: 18 A. Song song thì dòng cộng lại, điện áp giữ nguyên: 2 × 9 A = 18 A. 9 A là dòng một chuỗi, 4.5 A là đem chia đôi, 22.5 A là đã nhân hệ số 1,25 dùng khi chọn dây và cầu chì, không phải Isc."
+ },
+ "img2_247": {
+  "0": "8.5 A",
+  "2": "21.25 A",
+  "3": "4.25 A",
+  "e": "Đáp án: 17 A. Song song thì dòng cộng lại, điện áp giữ nguyên: 2 × 8.5 A = 17 A. 8.5 A là dòng một chuỗi, 4.25 A là đem chia đôi, 21.25 A là đã nhân hệ số 1,25 dùng khi chọn dây và cầu chì, không phải Isc."
+ },
+ "img2_387": {
+  "0": "8.5 A",
+  "1": "44 A",
+  "2": "0 A",
+  "e": "Đáp án: 9 A. Isc là điểm đường cong cắt trục dòng điện, lúc điện áp bằng 0. Khoảng 8.5 A là dòng ở điểm công suất cực đại (chấm vàng), 0 A là dòng tại điểm hở mạch, còn 44 là số của Voc."
+ },
+ "img2_475": {
+  "0": "10.5 A",
+  "2": "0 A",
+  "3": "45 A",
+  "e": "Đáp án: 11 A. Isc là điểm đường cong cắt trục dòng điện, lúc điện áp bằng 0. Khoảng 10.5 A là dòng ở điểm công suất cực đại (chấm vàng), 0 A là dòng tại điểm hở mạch, còn 45 là số của Voc."
+ },
+ "img2_465": {
+  "0": "35 V",
+  "1": "10 V",
+  "2": "0 V",
+  "e": "Đáp án: 43 V. Voc là điểm đường cong cắt trục điện áp, lúc dòng bằng 0. Khoảng 35 V là điện áp ở điểm công suất cực đại (chấm vàng), 0 V là điện áp tại điểm ngắn mạch, còn 10 là số của Isc."
+ },
+ "img2_489": {
+  "0": "36 V",
+  "2": "12 V",
+  "3": "0 V",
+  "e": "Đáp án: 45 V. Voc là điểm đường cong cắt trục điện áp, lúc dòng bằng 0. Khoảng 36 V là điện áp ở điểm công suất cực đại (chấm vàng), 0 V là điện áp tại điểm ngắn mạch, còn 12 là số của Isc."
+ },
+ "img2_885": {
+  "0": "0°",
+  "2": "82°",
+  "3": "172°",
+  "e": "Đáp án: 8°. Góc nghiêng đọc giữa mặt tấm pin và mặt phẳng mái. 82° là góc so với phương thẳng đứng, 172° là góc tù ở phía bên kia, 0° là coi tấm nằm song song mái. Góc quá nhỏ khó tự rửa bụi, quá lớn thì chịu gió nhiều hơn."
+ },
+ "img2_927": {
+  "0": "3.2 V",
+  "1": "12.8 V",
+  "2": "38.4 V",
+  "e": "Đáp án: 51.2 V. Nối tiếp thì điện áp cộng lại, dung lượng Ah giữ nguyên: 4 × 12.8 V = 51.2 V. 12.8 V là điện áp một pin, 38.4 V là đếm thiếu một pin, 3.2 V là đem chia cho số pin (trùng điện áp một cell LFP)."
+ },
+ "img2_939": {
+  "0": "24 V",
+  "1": "172.8 V",
+  "2": "120 V",
+  "e": "Đáp án: 144 V. Nối tiếp thì điện áp cộng lại, dung lượng Ah giữ nguyên: 6 × 24 V = 144 V. 24 V là điện áp một pin, 120 V là đếm thiếu một pin, 172.8 V là cộng điện áp lúc sạc đầy (khoảng 28.8 V mỗi pin) chứ không phải điện áp danh định."
+ },
+ "img2_941": {
+  "0": "288 V",
+  "1": "204.8 V",
+  "2": "51.2 V",
+  "e": "Đáp án: 256 V. Nối tiếp thì điện áp cộng lại, dung lượng Ah giữ nguyên: 5 × 51.2 V = 256 V. 51.2 V là điện áp một pin, 204.8 V là đếm thiếu một pin, 288 V là cộng điện áp lúc sạc đầy (khoảng 57.6 V mỗi pin) chứ không phải điện áp danh định."
+ },
+ "img2_959": {
+  "0": "72 V",
+  "1": "115.2 V",
+  "3": "24 V",
+  "e": "Đáp án: 96 V. Nối tiếp thì điện áp cộng lại, dung lượng Ah giữ nguyên: 4 × 24 V = 96 V. 24 V là điện áp một pin, 72 V là đếm thiếu một pin, 115.2 V là cộng điện áp lúc sạc đầy (khoảng 28.8 V mỗi pin) chứ không phải điện áp danh định."
+ },
+ "img2_969": {
+  "1": "200 Ah",
+  "2": "10 Ah",
+  "3": "50 Ah",
+  "e": "Đáp án: 250 Ah. Song song thì dung lượng Ah cộng lại, điện áp giữ nguyên: 5 × 50 Ah = 250 Ah. 50 Ah là dung lượng một pin (nhầm sang cách tính nối tiếp), 200 Ah là đếm thiếu một pin, 10 Ah là đem chia cho số pin."
+ },
+ "img2_971": {
+  "0": "16 Ah",
+  "1": "320 Ah",
+  "3": "80 Ah",
+  "e": "Đáp án: 400 Ah. Song song thì dung lượng Ah cộng lại, điện áp giữ nguyên: 5 × 80 Ah = 400 Ah. 80 Ah là dung lượng một pin (nhầm sang cách tính nối tiếp), 320 Ah là đếm thiếu một pin, 16 Ah là đem chia cho số pin."
+ },
+ "img2_975": {
+  "0": "40 Ah",
+  "1": "200 Ah",
+  "2": "800 Ah",
+  "e": "Đáp án: 1000 Ah. Song song thì dung lượng Ah cộng lại, điện áp giữ nguyên: 5 × 200 Ah = 1000 Ah. 200 Ah là dung lượng một pin (nhầm sang cách tính nối tiếp), 800 Ah là đếm thiếu một pin, 40 Ah là đem chia cho số pin."
+ },
+ "img2_977": {
+  "1": "100 Ah",
+  "2": "50 Ah",
+  "3": "400 Ah",
+  "e": "Đáp án: 200 Ah. Song song thì dung lượng Ah cộng lại, điện áp giữ nguyên: 2 × 100 Ah = 200 Ah. 100 Ah là dung lượng một pin (nhầm sang cách tính nối tiếp), 50 Ah là đem chia đôi, 400 Ah là cộng xong lại nhân đôi thêm lần nữa."
+ },
+ "calcx1": {
+  "0": "1.2 V",
+  "1": "0.83 V",
+  "3": "22 V",
+  "e": "Định luật Ôm: U = I × R = 12 × 10 = 120 V. 1.2 V là lấy I chia R, 0.83 V là lấy R chia I, 22 V là cộng I với R."
+ },
+ "calcx11": {
+  "1": "56 A",
+  "2": "136 A",
+  "3": "3840 A",
+  "e": "Định luật Ôm: I = U / R = 96 / 40 = 2,4 A. 3840 A là nhân U với R, còn 136 A và 56 A là cộng, trừ U với R."
+ },
+ "calcx21": {
+  "0": "72000 W",
+  "2": "612 W",
+  "3": "50 W",
+  "e": "Công suất P = U × I = 600 × 12 = 7.200 W, tức 7,2 kW. 612 W là cộng U với I, 50 W là lấy U chia I, 72000 W là thừa một chữ số 0 khi nhân."
+ },
+ "hq575": {
+  "0": "4 cực",
+  "1": "6 cực",
+  "2": "5 cực",
+  "e": "Loại 3P cắt cả ba dây pha cùng lúc; loại 4P cắt thêm dây trung tính. Dây tiếp địa PE không đi qua aptomat, và số cực không tính đầu vào, đầu ra riêng."
+ },
+ "hq652": {
+  "1": "4 dây pha",
+  "2": "1 dây pha",
+  "3": "5 dây pha",
+  "e": "Lưới 3 pha có ba dây pha. Ngoài ra còn dây tiếp địa và thường có dây trung tính tùy loại máy, nhưng hai dây này không phải dây pha."
+ },
+ "hq733": {
+  "0": "20 cell",
+  "2": "14 cell",
+  "3": "8 cell",
+  "e": "Mỗi cell LFP có điện áp danh định 3,2 V, 16 cell nối tiếp thành 51,2 V. Lấy điện áp sạc đầy 3,65 V để chia sẽ ra khoảng 14, lấy mức cắt xả 2,5 V ra khoảng 20, còn 8 cell chỉ được 25,6 V."
+ },
+ "img83": {
+  "0": "550 W",
+  "1": "521 W",
+  "2": "540 W",
+  "e": "Đáp án: 502 W. Công suất tấm giảm khi nhiệt độ cell tăng. Dò trên biểu đồ tại 50 °C để đọc công suất; 550 W là công suất ở 25 °C, còn 540 W và 521 W là đọc nhầm ở 30 °C và 40 °C."
+ },
+ "img2_569": {
+  "1": "400 W",
+  "2": "328 W",
+  "3": "360 W",
+  "e": "Đáp án: 344 W. Công suất tấm giảm khi nhiệt độ cell tăng. Dò trên biểu đồ tại 60 °C để đọc công suất; 400 W là công suất ở 25 °C, còn 360 W và 328 W là đọc nhầm ở 50 °C và 70 °C."
+ },
+ "img153": {
+  "1": "80°",
+  "2": "170°",
+  "3": "100°",
+  "e": "Đáp án: 10°. Góc nghiêng đọc giữa mặt tấm pin và mặt phẳng mái. Góc quá nhỏ khó tự rửa bụi, quá lớn thì chịu gió nhiều hơn. 80° và 100° là góc so với phương thẳng đứng, 170° là góc tù ở phía bên kia."
+ },
+ "img2_893": {
+  "0": "0°",
+  "2": "78°",
+  "3": "168°",
+  "e": "Đáp án: 12°. Góc nghiêng đọc giữa mặt tấm pin và mặt phẳng mái. Góc quá nhỏ khó tự rửa bụi, quá lớn thì chịu gió nhiều hơn. 78° là góc so với phương thẳng đứng, 168° là góc tù ở phía bên kia, 0° là coi tấm nằm song song mái."
+ },
+ "img2_895": {
+  "0": "67°",
+  "2": "157°",
+  "3": "113°",
+  "e": "Đáp án: 23°. Góc nghiêng đọc giữa mặt tấm pin và mặt phẳng mái. Góc quá nhỏ khó tự rửa bụi, quá lớn thì chịu gió nhiều hơn. 67° và 113° là góc so với phương thẳng đứng, 157° là góc tù ở phía bên kia."
+ }
+}

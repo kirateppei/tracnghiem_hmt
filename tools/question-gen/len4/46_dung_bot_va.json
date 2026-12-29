@@ -1,0 +1,251 @@
+{
+ "g674": {
+  "3": "đo điện trở cách điện của dây dẫn so với đất để phát hiện rò rỉ điện trước khi đưa vào vận hành"
+ },
+ "g1234": {
+  "2": "cần các pack cùng điện áp, cùng SOC, tốt nhất là cùng model để tránh dòng cân bằng lớn gây hư hỏng"
+ },
+ "g188": {
+  "3": "chuyển đổi DC-AC cho một hoặc vài chuỗi tấm pin, dùng phổ biến cho hệ dân dụng lẫn thương mại vừa"
+ },
+ "sma73": {
+  "1": "cho phép kết nối nhanh biến tần vào mạng wifi nhà bằng cách bấm nút, không cần nhập tay thông tin đăng nhập wifi"
+ },
+ "hq19": {
+  "2": "Bó gọn, kẹp vào khung bằng dây rút chống UV, không chạm mái cũng không kéo căng"
+ },
+ "hq20": {
+  "2": "Ống chịu tia UV, bịt kín đầu ống, đặt dốc để thoát nước"
+ },
+ "hq22": {
+  "1": "Khoan đúng sóng cao của tôn, dùng gioăng cao su với keo chuyên dụng"
+ },
+ "hq32": {
+  "2": "Dán nhãn từng chuỗi ở hai đầu dây rồi ghi vào sơ đồ hoàn công"
+ },
+ "hq43": {
+  "3": "Thu ánh sáng ở cả hai mặt của tấm"
+ },
+ "hq60": {
+  "1": "Dây AC, CB, điểm đấu nối riêng của biến tần đó (lỏng cốt, mất pha)"
+ },
+ "hq65": {
+  "0": "Khô ráo thoáng mát, tránh nắng trực tiếp, xa nguồn nhiệt, vật dễ cháy"
+ },
+ "hq86": {
+  "1": "Mức bám bẩn thực tế, sản lượng sụt giảm (gần đường, nhà máy, chuồng trại thì dày hơn)"
+ },
+ "hq92": {
+  "0": "Cùng công suất, điện áp, dòng tương đương các tấm còn lại (tốt nhất là cùng model)"
+ },
+ "hq109": {
+  "3": "Mây che nhiều nên bức xạ nhận được thấp hơn"
+ },
+ "hq113": {
+  "1": "Bị đấu ngược cực"
+ },
+ "hq116": {
+  "2": "Cải thiện tản nhiệt: che nắng, chừa khoảng trống, vệ sinh quạt, khe gió"
+ },
+ "hq126": {
+  "3": "Vệ sinh sạch phân chim rồi lắp biện pháp chống chim đậu"
+ },
+ "hq131": {
+  "3": "Hai dây cực của chuỗi bị đấu nhầm, phải sửa trước khi cắm vào biến tần"
+ },
+ "hq143": {
+  "0": "Ngừng sử dụng, cách ly khu vực, thông gió rồi liên hệ nhà sản xuất"
+ },
+ "hq157": {
+  "2": "Chuỗi đã tách khỏi biến tần/thiết bị điện tử, không đo trên mạch đang mang tải"
+ },
+ "hq160": {
+  "2": "Để điện áp thử không vào biến tần, SPD, đồng thời tìm đúng chuỗi rò"
+ },
+ "hq168": {
+  "3": "Kính phản xạ nhiệt của mặt trời, bầu trời, vật xung quanh"
+ },
+ "hq170": {
+  "3": "Giữ khoảng cách an toàn, không chạm phần mang điện, mở tủ đúng quy trình, có bảo hộ"
+ },
+ "hq193": {
+  "0": "Không, kính hay mica chặn hồng ngoại nên máy chỉ đo được nhiệt độ bề mặt kính/mica"
+ },
+ "hq209": {
+  "2": "Pin đã đầy nên ngừng sạc, hiện cũng không xả"
+ },
+ "hq216": {
+  "3": "Bảo vệ dây khỏi va chạm, côn trùng, nắng, đi dây gọn gàng"
+ },
+ "hq220": {
+  "2": "Phân biệt các pha để không đấu nhầm khi lắp hay sửa"
+ },
+ "hq229": {
+  "2": "Cháy cỏ lan vào giàn pin cùng cáp điện"
+ },
+ "hq233": {
+  "3": "Một người thao tác, một người giám sát, kịp cắt điện, sơ cứu khi sự cố"
+ },
+ "hq237": {
+  "3": "Biến tần vẫn đang có điện; muốn tháo lắp phải cắt AC, DC rồi chờ xả"
+ },
+ "hq247": {
+  "1": "Đóng, khoá cửa tủ để người không phận sự không chạm vào phần mang điện, chống bụi, côn trùng"
+ },
+ "hq261": {
+  "3": "Nhận diện đúng biến tần theo bản vẽ, hệ thống giám sát khi kiểm tra hay sửa chữa"
+ },
+ "hq265": {
+  "3": "Đeo kính chống văng, tránh đá văng vào tấm pin, không cắt trúng cáp"
+ },
+ "hq266": {
+  "0": "Gom dọn cỏ khô để tránh cháy, khỏi che khuất cáp"
+ },
+ "hq268": {
+  "1": "Ngắt điện theo quy trình, vệ sinh lưới, quạt rồi thử quạt quay êm"
+ },
+ "hq269": {
+  "1": "Cách ly, thay tấm vì nước, ẩm sẽ lọt vào gây rò điện, giảm công suất"
+ },
+ "hq271": {
+  "0": "Cách ly chuỗi, thay cặp đầu nối mới cùng hãng, bấm đúng kìm rồi kiểm tra lại"
+ },
+ "hq287": {
+  "0": "Dừng biến tần, xoay công tắc DC về OFF rồi tách chuỗi khỏi máy"
+ },
+ "hq297": {
+  "2": "Xếp đứng hoặc theo cách đóng gói của hãng, lót mềm, chằng buộc chắc"
+ },
+ "hq302": {
+  "2": "Thay đoạn dây hỏng (hoặc nối bằng cặp MC4 đúng chuẩn), có biện pháp chống chuột"
+ },
+ "hq313": {
+  "1": "Vì còn tùy diện tích, hướng mái, bóng che, giờ dùng điện chủ yếu"
+ },
+ "hq318": {
+  "1": "Dự phòng khi mất lưới, dùng điện từ pin buổi tối"
+ },
+ "hq323": {
+  "1": "Cần khảo sát hướng mái, bóng che, kết cấu; HMT khảo sát miễn phí"
+ },
+ "hq324": {
+  "3": "Chủ yếu vệ sinh, kiểm tra định kỳ; HMT bảo hành dài hạn"
+ },
+ "hq331": {
+  "0": "Đề nghị gia cố hoặc thay mái, xà gồ trước rồi mới lắp hệ thống"
+ },
+ "hq332": {
+  "3": "Đủ vật tư theo bảng, dụng cụ, đồ bảo hộ, máy đo đã kiểm tra, bản vẽ"
+ },
+ "hq341": {
+  "1": "Giảm vòng cảm ứng, hạn chế điện áp cảm ứng khi có sét đánh gần, dễ kiểm tra"
+ },
+ "hq345": {
+  "2": "Dây AC đủ lớn, đủ ngắn để áp không tăng thêm, xem ngưỡng bảo vệ của máy"
+ },
+ "hq347": {
+  "1": "Siết lại đầu cos, dọn vụn dây, dán nhãn CB biến tần, sơ đồ"
+ },
+ "hq350": {
+  "1": "Kiểm tra WiFi nhà khách (mạng 2,4 GHz, mật khẩu, khoảng cách tới router), cấu hình lại dongle"
+ },
+ "hq364": {
+  "0": "Chờ mái khô hoặc dùng biện pháp chống trượt, dây đai neo chắc chắn; không vội"
+ },
+ "hq371": {
+  "2": "Kiểm tra mối nối, đo lại đúng cách; nếu vẫn cao thì đóng thêm cọc"
+ },
+ "hq372": {
+  "0": "Nghi tiếp xúc kém ở đầu cos pha đó; lên kế hoạch cắt điện, kiểm tra, vệ sinh, siết lại đúng lực"
+ },
+ "hq377": {
+  "2": "Kiểm tra độ phẳng, vuông góc, khe hở giữa các tấm pin theo thiết kế"
+ },
+ "hq383": {
+  "0": "Bảo vệ người dùng, thiết bị khi có sét lan truyền hoặc rò rỉ điện"
+ },
+ "hq392": {
+  "2": "Đo điện áp tại công tắc DC, CB AC phía lưới xem có bị ngắt không"
+ },
+ "hq396": {
+  "1": "Đọc mã lỗi trên màn hình hoặc app rồi ngắt cầu dao AC, DC để kiểm tra"
+ },
+ "hq398": {
+  "0": "Do gió bão cùng giãn nở nhiệt làm lỏng ốc theo thời gian"
+ },
+ "hq400": {
+  "2": "Báo cáo, nhờ người có chuyên môn xử lý tổ, vệ sinh, kiểm tra dây có bị cắn"
+ },
+ "hq401": {
+  "1": "Trong nhà, khô ráo, thoáng mát, tránh nắng trực tiếp"
+ },
+ "hq402": {
+  "2": "Tường phẳng, đủ chắc để chịu trọng lượng nặng của pin"
+ },
+ "hq407": {
+  "2": "Cách theo dõi dung lượng pin (SOC), nhận biết mã lỗi cơ bản"
+ },
+ "hq415": {
+  "1": "Lượng điện dùng ban ngày trên hóa đơn cùng diện tích mái khả dụng"
+ },
+ "hq416": {
+  "2": "Có thể tháo dỡ di dời, nhưng tốn công tháo lắp, phải khảo sát lại mái mới"
+ },
+ "hq432": {
+  "1": "Phối hợp nghiệm thu hệ thống đo đếm, kết nối dữ liệu đo xa, giám sát"
+ },
+ "hq439": {
+  "2": "Tủ ATS, giá đỡ, phụ kiện, công lắp đặt"
+ },
+ "hq451": {
+  "3": "Đưa số ước tính theo tiền điện của khách, nói rõ không phải cam kết"
+ },
+ "hq452": {
+  "2": "Nhà ít dùng điện ban ngày, mái lại bị che bóng"
+ },
+ "hq462": {
+  "3": "Nhẹ, ít gỉ, dễ cắt lắp"
+ },
+ "hq466": {
+  "2": "Đỡ, làm chỗ kẹp giữ các tấm pin"
+ },
+ "hq471": {
+  "1": "Để làm hồ sơ tra cứu, bảo hành sau này"
+ },
+ "hq477": {
+  "1": "Để riêng, chụp ảnh, báo trưởng nhóm, không lắp"
+ },
+ "hq488": {
+  "1": "Tăng độ cứng, làm chỗ kẹp khi lắp"
+ },
+ "hq489": {
+  "0": "Tra cứu nguồn gốc, bảo hành"
+ },
+ "hq505": {
+  "3": "Không, máy tự nghỉ khi hết nắng rồi tự chạy lại buổi sáng"
+ },
+ "hq516": {
+  "3": "Không chạm vào, tránh xa, gọi kỹ thuật"
+ },
+ "hq519": {
+  "0": "Bên trong luôn có điện, dễ chập cháy, lại mất bảo hành"
+ },
+ "hq522": {
+  "3": "Không lắp, để riêng nơi thoáng rồi báo hãng kiểm tra"
+ },
+ "hq523": {
+  "1": "Báo ngay, giữ khoảng cách, gọi kỹ thuật"
+ },
+ "hq530": {
+  "0": "Tránh xa, cảnh báo người khác, báo điện lực"
+ },
+ "hq536": {
+  "1": "Nhắc ngay, yêu cầu dừng đến khi móc dây"
+ },
+ "hq542": {
+  "0": "Giúp xe cộ, người khác dễ thấy mình"
+ },
+ "hq543": {
+  "1": "Không, bỏ ra, thay thang khác"
+ }
+}

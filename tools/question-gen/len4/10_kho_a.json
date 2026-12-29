@@ -1,0 +1,94 @@
+{
+ "g701": {
+  "2": "hồ quang điện một chiều khó dập tắt hơn AC do không có điểm qua zero, nguy hiểm khi tháo dỡ có tải"
+ },
+ "g474": {
+  "3": "phản ứng dây chuyền sinh nhiệt mất kiểm soát có thể gây cháy nổ, thường do quá nhiệt, quá sạc hoặc va đập"
+ },
+ "tool48": {
+  "0": "phân loại mức chịu quá áp xung của thiết bị đo theo vị trí đo, CAT càng cao càng dùng được gần nguồn"
+ },
+ "tool62": {
+  "0": "đo điện trở cách điện giữa dây dẫn mang điện và đất hoặc vỏ thiết bị để phát hiện rò điện"
+ },
+ "tool92": {
+  "3": "phải ngắt hết tải, xả điện dư và chắc không ai đang chạm vào mạch trước khi đo vì máy phát điện áp cao"
+ },
+ "tool112": {
+  "0": "ampe kìm đo DC cần cảm biến Hall effect, còn loại chỉ đo AC dùng nguyên lý biến dòng nên không đo được DC"
+ },
+ "tool261": {
+  "3": "biến tần Deye có nền tảng giám sát riêng là DeyeCloud (app + web), kết nối qua datalogger wifi/4G"
+ },
+ "tool284": {
+  "0": "datalogger lấy dữ liệu vận hành từ biến tần, gửi lên máy chủ của hãng qua wifi hoặc 4G để xem từ xa trên app"
+ },
+ "tool292": {
+  "3": "thường phân quyền installer (đơn vị lắp đặt, quyền cấu hình) và end-user (chủ đầu tư, chủ yếu để xem)"
+ },
+ "hq8": {
+  "1": "Dội nước lên người nạn nhân để làm mát và cắt dòng điện qua người",
+  "2": "Chạy đi tìm người biết sơ cứu, để nạn nhân tự buông dây trong lúc chờ"
+ },
+ "hq10": {
+  "0": "Nước làm nguội thiết bị quá nhanh nên vỏ tủ điện bị nứt, biến dạng",
+  "3": "Không có lý do, nước dùng được nếu phun thành tia mạnh từ xa"
+ },
+ "hq13": {
+  "0": "Vị trí cầu dao ngắt DC, biến tần, pin lưu trữ và đường đi dây DC",
+  "2": "Mật khẩu WiFi và tài khoản app để đội chữa cháy tắt biến tần từ xa",
+  "3": "Sản lượng điện tháng trước và giờ cao điểm phát điện trong ngày"
+ },
+ "hq16": {
+  "0": "Dội nước liên tục lên pin trong khi vẫn để pin nối với biến tần cho nguội",
+  "2": "Mở vỏ pin, chọc thủng chỗ phồng cho thoát khí rồi lắp lại vào tủ",
+  "3": "Ngắt pin nếu an toàn, cách ly khu vực, thông gió và báo nhà sản xuất"
+ },
+ "hq23": {
+  "0": "Chỉ ở bốn góc tấm, vì góc khung có ke ghép nên cứng vững nhất",
+  "2": "Ở bất kỳ vị trí nào trên khung, miễn là siết đủ lực theo bảng mô-men",
+  "3": "Trong vùng kẹp cho phép ghi trong sách hướng dẫn của hãng"
+ },
+ "hq27": {
+  "0": "Dây loa hoặc dây điện thoại nhiều sợi, vì mềm, dễ luồn ống và rẻ",
+  "1": "Dây nhôm bọc PVC to hơn một cỡ so với dây đồng, vì nhôm rẻ mà vẫn đủ tải dòng chuỗi",
+  "3": "Dây chuyên dụng PV (đồng mạ thiếc, vỏ chịu UV), tiết diện đủ dòng và sụt áp"
+ },
+ "hq31": {
+  "0": "Dùng kẹp, long đen chuyên dụng cắt qua lớp anodize, bắt vào lỗ tiếp địa",
+  "1": "Khoan thêm lỗ mới trên khung rồi bắt vít thường, không cần cạo lớp phủ",
+  "2": "Hàn dây đồng trực tiếp lên khung nhôm cho mối nối chắc và không bị oxy hóa"
+ },
+ "hq34": {
+  "0": "Không xảy ra nếu khoảng cách hàng bằng chiều dài tấm, ở mọi thời điểm",
+  "3": "Khi trời nhiều mây, vì ánh sáng tán xạ tạo bóng mờ phía sau hàng"
+ },
+ "hq42": {
+  "0": "Điện trở cách điện giữa khung nhôm và các cell, thay cho máy đo megohm",
+  "2": "Điểm nóng của từng cell khi tấm đang phát điện ngoài trời nắng gắt"
+ },
+ "hq46": {
+  "0": "Bảo hành cả biến tần, dây dẫn và công lắp đặt trong suốt 25 năm"
+ },
+ "hq54": {
+  "0": "Cầu dao chống giật RCD lắp ở đầu ra AC, máy dựa vào nó để biết dòng ra lưới"
+ },
+ "hq60": {
+  "2": "Đổi mã lưới (grid code) cho tất cả các biến tần sang chuẩn có dải tần rộng hơn",
+  "3": "Thay ngay biến tần đó, vì lỗi tần số nghĩa là mạch đo bên trong đã hỏng"
+ },
+ "hq67": {
+  "0": "Không cần dây liên lạc giữa các khối, BMS mỗi khối tự cân bằng với nhau qua cáp nguồn",
+  "2": "Đấu ngay dù khối đầy, khối cạn, vì dòng cân bằng giữa các khối luôn rất nhỏ",
+  "3": "Các khối cùng loại, cùng phiên bản, điện áp gần bằng nhau, đặt đúng DIP"
+ },
+ "hq73": {
+  "0": "Loại theo khuyến nghị của hãng biến tần (thường Type A hoặc B)",
+  "2": "Dùng CB thường thay RCD, CB nhảy được khi có dòng rò lớn",
+  "3": "Không được lắp RCD vì dòng rò của biến tần sẽ làm RCD hỏng ngay"
+ },
+ "hq81": {
+  "2": "Trời nhiều mây làm điện áp chuỗi đảo chiều, chờ nắng lên mới đo lại",
+  "3": "Đồng hồ yếu pin nên hiển thị sai dấu, thay pin đồng hồ rồi đo lại"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "hq278": {
+  "3": "Cắt CB AC phía lưới, tắt DC, chờ xả điện đủ lâu rồi đo lại không còn điện"
+ },
+ "hq419": {
+  "0": "Giải thích hệ Hybrid chỉ nên cấp tải thiết yếu, tránh quá tải máy lẫn pin"
+ },
+ "hq889": {
+  "3": "Tách dây tín hiệu ra ống riêng, bấm lại RJ45, đo điện trở đầu cuối"
+ },
+ "hq892": {
+  "1": "Đồng hồ, que đo, găng tay có đủ cấp điện áp cho vài trăm vôn DC"
+ },
+ "hq894": {
+  "2": "Dòng san tải lớn chạy giữa hai khối, dễ nhảy bảo vệ"
+ },
+ "hq968": {
+  "3": "Điện mặt trời ngừng, phụ tải vẫn có điện lưới"
+ },
+ "hq997": {
+  "1": "Mỗi chuỗi một loại tấm; chuỗi 445 W, 400 W vào MPPT khác nhau"
+ },
+ "hq1018": {
+  "1": "Nhiệt độ thấp làm Voc tăng, có thể vượt giới hạn, hỏng biến tần"
+ },
+ "hq24": {
+  "0": "Để chỗ giãn nở nhiệt lẫn thoát nước"
+ },
+ "hq136": {
+  "2": "Thang gần như thẳng đứng, chân đặt nền mềm, không được giữ"
+ },
+ "hq337": {
+  "3": "Không ghép lẫn; lấy đúng loại từ kho, đánh dấu chỗ chưa đấu"
+ },
+ "hq687": {
+  "3": "Bọc kín cell giữa kính với lớp lưng"
+ }
+}

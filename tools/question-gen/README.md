@@ -30,3 +30,7 @@ Hình là mô phỏng, không phải ảnh chụp thật. Có ảnh/video thật
 ## Gộp câu viết lại và cân độ dài đáp án (27/12/2026)
 - Các nhóm (`group`) có nhiều câu cùng ý chỉ giữ 1 câu: 1.408 → 1.135 câu. Mã câu bỏ đi nối sang câu giữ lại qua `QUESTION_ALIAS`.
 - Số câu cũ có đáp án đúng dài hơn hẳn (trên 10%) mọi đáp án sai: 171/635 (27%), cả ngân hàng 272/1.135 (24%). Khi thêm câu mới, viết ít nhất một đáp án sai dài ngang đáp án đúng.
+
+## Câu hỏi từ bản vẽ hq957–hq985 (29/12/2026)
+- 29 câu, 11 hình cắt từ `docs/banve/hd/`. Khi cắt hình mới: bỏ khung tên, tên chủ đầu tư, địa chỉ, số điện thoại, số serial.
+- Trường `time` (giây) cho câu cần thêm thời gian đọc hình; không có thì dùng thời gian mặc định.

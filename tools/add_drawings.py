@@ -4,12 +4,17 @@
 Cách dùng:
   python3 tools/add_drawings.py <thư mục chứa PDF>
 
-Với mỗi PDF mới (bỏ file trùng nội dung): chép vào docs/banve/<slug>.pdf, vẽ ảnh xem trước
-docs/banve/<slug>.png (poppler + ImageMagick) và ghi vào docs/drawings.js (danh sách GUIDE_DRAWINGS).
+Với mỗi PDF mới (bỏ file trùng nội dung): chép vào docs/banve/<slug>.pdf, vẽ ảnh nét
+docs/banve/hd/<slug>.png (cạnh dài 5000 px) và ảnh nhỏ docs/banve/t/<slug>.webp, rồi ghi vào docs/drawings.js (danh sách GUIDE_DRAWINGS).
 Tên hiển thị mặc định lấy từ tên file; sửa title/note trong docs/drawings.js cho đẹp.
-Cần: pdftoppm (poppler-utils), convert/identify (ImageMagick).
+Cần: pdftoppm (poppler-utils), pip install pillow numpy.
+Vẽ lại ảnh cho mọi bản vẽ đã có: python3 tools/add_drawings.py --redraw
 """
-import hashlib, json, pathlib, re, shutil, subprocess, sys, unicodedata
+import hashlib, json, pathlib, re, shutil, subprocess, sys, tempfile, unicodedata
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BANVE = ROOT / 'docs' / 'banve'
@@ -34,7 +39,37 @@ def slug(name):
     return re.sub(r'[^a-z0-9]+', '-', s).strip('-') or 'ban-ve'
 
 
+def draw(name):
+    """PDF → ảnh nét (làm đậm nét vàng, xanh nhạt cho dễ đọc trên nền trắng) + ảnh nhỏ. Trả về (rộng, cao)."""
+    Image.MAX_IMAGE_PIXELS = None
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp) / 'p'
+        subprocess.run(['pdftoppm', '-scale-to', '7500', '-png', '-singlefile', str(BANVE / (name + '.pdf')), str(out)],
+                       check=True, stderr=subprocess.DEVNULL)
+        x = np.asarray(Image.open(str(out) + '.png').convert('RGB')).astype(np.float32) / 255
+    sat = x.max(2) - x.min(2)
+    lum = x @ np.array([.299, .587, .114], np.float32)
+    k = np.where((sat > .25) & (lum > .5), 1 - (1 - np.clip(.5 / np.maximum(lum, .01), 0, 1)) * np.clip((sat - .25) / .35, 0, 1), 1)
+    im = Image.fromarray((x * k[..., None] * 255).astype(np.uint8))
+    im.thumbnail((5000, 5000), Image.LANCZOS)
+    for d in ('hd', 't'):
+        (BANVE / d).mkdir(exist_ok=True)
+    im.quantize(48, dither=0).save(BANVE / 'hd' / (name + '.png'), optimize=True)
+    small = im.copy()
+    small.thumbnail((640, 640), Image.LANCZOS)
+    small.save(BANVE / 't' / (name + '.webp'), quality=78, method=6)
+    return im.size
+
+
 def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    if sys.argv[1] == '--redraw':
+        names = [d['file'] for d in load()]
+        with ProcessPoolExecutor(4) as ex:
+            for n, size in zip(names, ex.map(draw, names)):
+                print(n, size)
+        return
     src = pathlib.Path(sys.argv[1])
     items = load()
     known = {d['md5'] for d in items if d.get('md5')}
@@ -49,20 +84,14 @@ def main():
         while (BANVE / (n + '.pdf')).exists():
             n, k = f'{base}-{k}', k + 1
         shutil.copyfile(pdf, BANVE / (n + '.pdf'))
-        tmp = BANVE / (n + '.tmp')
-        subprocess.run(['pdftoppm', '-r', '220', '-png', '-singlefile', str(BANVE / (n + '.pdf')), str(tmp)],
-                       check=True, stderr=subprocess.DEVNULL)
-        subprocess.run(['convert', str(tmp) + '.png', '-background', 'white', '-alpha', 'remove', '-resize', '2000x2000>',
-                        '-colors', '48', '-strip', '-define', 'png:compression-level=9', str(BANVE / (n + '.png'))], check=True)
-        pathlib.Path(str(tmp) + '.png').unlink()
-        w, hgt = map(int, subprocess.run(['identify', '-format', '%w %h', str(BANVE / (n + '.png'))],
-                                         capture_output=True, text=True, check=True).stdout.split())
+        w, hgt = draw(n)
         items.append({'file': n, 'title': n.replace('-', ' ').title(), 'note': '', 'landscape': w > hgt, 'md5': h})
         known.add(h)
         added += 1
         print('thêm', n)
-    for p in BANVE.iterdir():
-        p.chmod(0o644)
+    for p in BANVE.rglob('*'):
+        if p.is_file():
+            p.chmod(0o644)
     save(items)
     print(f'Đã thêm {added} bản vẽ; tổng {len(items)}.')
 

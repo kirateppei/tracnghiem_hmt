@@ -569,7 +569,6 @@
   .toc-body{ max-height:0; overflow:hidden; transition: max-height .35s ease; }
   .toc-item.open .toc-body{ max-height:30000px; }
   .toc-inner{ padding:0 16px 18px; }
-  #drawing-backdrop{ z-index:200; }
   .drawing-search{ width:100%; box-sizing:border-box; padding:11px 14px; border:1px solid #c5d3cb; border-radius:12px; font-size:0.95rem; margin-bottom:6px; background:#fff; color:#1b3a2f; }
   .drawing-count{ margin:4px 2px 12px; font-size:0.8rem; color:#5c6a63; }
   .drawing-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
@@ -601,6 +600,14 @@
   .gl-def{ font-size:0.85rem; color:#5c6a63; margin-top:3px; line-height:1.5; }
 
   /* ---------- Hướng dẫn (Guide) ---------- */
+  .q-media img{ cursor:zoom-in; } .q-zoom-tip{ font-size:.76rem; color:#6b7268; text-align:center; margin-top:4px; }
+  .gl-tip{ font-size:0.83rem; color:#3c463f; margin-top:5px; padding:6px 10px; border-left:3px solid var(--accent); line-height:1.5; background:rgba(0,0,0,0.03); border-radius:0 8px 8px 0; }
+  .more-card{ margin-bottom:14px; } .more-p{ margin:2px 0 10px; font-size:.87rem; color:#3c463f; line-height:1.55; }
+  .more-card .inv-type>summary, .gl-group>summary{ padding-right:22px; position:relative; } .more-card .inv-type>summary::after, .gl-group>summary::after{ content:'▾'; position:absolute; right:2px; top:9px; color:#9aa39c; } .more-card .inv-type[open]>summary::after, .gl-group[open]>summary::after{ transform:rotate(180deg); }
+  .more-card .guide-steps{ margin-top:8px; } .more-card .inv-tbl{ margin-top:6px; } .more-card .inv-tbl table{ font-size:.82rem; min-width:100%; } .more-card .guide-note{ margin-bottom:10px; }
+  .doc-h{ font-weight:800; font-size:.92rem; color:var(--card-ink); margin:16px 2px 8px; }
+  .ck-how{ display:block; font-size:.78rem; color:#7a7590; margin-top:2px; line-height:1.45; }
+  .ck-mode{ display:flex; gap:8px; margin-bottom:12px; } .ck-mode button{ flex:1; padding:10px; border-radius:12px; border:1.5px solid var(--line); background:transparent; color:var(--card-ink); font:inherit; font-weight:700; font-size:.88rem; } .ck-mode button.on{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent); }
   .guide-tips{ margin:0; padding-left:18px; color:#5c6a63; font-size:0.85rem; line-height:1.6; }
   .guide-tips li{ margin-bottom:4px; }
   .guide-brand{
@@ -913,12 +920,12 @@ footer.credit{ font-size:0.72rem; opacity:0.6; margin-top:22px; padding-bottom:1
 .tip-card{ background: color-mix(in srgb, var(--accent) 16%, #fff); border-radius:14px; padding:10px 12px; font-size:0.8rem; line-height:1.5; margin-bottom:12px; }
 .tip-card .ghost{ display:block; margin-top:4px; color:#5c6a63; }
 .review-item.ok{ border-left:4px solid var(--good); }
-#img-zoom{ position:fixed; inset:0; z-index:90; background:rgba(0,0,0,0.92); display:none; }
+#img-zoom{ position:fixed; inset:0; z-index:2147483000; background:rgba(0,0,0,0.92); display:none; }
 #img-zoom.show{ display:block; }
 #img-zoom .zm-scroll{ position:absolute; inset:0; overflow:auto; -webkit-overflow-scrolling:touch; display:flex; align-items:center; justify-content:center; }
 #img-zoom img{ max-width:100%; max-height:100%; cursor:zoom-in; background:#fff; border-radius:6px; }
 #img-zoom.big .zm-scroll{ display:block; }
-#img-zoom.big img{ max-width:none; max-height:none; width:220%; cursor:zoom-out; }
+#img-zoom.big img{ max-width:none; max-height:none; width:300%; cursor:zoom-out; }
 #img-zoom .zm-close{ position:fixed; top:max(12px, env(safe-area-inset-top)); right:14px; width:42px; height:42px; border-radius:50%; border:none; background:rgba(255,255,255,0.18); color:#fff; font-size:1.2rem; cursor:pointer; z-index:2; }
 #img-zoom .zm-hint{ position:fixed; bottom:18px; left:0; right:0; text-align:center; color:#cfd6cf; font-size:0.75rem; pointer-events:none; }
 
@@ -1703,23 +1710,24 @@ body:has(#view-games.gm-fs) #mascot, body:has(#gm-runner-full) #mascot{ display:
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="version.js?v=630a3d5c04"></script>
-<script src="firebase-config.js?v=630a3d5c04"></script>
-<script src="questions.js?v=630a3d5c04"></script>
-<script src="music.js?v=630a3d5c04"></script>
-<script src="inverters.js?v=630a3d5c04"></script>
-<script src="drawings.js?v=630a3d5c04"></script>
-<script src="games.js?v=630a3d5c04"></script>
-<script src="study.js?v=630a3d5c04"></script>
-<script src="app.js?v=630a3d5c04"></script>
-<script src="path.js?v=630a3d5c04"></script>
-<script src="leaderboard.js?v=630a3d5c04"></script>
-<script src="auth.js?v=630a3d5c04"></script>
-<script src="update.js?v=630a3d5c04"></script>
-<script src="mascot.js?v=630a3d5c04"></script>
-  <script src="reminder.js?v=630a3d5c04"></script>
-  <script src="khachle.js?v=630a3d5c04"></script>
-  <script src="exam.js?v=630a3d5c04"></script>
-  <script src="progress.js?v=630a3d5c04"></script>
+<script src="version.js?v=126377351e"></script>
+<script src="firebase-config.js?v=126377351e"></script>
+<script src="questions.js?v=126377351e"></script>
+<script src="music.js?v=126377351e"></script>
+<script src="inverters.js?v=126377351e"></script>
+<script src="drawings.js?v=126377351e"></script>
+<script src="games.js?v=126377351e"></script>
+<script src="study.js?v=126377351e"></script>
+<script src="guide-more.js?v=126377351e"></script>
+<script src="app.js?v=126377351e"></script>
+<script src="path.js?v=126377351e"></script>
+<script src="leaderboard.js?v=126377351e"></script>
+<script src="auth.js?v=126377351e"></script>
+<script src="update.js?v=126377351e"></script>
+<script src="mascot.js?v=126377351e"></script>
+  <script src="reminder.js?v=126377351e"></script>
+  <script src="khachle.js?v=126377351e"></script>
+  <script src="exam.js?v=126377351e"></script>
+  <script src="progress.js?v=126377351e"></script>
 </body>
 </html>

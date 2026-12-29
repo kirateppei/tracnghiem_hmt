@@ -18,3 +18,7 @@ Thêm từ lần kiểm tra thứ hai (30/12/2026):
 - `c-features.test.cjs` có thêm ca nhập Excel khó (`fixtures/nhap-kho.xlsx`, tạo bằng `fixtures/make-xlsx-fixtures.py`) và ca mạng chậm khi ghi tiến độ.
 - `baogia.test.cjs [thư-mục-ảnh]`: Báo giá nhanh: đọc số kiểu Việt Nam, gói và hoàn vốn (đối chiếu phép tính độc lập), chèn mã, bảng giá quản trị, mất mạng, ảnh PNG và PDF, chia sẻ. Bộ này tự mở máy chủ nhỏ trên máy vì canvas không xuất ảnh được từ `file://`.
 - `phieu.test.cjs`: Phiếu lắp đặt, chạy bằng jsdom nên không cần trình duyệt (`npm i jsdom fake-indexeddb @napi-rs/canvas` ở thư mục ngoài repo rồi đặt `NODE_PATH`). Không thay được việc thử máy ảnh và chia sẻ trên điện thoại thật.
+
+Thêm (đối chiếu sách biến tần, 12/2026):
+- `inverters.test.cjs [file-ảnh]`: mục Cài đặt biến tần, nhãn ✓ sách hãng / ⚠ tuỳ model, link sách đối chiếu, câu cảnh báo đầu mục.
+- `diemdanh.test.mjs`: Điểm danh và Kết quả học (mỗi ngày một lần, đổi máy, mất mạng, qua đêm, đang làm bài, lời nhận xét), chạy bằng happy-dom; cách chạy ở đầu file.

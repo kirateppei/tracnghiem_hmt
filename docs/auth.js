@@ -251,6 +251,7 @@ function teardownSession(){
   if(window.BaoGia) BaoGia.reset();
   session = null;
   if(window.NewUsers) NewUsers.stop();
+  if(window.DiemDanh) DiemDanh.dong();
   dbNS = null;
   qSyncMode = 'local';
   qSyncCustom = {}; qSyncEdits = {}; qSyncDeletes = {};

@@ -159,6 +159,7 @@
   let nudged = false;
   function nudge(){
     if(nudged || studiedToday()) return;
+    if(window.DiemDanh && DiemDanh.vuaHien()){ nudged = true; return; }   // cửa sổ kết quả học vừa nói chuyện này rồi
     const k = streak(); nudged = true;
     const say = window.Mascot && window.Mascot.say;
     if(!say) return;

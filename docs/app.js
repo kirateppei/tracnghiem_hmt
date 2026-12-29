@@ -350,7 +350,7 @@ function renderStatsPanel(){
   const weak = weakCategories(s);
   box.innerHTML = `
     <div class="st-top">
-      <div class="st-box"><b>${k}</b><span>🔥 ngày liên tiếp</span></div>
+      <button type="button" class="st-box st-dd" onclick="window.DiemDanh && DiemDanh.mo()" aria-label="Xem điểm danh"><b>${streakDays(Study.attendDays())}</b><span>🔥 ngày liên tiếp</span><em>Xem điểm danh ›</em></button>
       <div class="st-box"><b>${s.n}</b><span>câu đã làm</span></div>
       <div class="st-box"><b>${pct}%</b><span>trả lời đúng</span></div>
     </div>
@@ -1840,17 +1840,27 @@ function accordionListHtml(brands, prefix){
     </div>`).join('');
 }
 const INV_TYPES = [['grid','⚡ Hòa lưới (on-grid)'],['hybrid','🔋 Lưu trữ (hybrid)'],['offgrid','🏝️ Độc lập (off-grid)']];
+// v=2: đã đối chiếu sách hãng; v=1: có nguồn (ghi trong câu) nhưng chưa đối chiếu sách; v=0: chưa có nguồn đáng tin
+function invMark(v){
+  if(v === 2) return ' <span class="inv-ok">✓ sách hãng</span>';
+  return v ? '' : ' <span class="inv-unv">⚠ tuỳ model</span>';
+}
+function invSrcHtml(src){
+  if(!src || !src.length) return '';
+  return `<div class="inv-src">📘 Đã đối chiếu với: ${src.map(x => /^https:\/\//.test(x.u) ? `<a href="${escapeHtml(x.u)}" target="_blank" rel="noopener">${escapeHtml(x.t)}</a>` : escapeHtml(x.t)).join(' · ')}</div>`;
+}
 function inverterListHtml(){
   return GUIDE_INVERTERS.map(b => {
     const blocks = INV_TYPES.map(([k,label]) => {
       const t = b.types[k];
       if(!t) return `<details class="inv-type"><summary>${label}<small>Chưa có nội dung</small></summary><p class="inv-miss">${k==='offgrid'||k==='hybrid'||k==='grid' ? 'Hãng này chưa có dòng/tài liệu xác minh được cho loại này. Xem sách hướng dẫn đi kèm máy.' : ''}</p></details>`;
       return `<details class="inv-type"><summary>${label}<small>${escapeHtml(t.model)}</small></summary>
-        <ol class="guide-steps">${t.steps.map(([x,v]) => `<li>${x}${v?'':' <span class="inv-unv">⚠ tuỳ model</span>'}</li>`).join('')}</ol>
+        <ol class="guide-steps">${t.steps.map(([x,v]) => `<li>${x}${invMark(v)}</li>`).join('')}</ol>
         ${(t.tables||[]).map(tb => `<div class="inv-sub">📊 ${escapeHtml(tb.t)}</div><div class="inv-tbl"><table><thead><tr>${tb.c.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${tb.r.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}
         ${t.check ? `<div class="inv-sub">✅ Quy trình nghiệm thu</div>` + [['truoc_khi_bat','Trước khi bật nguồn'],['sau_khi_bat','Sau khi bật nguồn'],['ban_giao','Bàn giao']].filter(([k]) => t.check[k]).map(([k,l]) => `<div class="inv-chk"><b>${l}</b><ul>${t.check[k].map(i => `<li>${i}</li>`).join('')}</ul></div>`).join('') : ''}
-        ${t.errors ? `<div class="inv-sub">🚨 Mã lỗi hay gặp</div>` + t.errors.map(e => `<div class="inv-err"><b>${e.c}</b>${e.v?'':' <span class="inv-unv">⚠ tuỳ model</span>'}<div>${e.m}</div><div class="inv-fix">→ ${e.x}</div></div>`).join('') : ''}
-        ${t.tips.length ? `<div class="guide-note">💡 ${t.tips.join('<br>💡 ')}</div>` : ''}</details>`;
+        ${t.errors ? `<div class="inv-sub">🚨 Mã lỗi hay gặp</div>` + t.errors.map(e => `<div class="inv-err"><b>${e.c}</b>${invMark(e.v)}<div>${e.m}</div><div class="inv-fix">→ ${e.x}</div></div>`).join('') : ''}
+        ${t.tips.length ? `<div class="guide-note">💡 ${t.tips.join('<br>💡 ')}</div>` : ''}
+        ${invSrcHtml(t.src)}</details>`;
     }).join('');
     const none = INV_TYPES.every(([k]) => !b.types[k]);
     return `
@@ -2320,9 +2330,11 @@ const tocSectionsDef = () => [
     body: () => `
       <div class="card" style="margin-bottom:14px;">
         <p style="margin:0; font-size:0.85rem; color:#5c6a63; line-height:1.55;">
-          ⚠️ Đây là <b>quy trình chung</b> tổng hợp để tham khảo. Tên menu, giá trị, mật khẩu mặc định thay đổi theo model và firmware;
-          bước có nhãn <b>"tuỳ model"</b> chưa đối chiếu được với tài liệu hãng. Với Huawei, Sungrow, GoodWe, Solis, Deye, SMA, nhiều chi tiết (tên menu, mã lỗi, mẹo hiện trường) lấy thêm từ <b>nguồn không chính thức</b> (diễn đàn, nhà phân phối, bên thứ ba) — hãy đối chiếu lại với sách hướng dẫn của đúng model trước khi áp dụng. Luôn làm theo <b>sách hướng dẫn của đúng model</b>
-          và quy định của điện lực địa phương.
+          ⚠️ Đây là tài liệu tham khảo. Luôn làm theo <b>sách đi kèm đúng model</b> và quy định của điện lực địa phương.<br>
+          <span class="inv-ok">✓ sách hãng</span> bước đã đối chiếu với sách chính hãng, tên sách ghi ở cuối mỗi mục (📘).
+          Bước <b>không có nhãn</b> có nguồn (trang hãng, datasheet, nhà phân phối hoặc người dùng, ghi trong câu) nhưng chưa đối chiếu với sách.
+          <span class="inv-unv">⚠ tuỳ model</span> chưa có nguồn đáng tin, cần kiểm tra trên máy.<br>
+          Đợt đối chiếu tháng 12/2026: Deye, Lux Power, Solis, Sungrow, Huawei, GoodWe, SMA Sunny Island. Senergy và Power Master chưa có sách.
         </p>
       </div>
       ${moreHtml('inverters', 'Dùng chung cho mọi hãng')}
@@ -2713,6 +2725,7 @@ function setupAndroidBackButton(){
     AppPlugin.addListener('backButton', ()=>{
       if(document.getElementById('confirm-modal-backdrop').classList.contains('show')){ resolveConfirm(false); return; }
       if(document.getElementById('img-zoom').classList.contains('show')){ closeZoom(); return; }
+      if(window.DiemDanh && window.DiemDanh.lui()) return;
       if(window.PhieuLapDat && window.PhieuLapDat.lui()) return;
       const editBackdrop = document.getElementById('edit-backdrop');
       const exportBackdrop = document.getElementById('export-backdrop');

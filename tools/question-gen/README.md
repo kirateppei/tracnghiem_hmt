@@ -34,3 +34,10 @@ Hình là mô phỏng, không phải ảnh chụp thật. Có ảnh/video thật
 ## Câu hỏi từ bản vẽ hq957–hq985 (29/12/2026)
 - 29 câu, 11 hình cắt từ `docs/banve/hd/`. Khi cắt hình mới: bỏ khung tên, tên chủ đầu tư, địa chỉ, số điện thoại, số serial.
 - Trường `time` (giây) cho câu cần thêm thời gian đọc hình; không có thì dùng thời gian mặc định.
+
+## Rà soát và bổ sung (29/12/2026)
+- hq986–hq1027: 42 câu mới (soạn tay, không dùng script): 7 câu pháp luật theo Nghị định 58/2025 đã sửa đổi bởi Nghị định 243/2026 (văn bản hợp nhất số 52), 13 câu đọc bản vẽ (Đồng Tâm, Thuận Lợi, Tân Hưng, Minh Hưng, An Phú; ảnh cắt từ `docs/banve/hd/` sau khi đã che khung tên), 9 câu giám sát vận hành, 13 câu tình huống Khó (Kiến thức cơ bản, Đấu nối lưới).
+- Sửa hq421, hq422, hq431 (trước đây hỏi theo Nghị định 135/2024 đã hết hiệu lực).
+- Viết lại 166 phần giải thích chỉ nhắc lại đáp án; viết lại một đáp án sai ở 45 câu có đáp án đúng dài hơn hẳn.
+- Gộp 12 cụm câu cùng đề bài (chỉ khác hình) vào chung `group`, để một đề không ra hai câu giống nhau.
+- Bản vẽ trong `docs/banve/`: đã che khung tên, chữ ký, số serial; PDF tạo lại từ ảnh đã che. Khi thêm bản vẽ mới bằng `add_drawings.py`, nhớ che khung tên trước khi đưa lên.

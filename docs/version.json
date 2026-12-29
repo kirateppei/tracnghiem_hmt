@@ -1,7 +1,7 @@
 {
-  "version": "5cdcc8b052",
-  "date": "2026-12-29T16:41:48Z",
-  "notes": "Sửa chấm điểm khi kết thúc sớm bài thi, xáo đáp án, che thông tin khách trên bản vẽ",
+  "version": "a5325078fd",
+  "date": "2026-12-29T16:58:07Z",
+  "notes": "Sửa chấm điểm khi kết thúc sớm bài thi, xáo đáp án, che thông tin khách trên bản vẽ, thêm 42 câu hỏi mới, viết lại 166 phần giải thích",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

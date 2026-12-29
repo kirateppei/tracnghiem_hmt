@@ -718,7 +718,7 @@ function startTimer(duration){
     }
     return false;
   };
-  saveProgress();
+  if(answers.length) saveProgress();   // chưa trả lời câu nào thì không ghi đè bài làm dở cũ
   if(tick()) return;   // tiếp tục bài khi câu này đã quá hạn: xử lý như hết giờ
   timerInterval = setInterval(tick, 250);
 }
@@ -1232,7 +1232,7 @@ function handleImportFile(event){
       }
       custom.push(q);
     });
-    Object.keys(rawEdits).forEach((id) => { const b = baseById.get(id), e = rawEdits[id]; if(b && e && typeof e === 'object' && validQuestion(Object.assign({}, b, e))) edits[id] = e; else bad++; });
+    Object.keys(rawEdits).forEach((id) => { const b = baseById.get(id), e = rawEdits[id]; if(!(b && e && typeof e === 'object' && validQuestion(Object.assign({}, b, e)))){ bad++; return; } const cur = questions.find((x) => x.id === id); if(cur && JSON.stringify(editOf(Object.assign({}, cur, e))) === JSON.stringify(editOf(cur))) same++; else edits[id] = e; });
     // chỉ tính câu xoá đang có trong ngân hàng (xoá câu không có thì không có tác dụng)
     const deletes = [...new Set(rawDeletes.filter((id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(id) && baseById.has(id)))];
     const notFound = rawDeletes.length - deletes.length;
@@ -1266,6 +1266,7 @@ function handleImportFile(event){
 }
 
 function applyDeltaLocally(custom, edits, deletes){
+  const before = questions.map((q) => Object.assign({}, q));   // bộ nhớ đầy thì trả lại như cũ
   custom.forEach(q=>{
     const idx = questions.findIndex(x => x.id === q.id);
     if(idx >= 0) questions[idx] = q; else questions.push(q);
@@ -1277,6 +1278,7 @@ function applyDeltaLocally(custom, edits, deletes){
   const delSet = new Set(deletes);
   questions = questions.filter(q => !delSet.has(q.id));
   const ok = saveQuestions();   // false: bộ nhớ đầy, saveQuestions đã báo lỗi
+  if(ok === false) questions = before;
   manageRenderLimit = 30;
   renderManage();
   return ok;

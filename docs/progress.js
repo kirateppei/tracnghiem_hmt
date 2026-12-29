@@ -75,6 +75,7 @@
   }
   async function flush(){
     const d = db(), s = me(); if(flushing || !d || !s || rulesMissing) return;
+    if(typeof navigator !== 'undefined' && navigator.onLine === false) return;   // mất mạng: giữ số liệu trên máy, có mạng lại thì gửi (sự kiện online)
     const keys = Object.keys(loadPend()).filter((k) => k.startsWith(s.uid + '|'));
     if(!keys.length) return;
     flushing = true;

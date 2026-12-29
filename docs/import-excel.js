@@ -76,7 +76,7 @@
     if(/m/i.test(b)) return 'date'; // chỉ có tháng, ví dụ "mmm"
     return '';
   }
-  const clean = (n) => String(Number(n.toPrecision(12)));   // 0.1+0.2 → "0.3"
+  const clean = (n) => String(Number(n.toPrecision(15)));   // 0.1+0.2 → "0.3", giữ đủ số có 13–15 chữ số
   function fmtNum(raw, kind, d1904){
     const n = Number(raw); if(!isFinite(n)) return raw;
     if(kind === 'pct') return clean(n * 100) + '%';

@@ -43,7 +43,8 @@ async function networkFirst(req, key, e){
   let timer;
   const slow = new Promise((r) => { timer = setTimeout(() => r('slow'), NET_WAIT); });
   try{
-    const first = await Promise.race([net, slow]);
+    const patient = new URL(req.url).searchParams.has('v');   // vừa bấm "Cập nhật ngay": chờ bản mới, không trả bản cũ
+    const first = patient ? await net : await Promise.race([net, slow]);
     if(first !== 'slow'){ clearTimeout(timer); return first; }
     const hit = await cache.match(k, { ignoreSearch: false });
     if(hit) return hit;

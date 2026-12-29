@@ -26,6 +26,8 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const isAdmin = () => typeof session !== 'undefined' && !!session && session.role === 'admin';
+  // App mở cho mọi tài khoản Google, nên chỉ người có email trong Quản trị → Tài khoản mới lập được báo giá mang tên công ty
+  const allowed = () => isAdmin() || (typeof session !== 'undefined' && !!session && session.listed === true);
   const canCustom = () => isAdmin() || cfg.staffCustom;
   const toast = (t) => { if(typeof showToast === 'function') showToast(t); };
   const clean = (s, max) => Array.from(String(s == null ? '' : s).normalize('NFC')
@@ -298,7 +300,7 @@
   let byName = '', byPhone = '';
   const inp = (k, label, o = {}) => `<label class="calc-f${o.wide ? ' bg-wide' : ''}"><span>${label}</span><input data-k="${k}" type="${o.type || 'text'}" ${o.mode ? `inputmode="${o.mode}"` : ''} ${o.min ? `min="${o.min}"` : ''} maxlength="${o.max || 20}" placeholder="${esc(o.ph || '')}" value="${esc(st[k])}" autocomplete="off"><em class="bg-err" data-e="${k}"></em></label>`;
   function renderForm(){
-    const box = $('bg-body'), sec = $('bg-section'); if(!box || !sec || !sec.classList.contains('open')) return;
+    const box = $('bg-body'), sec = $('bg-section'); if(!box || !sec || !allowed() || !sec.classList.contains('open')) return;
     const act = document.activeElement && box.contains(document.activeElement) ? document.activeElement : null;
     if(act && /INPUT|TEXTAREA/.test(act.tagName)){ fillPacks(); live(); return; }      // đang gõ: chỉ cập nhật danh sách gói, không vẽ lại ô
     const open = [...box.querySelectorAll('details')].map((d) => d.open);
@@ -354,6 +356,7 @@
       ${r.save > 0 ? `<div class="calc-res ${r.years <= 4 ? 'ok' : 'warn'}">Tiết kiệm khoảng <b>${dong(r.save)}</b> mỗi tháng, hoàn vốn khoảng <b>${fmtN(r.years, 1)} năm</b></div>` : ''}${warn ? `<div class="calc-line">⚠ ${warn}</div>` : ''}`;
   }
   async function make(btn){
+    if(!allowed()) return;
     const r = compute(st);
     if(r.err){
       showErr(r.err); const k = Object.keys(r.err)[0], i = document.querySelector(`#bg-body [data-k="${k}"]`);
@@ -496,7 +499,7 @@
 
   function mount(){
     const toc = $('toc-list'); if(!toc || $('bg-section')) return;
-    const s = document.createElement('div'); s.className = 'toc-item kl-section bg-section'; s.id = 'bg-section';
+    const s = document.createElement('div'); s.className = 'toc-item kl-section bg-section'; s.id = 'bg-section'; s.style.display = 'none';
     s.innerHTML = `<div class="toc-head" id="bg-head"><span class="toc-num">🧾</span><span class="toc-titles"><div class="toc-title">Báo giá nhanh</div><div class="toc-sub">Nhập tiền điện, ra gói, giá và hoàn vốn để gửi khách</div></span><span class="toc-chev">▾</span></div>
       <div class="toc-body" style="max-height:none;"><div class="toc-inner" id="bg-body"></div></div>`;
     toc.before(s);
@@ -505,7 +508,8 @@
   function start(){
     closeView(); st = blank(); seq++; ad = null; adDirty = false; byName = (session && session.name) || ''; byPhone = '';
     try{ byPhone = clean(localStorage.getItem(phoneKey()), 20); }catch(e){}
-    mount(); if(cfgState !== 'may-chu') loadCached(); else renderForm();
+    mount(); $('bg-section').style.display = allowed() ? '' : 'none'; document.body.classList.toggle('no-bg', !allowed());
+    if(cfgState !== 'may-chu') loadCached(); else renderForm();
   }
   function reset(){ closeView(); st = blank(); seq++; ad = null; adDirty = false; byName = byPhone = ''; cfgState = 'goc'; const b = $('bg-body'), p = $('prices-box'), s = $('bg-section'); if(b) b.innerHTML = ''; if(p) p.innerHTML = ''; if(s) s.classList.remove('open'); }
 

@@ -17,7 +17,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
     await p.clock.install({ time: new Date(opt.now || '2026-12-30T08:00:00+07:00') });
     if (opt.init) await p.addInitScript(opt.init, opt.arg);
     await p.goto(base); await p.waitForTimeout(200);
-    await p.evaluate(({ admin, edits, cached, name }) => {
+    await p.evaluate(({ admin, edits, cached, name, stranger }) => {
       window.__db = { question_edits: edits || {}, writes: [], subs: {} };
       const snapOf = (n, fc) => { const d = window.__db[n] || {}; return { metadata: { fromCache: !!fc }, size: Object.keys(d).length, docs: Object.keys(d).map((id) => ({ id, data: () => d[id] })) }; };
       window.__push = (n, fc) => (window.__db.subs[n] || (() => {}))(snapOf(n, fc));
@@ -25,8 +25,8 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
         doc: (id) => ({ id, set: async (v) => { if (window.__deny) throw Object.assign(new Error('x'), { code: 'permission-denied' }); if (window.__hang) return new Promise(() => {}); window.__db.writes.push([n, id, v]); (window.__db[n] = window.__db[n] || {})[id] = JSON.parse(JSON.stringify(v)); window.__push(n); }, delete: async () => { delete (window.__db[n] || {})[id]; }, get: async () => ({ exists: false }), onSnapshot: () => () => {} }) }; return q; };
       window.firebase = { firestore: { FieldValue: { serverTimestamp: () => 'TS', increment: (x) => x }, Timestamp: { fromMillis: (x) => x, fromDate: (d) => +d } } };
       fbDb = { collection: col, runTransaction: async () => {}, batch: () => ({ set() {}, commit: async () => {} }) };
-      session = { uid: 'u1', name: name || 'Lê Thị Mẫu', role: admin ? 'admin' : 'member', email: 'a@x.com' }; startSyncListeners(); enterApp(); switchTab('guide');
-    }, { admin: opt.admin, edits: opt.edits, cached: opt.cached, name: opt.name });
+      session = { uid: 'u1', name: name || 'Lê Thị Mẫu', role: admin ? 'admin' : 'member', listed: !stranger, email: 'a@x.com' }; startSyncListeners(); enterApp(); switchTab('guide');
+    }, { admin: opt.admin, edits: opt.edits, cached: opt.cached, name: opt.name, stranger: opt.stranger });
     await p.waitForTimeout(150); return p;
   }
   const go = async (p) => { await p.evaluate(() => { if (!document.getElementById('bg-section').classList.contains('open')) document.getElementById('bg-head').click(); }); };
@@ -153,7 +153,13 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   p = await open({ init: () => { window.Capacitor = { isNativePlatform: () => true, isPluginAvailable: () => true, Plugins: { Filesystem: { writeFile: async (o) => { window.__w = o; return { uri: 'file:///c/' + o.path }; } }, Share: { share: async (o) => { window.__s = o; } } } }; } }); await go(p); await type(p, 'bill', '2,5'); await p.click('[data-bg=make]'); await p.waitForSelector('#bg-view img'); await p.click('#bg-view [data-bg=pdf]'); await p.waitForTimeout(200);
   ok('app APK có plugin: ghi file tạm rồi chia sẻ', await p.evaluate(() => window.__w.directory === 'CACHE' && atob(window.__w.data.slice(0, 8)).startsWith('%PDF') && window.__s.files[0].endsWith('.pdf'))); await p.context().close();
 
-  // ---- 10. Sang năm 2027 ----
+  // ---- 10. Người ngoài danh sách tài khoản ----
+  p = await open({ stranger: true }); await p.evaluate(async () => { await loadGuideData(); toggleTocSection('tools'); });
+  ok('tài khoản Google lạ không thấy Báo giá nhanh, thẻ hoàn vốn vẫn dùng được', !(await p.locator('#bg-section').isVisible()) && !(await p.locator('[data-bg=calc]').isVisible()) && await p.locator('#pb-out .calc-res').isVisible());
+  r = await p.evaluate(async () => { const mk = (d) => { fbDb = { collection: (c) => ({ doc: () => ({ get: async () => (c === 'allowed' ? { exists: !!d, data: () => d } : { exists: false }) }) }) }; }; const u = { uid: 'z', email: 'z@x.com', displayName: 'Z' }, o = []; mk(null); o.push((await resolveAccess(u)).listed); mk({ role: 'member', active: true }); const a = await resolveAccess(u); o.push(a.listed); saveAccessCache('z', a); o.push(loadAccessCache('z').listed); return o; });
+  ok('đọc đúng ai có trong danh sách, nhớ cả khi mất mạng', !r[0] && r[1] === true && r[2] === true, r); await p.context().close();
+
+  // ---- 11. Sang năm 2027 ----
   p = await open({ now: '2027-01-02T08:00:00+07:00' }); await go(p); await type(p, 'bill', '3,5'); ok('từ 01/01/2027 VAT tiền điện tự lấy 10%', (await p.evaluate(() => BaoGia.compute(BaoGia._state().st).vat)) === 10); await p.context().close();
   ok('không có lỗi trang', !errs.length, errs);
   await b.close(); srv.close(); console.log(`\n${pass} đạt, ${fail} lỗi`); process.exit(fail ? 1 : 0);

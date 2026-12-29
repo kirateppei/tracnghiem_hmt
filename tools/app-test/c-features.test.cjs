@@ -82,6 +82,110 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; console.l
   r = await p.evaluate(() => ImportExcel._validate([['Tên', 'Tuổi'], ['a', 'b']]));
   ok('file sai mẫu: báo thiếu dòng tiêu đề', !!r.fatal, r);
 
+  // 5) Nhập Excel khó: ô gộp, ô kiểu số, phiên âm, nhiều sheet, cột STT, ô lạc, ảnh không có thật, trùng ngân hàng (fixtures/nhap-kho.xlsx, tạo bằng make-xlsx-fixtures.py)
+  await p.evaluate(() => { window.__writes = []; });
+  await p.setInputFiles('#excel-file-input', path.join(__dirname, 'fixtures/nhap-kho.xlsx')); await p.waitForTimeout(1500);
+  r = await p.evaluate(() => document.getElementById('xl-body').innerText);
+  ok('nhiều sheet: đọc sheet "Câu hỏi"; ô lạc dòng 2000 và cột STT không chặn file', /câu hợp lệ/.test(r) && !/File có/.test(r) && !/Dòng 10:/.test(r) && !/Dòng 2000/.test(r), r);
+  ok('ô gộp Chủ đề/Độ khó: các dòng sau không báo thiếu', !/Dòng [34]:/.test(r), r);
+  ok('đáp án chỉ khác dấu +/−, ≥/≤ không bị coi là trùng', !/Dòng 5:/.test(r), r);
+  ok('ô kiểu số được chuyển và báo trong bảng kết quả', /Dòng 6: đáp án A "15%", đáp án B "01\/01\/2024", đáp án C "0\.3", đáp án D "25%" là ô kiểu số/.test(r) && !/Dòng 14:/.test(r), r);
+  ok('ảnh không có thật và giải thích quá dài bị báo lỗi', /Dòng 11: không tìm thấy file media\/khongcothat\.webp/.test(r) && /Dòng 12: giải thích dài quá 2\.000 ký tự/.test(r), r);
+  ok('câu trùng hẳn với ngân hàng được bỏ qua mặc định', /Bỏ qua 1 câu trùng hẳn với ngân hàng/.test(r) && /Dòng 13: trùng hẳn/.test(r), r);
+  r = await p.evaluate(async () => { await ImportExcel.save(); await new Promise((f) => setTimeout(f, 300)); return window.__writes.filter((w) => w.batch).map((w) => w.d); });
+  const byQ = (t) => r.find((q) => q.question.startsWith(t)) || {};
+  ok('lưu 9 câu (bỏ câu trùng); ô gộp chép đúng chủ đề, độ khó', r.length === 9 && ['Câu gộp thứ nhất', 'Câu gộp thứ hai', 'Câu gộp thứ ba'].every((t) => byQ(t).category === 'An toàn điện' && byQ(t).difficulty === 'de'), r.map((q) => [q.question, q.category, q.difficulty]));
+  ok('bỏ <rPh>, chuẩn hoá NFC', byQ('Câu có').question === 'Câu có phiên âm' && byQ('Câu có').options[0] === 'Hòa lưới điện'.normalize('NFC') && byQ('Câu có').options[1] === 'Một', byQ('Câu có'));
+  ok('ô kiểu số thành chữ: 15%, 01/01/2024, 0.3, 25%; ô Text giữ nguyên', JSON.stringify(byQ('Ô kiểu số').options) === '["15%","01/01/2024","0.3","25%"]' && byQ('Ô định dạng Text').options[0] === '0.15', [byQ('Ô kiểu số').options, byQ('Ô định dạng Text').options]);
+  ok('nhóm "!!!" và "???" ra hai khoá khác nhau', /^x_h/.test(byQ('Câu nhóm dấu chấm').group) && byQ('Câu nhóm dấu chấm').group !== byQ('Câu nhóm dấu hỏi').group, [byQ('Câu nhóm dấu chấm').group, byQ('Câu nhóm dấu hỏi').group]);
+  // so trùng mới vẫn nhận toàn bộ ngân hàng câu hỏi có sẵn
+  r = await p.evaluate(() => {
+    const keep = questions; questions = [];
+    try {
+      const D = { de: 'Dễ', tb: 'Trung bình', kho: 'Khó' }, all = DEFAULT_QUESTIONS, out = { n: all.length, ok: 0, errors: [], inFile: 0 };
+      for (let i = 0; i < all.length; i += 900) {
+        const rows = [['Chủ đề', 'Độ khó', 'Câu hỏi', 'Đáp án A', 'Đáp án B', 'Đáp án C', 'Đáp án D', 'Đáp án đúng', 'Giải thích']]
+          .concat(all.slice(i, i + 900).map((q) => [q.category, D[q.difficulty], q.question, ...q.options, 'ABCD'[q.correct], q.explanation || '']));
+        const v = ImportExcel._validate(rows); out.ok += v.ok.length; out.errors.push(...v.errors.map((e) => e.msg)); out.inFile += v.warns.filter((w) => /trùng câu hỏi/.test(w.msg)).length;
+      }
+      return out;
+    } finally { questions = keep; }
+  });
+  ok(`toàn bộ ${r.n} câu trong questions.js qua kiểm tra (không báo hai đáp án giống nhau)`, r.n >= 1206 && r.ok === r.n && !r.errors.length, r);
+  // tích "Vẫn lưu cả câu trùng"
+  await p.evaluate(() => { window.__writes = []; }); await p.setInputFiles('#excel-file-input', path.join(__dirname, 'fixtures/nhap-kho.xlsx')); await p.waitForTimeout(1500);
+  r = await p.evaluate(async () => { const c = document.getElementById('xl-incdup'); c.checked = true; ImportExcel.toggleDup(); const t = document.getElementById('xl-save').textContent; await ImportExcel.save(); await new Promise((f) => setTimeout(f, 300)); return { t, n: window.__writes.filter((w) => w.batch).length }; });
+  ok('tích ô "Vẫn lưu cả câu trùng" thì lưu cả câu đó', r.t === 'Lưu 10 câu' && r.n === 10, r);
+  // ảnh có thật nhưng chưa câu nào dùng: thử tải được thì nhận
+  r = await p.evaluate(async () => { const keep = questions; questions = []; try { const one = (img) => ({ line: 2, q: { mediaData: img } }); const res = await ImportExcel._checkMedia({ ok: [one(keep.find((q) => q.mediaType === 'image').mediaData), one('media/khongcothat.webp')], errors: [], dupes: [] }); return { ok: res.ok.length, err: res.errors.length }; } finally { questions = keep; } });
+  ok('ảnh có thật trong thư mục media thì nhận, ảnh không có thì báo lỗi', r.ok === 1 && r.err === 1, r);
+  // lưu lên máy chủ: lỗi một phần thì liệt kê dòng; treo quá thời hạn thì báo rõ
+  r = await p.evaluate(async () => {
+    const csv = 'Chủ đề;Độ khó;Câu hỏi;A;B;C;D;Đáp án đúng\n' + Array.from({ length: 401 }, (_, i) => `Lắp đặt;Dễ;Câu thử lưu số ${i}?;Một;Hai;Ba;Bốn;A`).join('\n');
+    const f = new File([csv], 'thu.csv', { type: 'text/csv' });
+    let n = 0; fbDb.batch = () => ({ set() {}, commit: () => (++n === 1 ? Promise.resolve() : Promise.reject(Object.assign(new Error('x'), { code: 'permission-denied' }))) });
+    ImportExcel._setSaveTimeout(200);
+    await ImportExcel.handleFile({ target: { files: [f], value: '' } });
+    await ImportExcel.save();
+    const partial = document.getElementById('xl-body').innerText;
+    fbDb.batch = () => ({ set() {}, commit: () => new Promise(() => {}) });   // máy chủ không trả lời
+    await ImportExcel.handleFile({ target: { files: [f], value: '' } });
+    const t0 = Date.now(); await ImportExcel.save();
+    return { partial, hang: document.getElementById('xl-body').innerText, ms: Date.now() - t0 };
+  });
+  ok('lưu lỗi một phần: báo số câu đã lưu và liệt kê dòng lỗi', /Đã lưu 400\/401 câu/.test(r.partial) && /1 câu bị máy chủ từ chối.*dòng 402/.test(r.partial), r.partial);
+  ok('máy chủ treo: hết thời hạn chờ thì báo rõ, không treo mãi', /chờ quá 0\.2 giây chưa thấy máy chủ trả lời/.test(r.hang) && r.ms < 3000, r);
+  await p.close();
+  // lưu trên máy: bộ nhớ đầy thì không báo thành công
+  p = await page({ admin: true });
+  await p.evaluate(() => loadScript('import-excel.js'));
+  r = await p.evaluate(async () => {
+    qSyncMode = 'local'; const n0 = questions.length;
+    const csv = 'Chủ đề;Độ khó;Câu hỏi;A;B;C;D;Đáp án đúng\nLắp đặt;Dễ;Câu thử bộ nhớ đầy?;Một;Hai;Ba;Bốn;A';
+    const f = new File([csv], 'thu.csv', { type: 'text/csv' });
+    const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k) { if (/delta|question/i.test(k)) throw new DOMException('full', 'QuotaExceededError'); return set.apply(this, arguments); };
+    await ImportExcel.handleFile({ target: { files: [f], value: '' } }); await ImportExcel.save();
+    const full = { toast: document.getElementById('toast').textContent, n: questions.length - n0, open: document.getElementById('xl-backdrop').classList.contains('show') };
+    Storage.prototype.setItem = set;
+    const keep = window.saveQuestions; window.saveQuestions = () => false;   // bản app.js mới trả true/false
+    await ImportExcel.handleFile({ target: { files: [f], value: '' } }); await ImportExcel.save();
+    const falsy = { toast: document.getElementById('toast').textContent, n: questions.length - n0 };
+    window.saveQuestions = keep;
+    await ImportExcel.handleFile({ target: { files: [f], value: '' } }); await ImportExcel.save();
+    return { full, falsy, good: { toast: document.getElementById('toast').textContent, n: questions.length - n0 } };
+  });
+  ok('bộ nhớ đầy (saveQuestions cũ trả undefined): báo chưa lưu, không thêm câu', /Chưa lưu được/.test(r.full.toast) && r.full.n === 0 && r.full.open, r.full);
+  ok('saveQuestions trả false: báo chưa lưu', /Chưa lưu được/.test(r.falsy.toast) && r.falsy.n === 0, r.falsy);
+  ok('lưu được thì báo đã lưu', /Đã lưu 1 câu trên thiết bị/.test(r.good.toast) && r.good.n === 1, r.good);
+  await p.close();
+
+  // 6) Tiến độ học: mạng chậm (quá thời hạn chờ) không được gửi lại cùng phần đó → không đếm đôi
+  p = await page();
+  r = await p.evaluate(async () => {
+    const landed = []; let mode = 'slow';
+    const docRef = (id) => ({ set: (d) => new Promise((ok, no) => {
+      if (mode === 'reject') { mode = 'slow'; const e = new Error('x'); e.code = 'unavailable'; return no(e); }
+      setTimeout(() => { landed.push(d); ok(); }, mode === 'slow' ? 500 : 0);   // SDK vẫn gửi lần ghi dù đã quá hạn chờ
+    }) });
+    fbDb = { collection: () => ({ doc: docRef }) };
+    Progress._setTimeout(100);
+    const q = questions.find((x) => x.category === 'An toàn điện');
+    Progress.answer('quiz', false, q); Progress.answer('quiz', true, q);
+    await Progress.flush();                              // hết hạn chờ 100 ms, lần ghi vẫn đang đi
+    Progress.answer('quiz', false, q);                   // trả lời thêm trong lúc lần ghi trước chưa xong
+    await Progress.flush(); await new Promise((f) => setTimeout(f, 800));
+    mode = 'fast'; await Progress.flush();
+    mode = 'reject'; Progress.answer('exam', true, q); await Progress.flush();   // bị từ chối thật: giữ lại
+    mode = 'fast'; await Progress.flush(); await new Promise((f) => setTimeout(f, 50));
+    const sum = (f) => landed.reduce((t, d) => t + (d[f] ? d[f].inc : 0), 0);
+    const cat = landed.reduce((t, d) => t + (d.cat && d.cat.an_toan_dien ? d.cat.an_toan_dien.n.inc : 0), 0);
+    const wrong = landed.reduce((t, d) => t + (d.wrong && d.wrong[q.id] ? d.wrong[q.id].inc : 0), 0);
+    return { writes: landed.length, quizN: sum('quizN'), quizOk: sum('quizOk'), examN: sum('examN'), cat, wrong, pend: localStorage.getItem('hmt-prog-pend') };
+  });
+  ok('mạng chậm: không đếm đôi số câu, câu sai, số theo chủ đề', r.quizN === 3 && r.quizOk === 1 && r.cat === 4 && r.wrong === 2, r);
+  ok('bị từ chối thật: cộng trả lại rồi gửi lần sau, không mất', r.examN === 1 && r.pend === '{}', r);
+  await p.close();
+
   ok('không có lỗi trang', !errs.length, errs);
   await b.close(); console.log(`\n${pass} đạt, ${fail} lỗi`); process.exit(fail ? 1 : 0);
 })();

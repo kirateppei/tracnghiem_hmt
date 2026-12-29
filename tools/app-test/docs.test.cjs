@@ -7,7 +7,7 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; console.l
   const b = await chromium.launch(), errs = [];
   const cx = await b.newContext({ viewport: { width: 380, height: 800 }, deviceScaleFactor: 1 });
   await cx.route(/^https?:/, (r) => r.abort());
-  const p = await cx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
+  const p = await cx.newPage(); await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>#dd-nen{display:none !important}</style>'))); p.on('pageerror', (e) => errs.push(e.message));
   await p.addInitScript(() => { if (!sessionStorage.i) { sessionStorage.i = 1; localStorage.setItem('hmt-checklist', JSON.stringify({ name: 'Nhà mẫu', done: { '0-0': 1, '4-4': 1 }, notes: { '1-1': '745 V', _: 'chung' } })); } });
   await p.goto(url); await p.waitForTimeout(300);
   await p.evaluate(() => { const n = { get: async () => ({ docs: [], size: 0 }), onSnapshot: () => () => {}, where() { return n; }, orderBy() { return n; }, limit() { return n; }, doc: (id) => ({ id, set: async () => {}, get: async () => ({ exists: false }) }) }; fbDb = { collection: () => n, runTransaction: async () => {} }; session = { uid: 'u', name: 'Thử', role: 'member', email: 'a@x.com' }; enterApp(); switchTab('guide'); });

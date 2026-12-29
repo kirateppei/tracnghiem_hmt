@@ -36,19 +36,21 @@ def content_hash():
     return h.hexdigest()[:10]
 
 
-def check_clean():
-    """Chặn đóng dấu khi file còn dấu xung đột git hoặc index.html nạp một script hai lần.
-    (30/12/2026: dấu xung đột sót trong index.html hiện thành chữ trong trang, đẩy trang rộng hơn màn hình điện thoại.)"""
+def check_docs():
+    """Dừng nếu docs/ còn dấu xung đột khi gộp nhánh, hoặc index.html nạp một script hai lần (đã xảy ra 30/12/2026)."""
     bad = []
     for p in sorted(DOCS.rglob('*')):
-        if p.suffix in {'.html', '.js', '.mjs', '.json', '.css'} and 'vendor' not in p.parts:
-            for i, line in enumerate(p.read_text(encoding='utf-8', errors='ignore').splitlines(), 1):
-                if line.startswith(('<<<<<<< ', '>>>>>>> ')) or line == '=======':
-                    bad.append('%s:%d còn dấu xung đột: %s' % (p.relative_to(DOCS), i, line[:40]))
-    names = [m.group(2) for m in SCRIPT_TAG.finditer((DOCS / 'index.html').read_text(encoding='utf-8'))]
-    bad += ['index.html nạp hai lần: ' + n for n in sorted(set(names)) if names.count(n) > 1]
+        if p.suffix in {'.js', '.html', '.json', '.webmanifest', '.svg', '.css'} and p.is_file():
+            for i, line in enumerate(p.read_text(encoding='utf-8', errors='replace').splitlines(), 1):
+                if re.match(r'(<{7}|>{7}|\|{7})( |$)|={7}$', line):
+                    bad.append('%s:%d còn dấu xung đột: %s' % (p.relative_to(DOCS.parent), i, line[:40]))
+    seen = set()
+    for m in SCRIPT_TAG.finditer((DOCS / 'index.html').read_text(encoding='utf-8')):
+        if m.group(2) in seen:
+            bad.append('docs/index.html nạp %s hai lần' % m.group(2))
+        seen.add(m.group(2))
     if bad:
-        raise SystemExit('KHÔNG đóng dấu:\n  ' + '\n  '.join(bad))
+        raise SystemExit('DỪNG, chưa đóng dấu phiên bản:\n  ' + '\n  '.join(bad))
 
 
 def main():
@@ -58,7 +60,7 @@ def main():
     ap.add_argument('--apk-url', help='Liên kết tải file APK mới')
     ap.add_argument('--apk-notes', help='Ghi chú bản app mới')
     args = ap.parse_args()
-    check_clean()
+    check_docs()
 
     vjson = DOCS / 'version.json'
     old = json.loads(vjson.read_text(encoding='utf-8')) if vjson.exists() else {}

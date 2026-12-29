@@ -1,3 +1,4 @@
+# BẢNG CŨ. Từ 30/12/2026 các câu này đã sửa theo bảng gói tấm 565 W ngay trong docs/questions.js; đừng chạy lại file này để ghi đè.
 # Câu hỏi tư vấn giá: bảng 6 gói Hybrid có lưu trữ của HMT (bài đăng Tết 2027, phiên "Lặt vặt, video, nlmt")
 # Gói: 01 79tr 4,375kWp 16kWh (tiền điện 1,5–2tr) · 02 87tr 6,25kWp 16kWh (2–3tr) · 03 97tr 8,75kWp 16kWh (3–4tr)
 #      04 125tr 10kWp 21,5kWh (4–5tr) · 05 133tr 11,25kWp 21,5kWh (5–6tr) · 06 172tr 13,75kWp 37kWh (6–7tr)

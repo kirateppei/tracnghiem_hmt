@@ -15,6 +15,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
     await cx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
     const p = await cx.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', (e) => errs.push(e.message));
     await p.clock.install({ time: new Date(opt.now || '2026-12-30T08:00:00+07:00') });
+    await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>#dd-nen{display:none !important}</style>')));   // cửa sổ điểm danh đầu ngày có bộ thử riêng
     if (opt.init) await p.addInitScript(opt.init, opt.arg);
     await p.goto(base); await p.waitForTimeout(200);
     await p.evaluate(({ admin, edits, cached, name, stranger }) => {
@@ -57,6 +58,9 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   const FL = [['01', 74, 3.955, 16, 7, 1, 1.5, '6K ECO II'], ['02', 78, 5.085, 16, 9, 1.5, 2, '6K ECO II'], ['03', 91, 6.215, 21.5, 11, 2, 2.5, '6K ECO II'], ['04', 95, 7.345, 21.5, 13, 2.5, 3, '6K ECO II'], ['05', 99, 8.475, 21.5, 15, 3, 3.5, '6K ECO II'], ['06', 119, 9.605, 21.5, 17, 3.5, 4, '12K PRO G2'], ['07', 152, 10.735, 37, 19, 4, 5, '12K PRO G2'], ['08', 159, 12.43, 37, 22, 5, 6, '12K PRO G2'], ['09', 168, 14.69, 37, 26, 6, 7, '12K PRO G2']];
   const PAY0 = [4.2, 3.2, 3.1, 2.6, 2.2, 2.4, 2.5, 2.2, 2];
   const tb = await p.evaluate(() => HMT_PACKS); ok('bảng giá khớp 9 gói', tb.length === 9 && FL.every((f, i) => { const g = tb[i]; return g[0] === f[0] && g[1] === f[1] && near(g[2], f[2]) && near(f[4] * 565 / 1000, f[2]) && g[3] === f[3] && g[4] === f[4] && g[5] === 565 && g[6] === f[5] && g[7] === f[6] && g[8].includes(f[7]) && g[9] === PAY0[i]; }), tb);
+  // số trong câu hỏi trắc nghiệm phải khớp bảng giá gốc
+  const qz = await p.evaluate(() => { const bad = []; let n = 0; const num = (x) => +x.replace(',', '.'); for (const q of DEFAULT_QUESTIONS) { const t = [q.question, ...q.options, q.explanation].join(' | '); for (const m of t.matchAll(/[Gg]ói (0\d)[^|]{0,14}?([\d,]+) kWp/g)) { n++; const g = HMT_PACKS.find((x) => x[0] === m[1]); if (!g || g[2] !== num(m[2])) bad.push([q.id, m[0]]); } for (const m of t.matchAll(/([\d,]+) kWp(?: tấm pin)?, (?:pin )?([\d,]+) kWh(?: pin lưu trữ)?, (\d+) triệu/g)) { n++; if (!HMT_PACKS.some((x) => x[2] === num(m[1]) && x[3] === num(m[2]) && x[1] === num(m[3]))) bad.push([q.id, m[0]]); } if (/625 ?W/.test(t) && q.id !== 'hq699') bad.push([q.id, '625 W']); } return { n, bad }; });
+  ok('câu hỏi về gói khớp bảng giá (' + qz.n + ' chỗ)', qz.n >= 20 && !qz.bad.length, qz);
   // hoàn vốn in ra: đúng số trên tờ gói, chỉ khi tiền điện nằm trong mức của gói
   const PAY = [['1,2', 4.2], ['1,8', 3.2], ['2,3', 3.1], ['2,8', 2.6], ['3,2', 2.2], ['3,8', 2.4], ['4,5', 2.5], ['5,5', 2.2], ['6,5', 2]], got = []; for (const [t, y] of PAY) { const x = await calc({ bill: t }); got.push([t, y, x.pay, x.save, x.years]); }
   ok('hoàn vốn theo đúng 9 gói, không kèm số app tự tính', got.every((x) => x[1] === x[2] && x[3] === undefined && x[4] === undefined), got);

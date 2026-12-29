@@ -427,7 +427,11 @@ function bindAccountEvents(){
     if(!acc) return;
     if(btn.dataset.act === 'toggle') accountUpdate(email, { active: acc.active === false });
     if(btn.dataset.act === 'delete'){
-      const ok = await showConfirm(`Xoá ${email} khỏi danh sách? Người này sẽ không đăng nhập được nữa.`);
+      // Chế độ mở: xoá hồ sơ không chặn được người này (chỉ "Khoá" mới chặn); chế độ chỉ danh sách: xoá là chặn.
+      const msg = accessOpenMode
+        ? `Xoá ${email} khỏi danh sách? Đang ở chế độ mở nên người này VẪN đăng nhập được bằng tài khoản Google (chỉ mất tên hiển thị và quyền${acc.active === false ? ', đồng thời hết bị khoá' : ''}). Muốn chặn, hãy bấm "Khoá" thay vì xoá.`
+        : `Xoá ${email} khỏi danh sách? Người này sẽ không đăng nhập được nữa.`;
+      const ok = await showConfirm(msg);
       if(!ok) return;
       fbDb.collection('allowed').doc(email).delete()
         .then(() => showToast('Đã xoá.'))

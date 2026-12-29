@@ -1,0 +1,98 @@
+{
+ "hq202": {
+  "0": "Luôn tắt biến tần, mở công tắc DC, xác nhận chuỗi hết dòng rồi mới rút"
+ },
+ "hq505": {
+  "3": "Không cần, máy tự nghỉ khi hết nắng rồi tự chạy lại buổi sáng"
+ },
+ "hq3": {
+  "2": "Phủ kín bằng bạt mờ đục, vẫn luôn coi dây là có điện, giữ biện pháp an toàn"
+ },
+ "hq339": {
+  "3": "Được nối vì chưa có tải, nhưng không chạm lõi kim loại, luôn coi dây có điện"
+ },
+ "hq101": {
+  "3": "Không, biến tần luôn tự ngừng khi mất lưới"
+ },
+ "hq2": {
+  "3": "Tấm pin luôn phát điện DC khi có ánh sáng"
+ },
+ "hq325": {
+  "1": "Không cần pin – chọn Hòa lưới hay Hybrid tùy nhu cầu"
+ },
+ "hq58": {
+  "2": "Luôn ngắt CB AC trước, chờ biến tần ngừng rồi mới ngắt công tắc DC"
+ },
+ "hq159": {
+  "3": "Cách điện chuỗi hoàn toàn đạt, cao hơn xa mức tối thiểu 1 MΩ"
+ },
+ "hq274": {
+  "3": "Cách điện hoàn toàn đạt, cao hơn nhiều mức tối thiểu (1 MΩ)"
+ },
+ "hq195": {
+  "1": "Chắc chắn chưa đạt, cần bổ sung cọc/giảm điện trở rồi đo lại"
+ },
+ "hq300": {
+  "0": "Báo điện lực hoặc đơn vị quản lý lưới xử lý, tuyệt đối không tự trèo lên trụ"
+ },
+ "hq245": {
+  "2": "Tuyệt đối không tự ý tháo niêm phong hay can thiệp mạch đo đếm"
+ },
+ "hq543": {
+  "1": "Không bao giờ, bỏ ra, thay thang khác"
+ },
+ "hq548": {
+  "2": "Không bao giờ dùng lại để làm việc với điện"
+ },
+ "hq281": {
+  "0": "Bình thường, không cần chỉnh vì các MPPT độc lập, số tấm hay hướng có thể khác"
+ },
+ "hq872": {
+  "0": "Hoàn toàn bình thường vì nắng yếu hơn chuẩn, cell lại nóng"
+ },
+ "hq9": {
+  "2": "Dừng việc rồi xuống khỏi mái ngay"
+ },
+ "hq36": {
+  "3": "Để nước mưa trôi bớt bụi bẩn"
+ },
+ "hq161": {
+  "1": "Giữ que tiếp xúc chờ máy xả về 0 V"
+ },
+ "hq174": {
+  "0": "Đất khô cho điện trở cao nhất, đạt lúc này là đạt cả năm"
+ },
+ "hq192": {
+  "1": "Vùng đo lớn hơn đầu nối nhiều nên máy lấy trung bình cả nền"
+ },
+ "hq213": {
+  "1": "Để cáp DC từ pin tới biến tần ngắn nhất có thể"
+ },
+ "hq215": {
+  "1": "Tắt CB pin và biến tần, đo áp, cực tính rồi đấu đúng cực"
+ },
+ "hq255": {
+  "3": "Tránh ẩm hay nước ngập sàn"
+ },
+ "hq263": {
+  "2": "Kẹp quanh một dây pha duy nhất"
+ },
+ "hq266": {
+  "0": "Gom dọn cỏ khô để tránh cháy"
+ },
+ "hq287": {
+  "0": "Dừng máy, tắt công tắc DC rồi tách chuỗi khỏi máy"
+ },
+ "hq130": {
+  "1": "Cách ly chuỗi, thay cặp đầu nối cùng hãng"
+ },
+ "hq114": {
+  "3": "Tắt máy, ngắt DC rồi đảo lại dây PV2, đo kiểm"
+ },
+ "hq16": {
+  "3": "Ngắt pin nếu an toàn, cách ly, thông gió rồi báo hãng"
+ },
+ "hq13": {
+  "0": "Vị trí ngắt DC, biến tần, pin lưu trữ và đường dây DC"
+ }
+}

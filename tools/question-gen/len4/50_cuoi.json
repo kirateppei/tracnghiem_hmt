@@ -1,0 +1,74 @@
+{
+ "hq12": {
+  "0": "Dây DC luôn có điện khi có nắng, không ngắt được bằng cầu dao AC"
+ },
+ "hq96": {
+  "1": "Biến tần vẫn phát; chỉ cần cấu hình lại WiFi cho dongle/logger"
+ },
+ "hq102": {
+  "2": "Luôn là điện một chiều (DC)"
+ },
+ "hq587": {
+  "1": "Giữ kín mật khẩu, không bao giờ chia sẻ cho người lạ"
+ },
+ "hq237": {
+  "3": "Biến tần vẫn đang có điện; muốn tháo lắp luôn phải cắt AC, DC rồi chờ xả"
+ },
+ "hq162": {
+  "2": "Hoàn toàn bình thường: điện áp dây của lưới 3 pha 380/400 V"
+ },
+ "hq495": {
+  "1": "Hai dây pha, nối thẳng vào ổ cắm"
+ },
+ "hq497": {
+  "1": "Số pha của hệ thống và loại biến tần"
+ },
+ "hq499": {
+  "2": "Cổng ghi RS485 hoặc CAN"
+ },
+ "hq506": {
+  "2": "Điện lực đang gọi tới máy để đọc số"
+ },
+ "hq507": {
+  "2": "Nên, vào ban ngày cho máy khỏi nắng"
+ },
+ "hq509": {
+  "0": "Hóa đơn tiền điện, mục ghi chú cuối trang"
+ },
+ "hq568": {
+  "0": "Dây tín hiệu, nối vào cổng RS485"
+ },
+ "hq571": {
+  "1": "Tháo dây tiếp địa ra, vì dòng rò về đất làm aptomat nhảy"
+ },
+ "hq574": {
+  "3": "Vì biến tần sẽ mất bảo hành, ổ cắm lại nhanh phai màu"
+ },
+ "hq578": {
+  "1": "Đổi điện AC thành DC, cấp cho các nhà quanh trụ"
+ },
+ "hq580": {
+  "0": "Phát ngay với công suất gấp đôi, bù phần điện đã mất"
+ },
+ "hq581": {
+  "0": "Lấy băng keo quấn lại chỗ nóng, rồi dùng tiếp"
+ },
+ "hq583": {
+  "1": "Thanh toán tiền điện, nạp tiền qua app"
+ },
+ "hq586": {
+  "1": "Dung lượng pin lưu trữ, còn lại bao nhiêu"
+ },
+ "hq588": {
+  "0": "Có, phải thay tấm pin hoặc biến tần"
+ },
+ "hq591": {
+  "1": "Lắp thêm một biến tần nữa, mỗi máy một tài khoản"
+ },
+ "hq593": {
+  "0": "Giúp tấm pin chạy nhanh hơn, phát nhiều điện hơn"
+ },
+ "hq651": {
+  "2": "Ghi tên chủ nhà và ngày lắp, số điện thoại"
+ }
+}

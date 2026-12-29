@@ -86,6 +86,10 @@ def main():
     for w in ABS:
         a1 = sum(has_abs(s, w) for s in oc); a2 = sum(has_abs(s, w) for s in ow)
         print(f'      {w:14} đúng {a1:4}  sai {a2:4}')
+    print('  Dấu hiệu khác (không nằm trong mục tiêu, để theo dõi):')
+    for name, f in [('"hoặc"', lambda s: has_abs(s, 'hoặc')), ('"vì"', lambda s: has_abs(s, 'vì')), ('ngoặc (', lambda s: '(' in s), ('gạch /', lambda s: '/' in s), ('chấm phẩy ;', lambda s: ';' in s)]:
+        a1 = sum(map(f, oc)); a2 = sum(map(f, ow))
+        print(f'      {name:14} đúng {pct(a1, len(oc))}  sai {pct(a2, len(ow))}  chênh {100 * (a1 / len(oc) - a2 / len(ow)):+5.1f} điểm')
     # Câu có từ tuyệt đối: tỉ lệ đáp án đúng là đáp án KHÔNG có từ tuyệt đối khi đúng 1 hay vài đáp án có
     qa = [q for q in bank if any(any(has_abs(x, w) for w in ABS) for x in q['options'])]
     ok = sum(not any(has_abs(q['options'][q['correct']], w) for w in ABS) for q in qa)

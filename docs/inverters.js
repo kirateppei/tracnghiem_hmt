@@ -646,35 +646,35 @@ const GUIDE_INVERTERS = [
       0
      ],
      [
-      "Tính Voc của chuỗi ở nhiệt độ thấp nhất tại địa điểm, không để vượt điện áp DC tối đa của model.",
-      0
+      "Tính Voc của chuỗi ở nhiệt độ thấp nhất tại địa điểm. Với M1, Voc mỗi chuỗi luôn phải ≤ <b>1100 V DC</b> và dòng ngắn mạch mỗi chuỗi ≤ <b>15 A</b>; máy có 2 chuỗi vào, mỗi chuỗi một MPPT.",
+      1
      ],
      [
       "Kiểm tra tỷ lệ công suất DC/AC và số chuỗi trên mỗi MPPT theo giới hạn của model; công suất tấm không nên vượt mức tối đa Huawei cho phép trong sách hướng dẫn.",
       0
      ],
      [
-      "Lắp biến tần đúng vị trí, khoảng hở thông gió và hướng lắp theo sách hướng dẫn; tránh nắng trực tiếp và nơi ẩm ướt.",
-      0
+      "Lắp nơi có mái che (máy IP65, trong nhà hoặc ngoài trời). Gắn <b>thẳng đứng</b> hoặc ngả ra sau tối đa <b>15°</b>; không lắp ngả về trước, nghiêng ngang, nằm ngang hay lộn ngược. Khoảng hở xem hình trong sách.",
+      1
      ],
      [
       "Chuẩn bị aptomat AC riêng: theo sách Huawei, L1 dùng CB 1 pha ≥ 250 V AC (32 A cho 4–6 kW), M1 dùng CB 3 pha ≥ 380 V AC (16 A cho 3–6 kW, 25 A cho 8–10 kW). Xem bảng.",
       1
      ],
      [
-      "Đấu <b>tiếp địa (PE)</b> trước tiên.",
-      0
+      "Đấu <b>tiếp địa (PE)</b> trước tiên: sách ghi lắp dây tiếp địa trước khi lắp các dây khác. Dây PE đồng một lõi, tiết diện ≥ 4 mm².",
+      1
      ],
      [
-      "Đấu cáp AC vào đầu AC của biến tần rồi lên aptomat AC (chưa đóng); siết theo mô-men và tiết diện trong sách hướng dẫn.",
-      0
+      "Đấu cáp AC (đồng, 4–6 mm², dùng ngoài trời) vào đầu AC rồi lên aptomat AC, <b>chưa đóng</b>; siết theo mô-men trong sách.",
+      1
      ],
      [
-      "Đo và kiểm tra cực tính từng chuỗi PV bằng đồng hồ trước khi cắm MC4; đấu chuỗi PV vào đúng cổng MPPT.",
-      0
+      "Đo Voc và cực tính từng chuỗi bằng đồng hồ trước khi cắm MC4; dây DC 4–6 mm² loại PV1-F. Cổng không dùng phải đậy nắp chống nước.",
+      1
      ],
      [
-      "Thứ tự bật: đóng aptomat AC trước, sau đó bật <b>DC switch</b> trên biến tần. Tắt theo thứ tự ngược lại. Xác nhận trong chương 'Verification before Power-On / System Power-On' của sách.",
+      "Thứ tự bật: đo điện áp AC nằm trong ngưỡng, <b>đóng aptomat AC trước</b>, rồi bật <b>DC switch</b> dưới máy (nếu có pin thì bật công tắc pin trước tiên). Nếu DC bật mà AC chưa bật, máy báo <b>Grid Failure</b>. Tắt theo thứ tự ngược lại.",
       1
      ],
      [
@@ -698,8 +698,8 @@ const GUIDE_INVERTERS = [
       1
      ],
      [
-      "Kiểm tra vận hành: trạng thái 'Grid-connected', điện áp/tần số lưới, sản lượng, không có cảnh báo.",
-      0
+      "Chờ khoảng 1 phút rồi xem đèn: <b>LED1 và LED2 xanh liên tục</b> là đang hòa lưới; LED1 nháy xanh, LED2 tắt là có DC nhưng chưa có AC; đèn đỏ nháy nhanh là có cảnh báo môi trường DC/AC (ví dụ High String Input Voltage, Grid Overvoltage); cả 3 đèn đỏ liên tục là lỗi phần cứng.",
+      1
      ],
      [
       "Cảnh báo hay gặp <b>Low Insulation Resistance</b> (ID 2062): thường do chạm đất/ẩm ở dây DC hoặc tấm pin; kiểm tra PE, ngắt từng chuỗi để tìm chuỗi lỗi. Chỉ hạ ngưỡng bảo vệ khi chắc chắn không phải lỗi thật (thời tiết mưa/mây).",
@@ -717,7 +717,8 @@ const GUIDE_INVERTERS = [
     "tips": [
      "Chỉ làm theo sách hướng dẫn đúng model và quy định điện lực địa phương; chỉ cài Grid Code được điện lực chấp nhận.",
      "Có điện DC ngay khi tấm pin nhận nắng: luôn ngắt AC và DC switch và chờ theo thời gian xả trong sách hướng dẫn trước khi thao tác.",
-     "Theo người dùng diễn đàn, ứng dụng đôi khi treo ở bước nhập mật khẩu installer sau khi kết nối WLAN của biến tần; chưa có cách khắc phục được xác nhận."
+     "Theo người dùng diễn đàn, ứng dụng đôi khi treo ở bước nhập mật khẩu installer sau khi kết nối WLAN của biến tần; chưa có cách khắc phục được xác nhận.",
+     "Các bước đánh dấu đã xác minh lấy từ sách SUN2000-(3KTL-10KTL)-M1 User Manual (trang hỗ trợ Huawei, EDOC1100163578). Dòng L1 một pha có thông số riêng, xem sách L1."
     ],
     "tables": [
      {
@@ -1814,8 +1815,8 @@ const GUIDE_INVERTERS = [
       1
      ],
      [
-      "Nối <b>tiếp địa (PE)</b> trước khi đấu các dây khác.",
-      0
+      "Nối <b>tiếp địa (PE)</b> trước khi đấu các dây khác (sách mục 5.1 và 5.4).",
+      1
      ],
      [
       "Đấu cáp AC qua aptomat/cầu dao riêng đúng dòng định mức. SG110CX có dòng ra tối đa 158.8A và datasheet ghi <b>không có công tắc AC</b> trong máy, nên bắt buộc có aptomat AC bên ngoài. Cỡ aptomat chọn theo sách hướng dẫn model.",
@@ -1826,20 +1827,20 @@ const GUIDE_INVERTERS = [
       1
      ],
      [
-      "Giữ aptomat AC ở trạng thái ngắt cho tới khi đấu xong toàn bộ.",
-      0
+      "Giữ aptomat AC ở trạng thái ngắt cho tới khi đấu xong toàn bộ (sách mục 5.1).",
+      1
      ],
      [
       "Đấu chuỗi DC bằng đầu MC4 đúng <b>cực tính +/-</b> (SG110CX: MC4, dây tối đa 6 mm²). Biến tần có bảo vệ ngược cực DC nhưng vẫn phải đấu đúng.",
       1
      ],
      [
-      "Đo điện áp hở mạch từng chuỗi bằng đồng hồ trước khi cắm vào biến tần; so với Voc tính toán. Chuỗi quá áp có thể làm hỏng biến tần.",
-      0
+      "Đo điện áp hở mạch và cực tính từng chuỗi trước khi cắm vào biến tần; đồng hồ phải có thang DC từ <b>1100 V</b> trở lên và Voc không được vượt 1100 V.",
+      1
      ],
      [
-      "Thứ tự bật nguồn thường là đóng aptomat AC trước, sau đó đóng cầu dao DC (DC switch). Thứ tự ngắt ngược lại. Xem lại thứ tự này trong sách hướng dẫn của model đang lắp.",
-      0
+      "Bật: <b>đóng aptomat AC</b> giữa biến tần và lưới trước, rồi xoay <b>DC switch</b> sang ON. Trước khi bảo trì: ngắt aptomat AC phía lưới rồi ngắt DC switch, <b>chờ 10 phút</b> và đo lại cho chắc không còn điện.",
+      1
      ],
      [
       "Gắn module truyền thông WiNet-S hoặc WiNet-S2 vào biến tần (theo nhà phân phối, biến tần string thường <b>không</b> kèm sẵn WiNet-S, còn hybrid thì có kèm; chuẩn bị module trước khi ra công trình). Nếu có mạng dây, nên dùng LAN (RJ-45, DHCP) thay vì Wi-Fi.",
@@ -1870,16 +1871,16 @@ const GUIDE_INVERTERS = [
       1
      ],
      [
-      "Nếu điện lực yêu cầu hạn chế công suất hoặc chống chảy ngược, cấu hình qua mục giới hạn công suất (Power Limitation) kèm đồng hồ đo (smart meter) hoặc CT. Menu cụ thể tuỳ model, xem sách hướng dẫn.",
+      "Nếu điện lực yêu cầu hạn chế công suất hoặc chống phát ngược: cài trong mục <b>Power Regulation Parameters</b> (vào More trên app iSolarCloud), kèm đồng hồ đo (smart meter) hoặc CT. Tên từng trường tuỳ firmware.",
       0
      ],
      [
-      "Đóng aptomat AC, rồi đóng DC switch (theo thứ tự trong sách). Chờ biến tần kiểm tra lưới và chuyển sang chạy, công suất AC tăng theo bức xạ.",
-      0
+      "Đóng aptomat AC, rồi đóng DC switch. Chờ biến tần kiểm tra lưới và chuyển sang chạy, công suất AC tăng theo bức xạ.",
+      1
      ],
      [
-      "Kiểm tra vận hành: không cảnh báo, các MPPT đều có điện áp và dòng hợp lý, đèn trạng thái đúng ý nghĩa trong sách.",
-      0
+      "Xem đèn: <b>xanh dương sáng liên tục</b> là chạy bình thường; xanh dương nhấp nháy là đang chờ hoặc khởi động, chưa phát; <b>đỏ liên tục</b> là lỗi hệ thống; tắt là cả AC và DC đã ngắt. Các MPPT phải có điện áp và dòng hợp lý.",
+      1
      ],
      [
       "Kiểm tra trạm đã hiện trên iSolarCloud, tín hiệu Wi-Fi/LAN ổn định. Có thể xuất báo cáo commissioning (PDF) từ app để bàn giao cho khách hoặc điện lực.",
@@ -1891,7 +1892,8 @@ const GUIDE_INVERTERS = [
      "Ngắt cả AC và DC, chờ tụ xả điện theo thời gian ghi trong sách hướng dẫn trước khi mở nắp hoặc đấu lại dây. Chuỗi DC vẫn có điện áp cao khi có ánh sáng.",
      "Muốn đọc dữ liệu qua Modbus (Home Assistant, openHAB...) thì theo tài liệu tích hợp bên thứ ba phải bật Modbus trên WiNet-S và tắt danh sách trắng hoặc thêm IP của hệ thống vào đó qua giao diện web của WiNet-S. Khi bật, nhớ đổi mật khẩu mặc định và không mở cổng ra Internet.",
      "Quy trình trong tài liệu Sungrow bạn gửi (iSolarCloud): chọn server <b>International</b>, loại tài khoản <b>End User</b>; thêm trạm bằng dấu <b>+</b> → Residential/Distributed → PV (hoặc Storage nếu có pin) → WLAN → quét QR trên dongle/biến tần, nối WiFi do biến tần phát rồi chọn WiFi nhà. Vùng lưới chọn <b>Other 50Hz</b> hoặc tiêu chuẩn tương đương như tài liệu nêu — xác nhận lại với sách model và điện lực.",
-     "Nếu Wi-Fi yếu: đặt modem gần biến tần hoặc dùng bộ kích sóng (theo hướng dẫn tiếng Việt). Bật Wi-Fi, GPS, Bluetooth điện thoại trước khi thêm trạm."
+     "Nếu Wi-Fi yếu: đặt modem gần biến tần hoặc dùng bộ kích sóng (theo hướng dẫn tiếng Việt). Bật Wi-Fi, GPS, Bluetooth điện thoại trước khi thêm trạm.",
+     "Các bước đánh dấu đã xác minh lấy từ sách Sungrow SG3.0-20RT/SG5.0-20RT-P2 User Manual Ver14 (12/2024), trang info-support.sungrowpower.com."
     ],
     "tables": [
      {
@@ -2395,32 +2397,32 @@ const GUIDE_INVERTERS = [
       1
      ],
      [
-      "Kiểm tra chuỗi PV: <b>Voc ở nhiệt độ thấp nhất</b> phải nhỏ hơn điện áp DC tối đa của máy; Vmpp nằm trong dải MPPT.",
-      0
+      "Kiểm tra chuỗi PV: Voc ở nhiệt độ thấp nhất phải nhỏ hơn điện áp DC tối đa, Vmpp nằm trong dải MPPT. Ví dụ S5-GR3P(15-20)K: DC tối đa <b>1100 V</b>, MPPT <b>160–1000 V</b>, khởi động 180 V; máy 3–13 kW xem datasheet riêng.",
+      1
      ],
      [
       "Kiểm tra dòng chuỗi không vượt dòng MPPT cho phép; tỉ lệ DC/AC thường chọn khoảng 1.1-1.3 tuỳ giới hạn của model.",
       0
      ],
      [
-      "Lắp máy nơi thông thoáng, tránh nắng trực tiếp và nước đọng, chừa khoảng hở tản nhiệt theo sách.",
-      0
+      "Lắp nơi tránh nắng trực tiếp (nắng làm máy nóng và tự giảm công suất). Cách máy khác hoặc vật khác ít nhất <b>500 mm</b>, đáy cách nền khoảng 500 mm. Gắn thẳng đứng (±5°) hoặc ngả sau tối đa 15°; không ngả về trước, không nằm ngang.",
+      1
      ],
      [
-      "Đấu <b>tiếp địa (PE)</b> trước khi đấu các dây khác.",
-      0
+      "Tiếp địa <b>hai đường</b>: dây PE trong cáp AC và tiếp địa ngoài ở tản nhiệt (đầu cốt M6, dây đồng ≥ 6 mm², siết 3 Nm).",
+      1
      ],
      [
       "Đấu AC (L1/L2/L3/N/PE theo đúng nhãn cổng) qua aptomat riêng, tiết diện dây theo bảng trong sách.",
       0
      ],
      [
-      "Đo điện áp từng chuỗi bằng đồng hồ, kiểm tra đúng <b>cực tính +/-</b>, rồi mới cắm đầu MC4 vào máy.",
-      0
+      "Đo điện áp từng chuỗi bằng đồng hồ, kiểm tra đúng cực tính +/- theo ký hiệu ở ngõ DC, rồi mới cắm MC4. Không nối cực + hoặc − của tấm pin xuống đất.",
+      1
      ],
      [
-      "Trình tự bật thường: đóng aptomat AC trước, sau đó đóng công tắc DC. Trình tự tắt ngược lại (ngắt DC rồi ngắt AC); làm theo sách của model.",
-      0
+      "Bật: đóng aptomat AC chính trước, rồi bật công tắc DC; máy khởi tạo khoảng 30–300 giây rồi mới phát. Tắt: chọn <b>Grid OFF</b> trong Advanced Settings, ngắt AC, chờ khoảng 30 giây rồi ngắt DC; chờ 5 phút sau khi ngắt DC mới mở nắp.",
+      1
      ],
      [
       "Trên LCD vào <b>Advanced Settings</b> (theo hỗ trợ Solis, mật khẩu thường là <b>0010</b>, tuỳ firmware; chỉ dành cho kỹ thuật viên, nên đổi/không để lộ).",
@@ -2455,8 +2457,8 @@ const GUIDE_INVERTERS = [
       1
      ],
      [
-      "Kiểm tra vận hành: máy tự kiểm tra rồi hòa lưới, công suất AC tăng dần theo bức xạ, không có cảnh báo.",
-      0
+      "Kiểm tra đèn: <b>POWER</b> sáng là có DC; <b>OPERATION</b> sáng là chạy bình thường (nhấp nháy là đang khởi tạo); <b>ALARM</b> tắt là không có lỗi. Công suất AC tăng dần theo bức xạ.",
+      1
      ],
      [
       "Ghi lại số serial, ảnh đấu nối, điện áp chuỗi để bàn giao.",
@@ -2466,7 +2468,8 @@ const GUIDE_INVERTERS = [
     "tips": [
      "Chỉ làm theo sách hướng dẫn của đúng model và quy định của điện lực địa phương; ngắt cả AC và DC, chờ tụ xả trước khi mở nắp máy.",
      "Voc chuỗi PV vào mùa lạnh có thể vượt giới hạn DC của máy, gây hỏng; luôn tính theo hệ số nhiệt độ của tấm.",
-     "Máy báo Initializing kéo dài hoặc OV-BUS thường là lỗi bên trong (bo mạch/rơ-le) theo trang hỗ trợ Solis, không tự sửa tại chỗ; liên hệ nhà phân phối/bảo hành."
+     "Máy báo Initializing kéo dài hoặc OV-BUS thường là lỗi bên trong (bo mạch/rơ-le) theo trang hỗ trợ Solis, không tự sửa tại chỗ; liên hệ nhà phân phối/bảo hành.",
+     "Các bước đánh dấu đã xác minh lấy từ sách Solis S5-GR3P(15-20)K V1.0 (trang ginlong.com). Máy 3–13 kW cùng dòng nhưng thông số điện khác."
     ],
     "tables": [
      {
@@ -3236,35 +3239,39 @@ const GUIDE_INVERTERS = [
       1
      ],
      [
-      "Kiểm tra Voc string ở nhiệt độ thấp không vượt điện áp DC tối đa và dòng Isc mỗi MPPT trong giới hạn.",
-      0
-     ],
-     [
-      "Kiểm tra công suất pin, dòng sạc/xả tối đa khớp với dải của biến tần.",
-      0
-     ],
-     [
-      "Tắt hết mọi CB trước khi đấu nối; nối <b>tiếp địa</b> trước.",
-      0
-     ],
-     [
-      "Đấu cổng <b>GRID</b> (lưới) và cổng <b>LOAD</b> (tải backup).",
-      0
-     ],
-     [
-      "Cổng <b>GEN</b> (máy phát hoặc Smart Load, nếu có): theo diễn đàn người dùng, không đấu tải thường vào GEN trừ khi đã cấu hình đúng chức năng cổng này.",
+      "Lắp lên tường đứng chịu lực, ngang tầm mắt. Khoảng trống theo sách: khoảng <b>50 cm</b> hai bên, trên và dưới, <b>100 cm</b> phía trước. Tránh nắng trực tiếp, mưa, tuyết; nhiệt độ làm việc −25 đến 60 °C.",
       1
      ],
      [
-      "Đấu pin đúng cực, qua cầu chì/CB DC; đấu PV.",
-      0
-     ],
-     [
-      "Lắp <b>CT hoặc đồng hồ đo</b> tại điểm đấu lưới theo chiều mũi tên (hướng về phía lưới) nếu dùng Zero Export To CT.",
+      "Tính Voc string ở nhiệt độ thấp nhất: sách ghi điện áp PV định mức <b>550 V (dải 160–800 V)</b>, MPPT làm việc <b>200–650 V</b>, khởi động <b>160 V</b>. Sách có chỗ khác ghi 1000 V, nên lấy mức thấp hơn là <b>800 V</b> làm giới hạn. Dòng tối đa mỗi MPPT tuỳ công suất máy, xem bảng thông số in trong sách.",
       1
      ],
      [
-      "Nếu CT sai chiều/sai pha, số liệu lưới dao động hoặc âm: đổi chiều CT, kiểm tra kiểu pha trong cài đặt lưới, hoặc nối đất CT (theo người dùng; tuỳ model/firmware, xem sách).",
+      "Pin: axit-chì hoặc lithium, điện áp <b>40–60 V</b>. CB DC pin theo sách: 5K <b>150 A</b>, 6K <b>200 A</b>, 8K <b>250 A</b>, 10K và 12K <b>300 A</b>. Cáp pin: 5K 35 mm², 6K và 8K 40 mm², 10K và 12K 60 mm²; siết đầu cốt <b>24,5 Nm</b>.",
+      1
+     ],
+     [
+      "Trước khi đấu PV, tắt nguồn AC và cầu dao (isolator) DC (theo sách). Đấu dây tiếp địa PE chắc chắn trước khi cấp điện.",
+      1
+     ],
+     [
+      "Đấu cổng GRID (lưới) và LOAD (tải backup). Theo sách: CB lưới <b>63 A</b>; CB tải 16 A (5K, 6K), 20 A (8K), 32 A (10K, 12K), nhưng phần chữ trong sách ghi hơi khác nên kiểm tra lại trên sách của máy. Dây AC 4–6 mm², siết 1,2 Nm. Sách cảnh báo <b>không đấu nhầm</b> cổng vào và ra giữa GRID, LOAD và GEN.",
+      1
+     ],
+     [
+      "Cổng GEN (máy phát hoặc Smart Load, nếu dùng): sách ghi CB <b>63 A</b>. Không đấu tải thường vào GEN trừ khi đã cài đúng chức năng cổng này (theo diễn đàn người dùng).",
+      1
+     ],
+     [
+      "Đấu pin đúng cực tính qua CB DC: <b>đấu ngược cực pin sẽ làm hỏng máy</b>. Sau đó đấu PV và kiểm tra cực tính PV (ngược cực PV báo lỗi F01).",
+      1
+     ],
+     [
+      "Lắp CT tại điểm đấu lưới, <b>mũi tên trên CT hướng về phía biến tần</b> (theo sách). Có thể thay CT bằng đồng hồ CHNT DTSU666 hoặc Eastron SDM630-Modbus V2, chọn ở mục EX_Meter For CT.",
+      1
+     ],
+     [
+      "Nếu công suất tải hiển thị sai, đảo chiều CT (theo sách). Nếu số liệu lưới vẫn dao động hoặc âm, kiểm tra CT có đúng pha L1/L2/L3 không.",
       1
      ],
      [
@@ -3280,8 +3287,8 @@ const GUIDE_INVERTERS = [
       1
      ],
      [
-      "Bật nguồn theo thứ tự trong sách (thường pin trước, rồi PV, rồi lưới).",
-      0
+      "Lắp xong và đã đấu pin thì bấm nút <b>On/Off</b> ở hông trái máy để khởi động (theo sách). Sách này không ghi thứ tự tắt máy: khi bảo trì, hỏi đại lý hoặc xem sách đúng model.",
+      1
      ],
      [
       "Trong <b>Battery Setup</b> đặt dung lượng, dòng sạc/xả tối đa (<b>Max A Charge/Discharge</b>). Ở chế độ lithium máy lấy giá trị nhỏ hơn giữa cài đặt và BMS (theo người dùng).",
@@ -3326,11 +3333,12 @@ const GUIDE_INVERTERS = [
      "Chiều CT, tải backup quá công suất ngõ ra, và cài sai chế độ làm việc là các lỗi hay gặp. Luôn theo sách hướng dẫn model và quy định điện lực địa phương.",
      "Theo kinh nghiệm người dùng SG04LP3: ở chế độ lithium CAN, máy có thể tự sạc từ lưới khi SOC thấp (khoảng 10% trở xuống) bất kể tuỳ chọn Grid Charge; và Zero Export chỉ điều tiết xả pin tự động chứ không chặn sạc pin từ lưới. Chỉ từ diễn đàn, tuỳ firmware, hãy tự thử.",
      "Chữ 'Zero Export To CT' trong sách có thể gây hiểu nhầm: CT đặt phía lưới (điểm đấu lưới), không phải phía pin (theo một người dùng).",
-     "Mật khẩu menu và địa chỉ mặc định: không tìm thấy nguồn xác nhận trong lần tra cứu này, hãy xem sách hướng dẫn model và đổi mật khẩu sau khi cài."
+     "Mật khẩu theo sách: 9999 để khôi phục cài đặt gốc, 7777 để khoá mọi thay đổi. Sau khi cài xong nên đổi hoặc khoá để khách không chỉnh nhầm.",
+     "Nguồn đối chiếu: sách hướng dẫn SUN-(5-12)K-SG04LP3 trên deyeinverter.com (bản AU). Các bước ghi 'theo người dùng' vẫn là kinh nghiệm diễn đàn."
     ],
     "tables": [
      {
-      "t": "SUN-12K-SG04LP3-EU (số từ nhà bán, chưa đối chiếu datasheet hãng)",
+      "t": "SUN-(5-12)K-SG04LP3 (theo sách hãng)",
       "c": [
        "Thông số",
        "Giá trị",
@@ -3338,34 +3346,34 @@ const GUIDE_INVERTERS = [
       ],
       "r": [
        [
-        "Số MPPT",
-        "2, mỗi MPPT 2 string",
-        "nhà bán"
+        "Điện áp PV",
+        "550 V định mức, 160–800 V",
+        "sách có chỗ ghi 1000 V"
        ],
        [
-        "Điện áp DC tối đa",
-        "800 V",
-        "nhà bán; một nguồn khác ghi dải 160-800 V"
+        "MPPT",
+        "200–650 V, khởi động 160 V",
+        ""
        ],
        [
-        "Dòng DC tối đa",
-        "39 A hoặc 51 A",
-        "nguồn lệch nhau; xem sách"
+        "Điện áp pin",
+        "40–60 V",
+        "axit-chì hoặc lithium"
        ],
        [
-        "Dải điện áp pin",
-        "40-60 V",
-        "pin thấp áp 48V"
+        "CB DC pin",
+        "150 / 200 / 250 / 300 / 300 A",
+        "5K / 6K / 8K / 10K / 12K"
        ],
        [
-        "Dòng sạc/xả tối đa",
-        "240 A",
-        "nhà bán"
+        "CB lưới, CB GEN",
+        "63 A",
+        "mọi model"
        ],
        [
-        "CB AC và tiết diện dây",
-        "tuỳ model",
-        "xem sách"
+        "CB tải",
+        "16 / 20 / 32 A",
+        "5-6K / 8K / 10-12K, kiểm tra sách"
        ]
       ]
      },
@@ -3395,39 +3403,63 @@ const GUIDE_INVERTERS = [
     ],
     "errors": [
      {
+      "c": "F01",
+      "m": "Ngược cực PV",
+      "x": "Kiểm tra lại cực tính dây PV; nếu vẫn báo, liên hệ hãng.",
+      "v": 1
+     },
+     {
       "c": "F13",
-      "m": "Xuất hiện khi đổi loại lưới/tần số hoặc đặt pin 'No battery'; có người gặp sau khi đổi master/slave",
-      "x": "Thường tự hết; nếu không, tắt DC+AC 1 phút rồi bật lại.",
+      "m": "Đổi chế độ làm việc",
+      "x": "Thường tự hết. Nếu kéo dài, tắt DC và AC 1 phút rồi bật lại.",
       "v": 1
      },
      {
       "c": "F18",
-      "m": "Quá dòng AC, hay gặp khi nhiều tải cảm kháng khởi động cùng lúc",
-      "x": "Khởi động tải lần lượt, giảm tải; tuỳ model/firmware, xem sách.",
+      "m": "Quá dòng AC (phần cứng)",
+      "x": "Kiểm tra tải trong giới hạn của máy, rồi khởi động lại.",
+      "v": 1
+     },
+     {
+      "c": "F20",
+      "m": "Quá dòng DC (phần cứng)",
+      "x": "Kiểm tra đấu nối PV và pin; giảm tải lớn khởi động khi chạy không lưới; tắt các CB 1 phút rồi bật lại.",
       "v": 1
      },
      {
       "c": "F23",
-      "m": "Liên quan tiếp địa / dòng rò",
-      "x": "Kiểm tra tiếp địa và cách điện; tuỳ model/firmware, xem sách.",
+      "m": "Dòng rò thoáng qua",
+      "x": "Kiểm tra tiếp địa phía PV; khởi động lại 2–3 lần.",
+      "v": 1
+     },
+     {
+      "c": "F24",
+      "m": "Cách điện DC kém (điện trở PV thấp)",
+      "x": "Kiểm tra dây PV và dây tiếp địa PE.",
+      "v": 1
+     },
+     {
+      "c": "F56",
+      "m": "Điện áp DC bus thấp",
+      "x": "Pin xuống thấp: sạc pin từ PV hoặc lưới; nếu không hết, liên hệ hãng.",
       "v": 1
      },
      {
       "c": "F58",
-      "m": "Mất giao tiếp BMS (lithium)",
-      "x": "Kiểm tra cáp CAN/RS485 đúng chân, Mode pin, pin trong danh sách tương thích.",
+      "m": "Lỗi giao tiếp BMS",
+      "x": "Báo khi bật BMS_Err-Stop. Kiểm tra cáp CAN/RS485 và Mode pin; nếu không cần dừng máy khi lỗi BMS, tắt BMS_Err-Stop trên màn hình.",
+      "v": 1
+     },
+     {
+      "c": "F64",
+      "m": "Quá nhiệt tản nhiệt",
+      "x": "Kiểm tra nhiệt độ môi trường và thông gió; tắt máy 10 phút rồi bật lại.",
       "v": 1
      },
      {
       "c": "W31",
-      "m": "Cảnh báo lỗi giao tiếp pin (Battery comm warn)",
-      "x": "Thay/kiểm tra cáp CAN đúng chuẩn, kiểm tra cài đặt BMS.",
-      "v": 1
-     },
-     {
-      "c": "F31",
-      "m": "Gặp khi chạy song song; người dùng nói thường tự hết sau vài phút",
-      "x": "Kiểm tra pha/song song; có ca khỏi sau cập nhật firmware. Tuỳ firmware.",
+      "m": "Cảnh báo giao tiếp pin (theo người dùng)",
+      "x": "Thay hoặc kiểm tra cáp CAN đúng chuẩn, kiểm tra cài đặt BMS.",
       "v": 0
      }
     ],
@@ -3437,15 +3469,16 @@ const GUIDE_INVERTERS = [
       "Mọi CB (AC, DC, pin) đang OFF; tiếp địa nối chắc",
       "Cực tính pin đúng, có cầu chì/CB DC đúng cỡ",
       "Cổng GRID, LOAD, GEN đấu đúng chức năng; không đấu tải thường vào GEN",
-      "CT/đồng hồ đúng chiều mũi tên về phía lưới",
+      "CT đặt tại điểm đấu lưới, mũi tên hướng về phía biến tần",
       "Cáp CAN/RS485 giữa pin và biến tần đúng chân (nếu pin lithium)",
-      "Voc string nhỏ hơn giới hạn DC tối đa"
+      "Voc string nhỏ hơn giới hạn DC tối đa",
+      "Khoảng trống quanh máy: 50 cm hai bên, trên, dưới; 100 cm phía trước"
      ],
      "sau_khi_bat": [
-      "Bật nguồn theo thứ tự sách (thường pin, PV, lưới)",
+      "Bấm nút On/Off ở hông trái máy sau khi đã đấu pin",
       "Battery Setup: loại pin, Mode, Max A Charge/Discharge, Shutdown/Low Batt/Restart",
       "Chọn System Work Mode và Time of Use đúng mục đích",
-      "Kiểm tra không có F58/W31/F13/F23",
+      "Kiểm tra không có F58/W31/F13/F23/F64",
       "Thử ngắt lưới: tải backup vẫn cấp điện",
       "Kiểm tra số liệu CT hợp lý (không âm, không dao động)"
      ],
@@ -3624,7 +3657,7 @@ const GUIDE_INVERTERS = [
     }
    }
   },
-  "missing": "Các trang chính hãng (deyeinverter.com) và các mirror sách hướng dẫn bị chặn truy cập, nên chưa đọc được nội dung sách hướng dẫn. Lần bổ sung này cũng không đọc được trang diễn đàn nào (powerforum.co.za, akkudoktor.net, solar-assistant.io, wattuneed.com, flowpower.com.au đều bị chặn khi WebFetch); mọi thông tin bổ sung chỉ từ đoạn trích kết quả tìm kiếm, nên v=1 mới mang nghĩa 'có người dùng/nhà bán xác nhận', không phải đối chiếu tài liệu gốc. Không tìm thấy nguồn tiếng Việt, không thấy mật khẩu mặc định, không xác nhận được F64. Dòng string SUN-xK-G gần như chưa có nguồn không chính thức. Deye không có dòng off-grid thuần trong nguồn đã tìm thấy: phần off-grid dùng hybrid ở chế độ không nối lưới."
+  "missing": "Đã đối chiếu dòng hybrid SUN-(5-12)K-SG04LP3 với sách hướng dẫn trên deyeinverter.com (bản AU). Sách này không ghi thứ tự tắt máy và dòng PV tối đa từng model bị lẫn khi đọc. Các bước Battery Setup, Work Mode, Time of Use vẫn từ diễn đàn người dùng. Dòng string SUN-xK-G và dòng một pha SG06LP1 chưa đối chiếu sách."
  },
  {
   "id": "luxpower",
@@ -4002,9 +4035,121 @@ const GUIDE_INVERTERS = [
   "name": "Senergy",
   "color": "#2E7D32",
   "badge": "SE",
-  "app": "Hãng: Shenzhen Senergy Technology (APD Senergy, Thâm Quyến) · Cấu hình bằng app Senergy chính hãng (theo gợi ý của SolarAssistant)",
-  "types": {},
-  "missing": "Chưa có sách hướng dẫn công khai truy cập được (senergytec.com bị chặn), nên chưa soạn các bước để tránh sai. Dòng máy đã thấy: hòa lưới SE-xKTL; hybrid SE 5-10KHB-D3P, SE 8/10KHB-T/EU, SE-15KTL-G2P (split-phase); off-grid 6 kW (tối đa 12 máy song song). Xem tem máy và sách hướng dẫn kèm theo, hoặc hỏi nhà phân phối (ví dụ Gigawatt Energy, Đan Khuê Solar); gửi sách/model để bổ sung."
+  "app": "Hãng: Shenzhen Senergy Technology (www.senergytec.com) · Cài đặt bằng app SE Touch (theo sách dòng TL); dòng hybrid D3P giám sát qua Bluetooth và app, WiFi/LAN tuỳ chọn",
+  "types": {
+   "grid": {
+    "model": "Senergy SE 5K–15K TL (hòa lưới 3 pha, không biến áp)",
+    "steps": [
+     [
+      "Lắp trong nhà hoặc ngoài trời nhưng <b>tránh nắng trực tiếp</b>, mưa, nên có mái che. Nhiệt độ môi trường dưới 50°C, thông gió tốt; gắn <b>thẳng đứng</b>, không để vật đè lên tản nhiệt.",
+      1
+     ],
+     [
+      "Không lắp trên vật liệu dễ cháy, gần kho chất dễ cháy nổ hoặc trên tường thạch cao.",
+      1
+     ],
+     [
+      "Đấu theo thứ tự các mục trong sách: <b>tiếp địa PE</b>, cáp AC, chuỗi PV, rồi cáp truyền thông.",
+      1
+     ],
+     [
+      "Ngõ DC chỉ để nối chuỗi tấm pin, không nối nguồn DC khác; không nối một dàn pin song song vào nhiều biến tần.",
+      1
+     ],
+     [
+      "Máy không có biến áp: nếu tấm pin cần nối đất cực dương hoặc cực âm (một số tấm màng mỏng) thì phải thêm biến áp cách ly.",
+      1
+     ],
+     [
+      "Đo điện áp từng chuỗi trước khi đấu, bảo đảm nằm trong giới hạn của đúng model (bảng thông số trong sách).",
+      1
+     ],
+     [
+      "Cài thông số lưới và vận hành bằng app <b>SE Touch</b> theo sách.",
+      1
+     ],
+     [
+      "Thứ tự bật, tắt AC và DC: chưa đọc được trong bản sách tìm thấy, làm theo sách đi kèm máy.",
+      0
+     ],
+     [
+      "Sau khi tắt máy, <b>chờ 10 phút</b> cho tụ xả hết rồi mới bảo trì. Khi máy chạy chỉ được chạm vào công tắc DC vì vỏ máy rất nóng.",
+      1
+     ]
+    ],
+    "tips": [
+     "Nguồn: sách hướng dẫn Senergy SE 5K–15K TL (bản sao trên manuals.online). Bản tìm thấy thiếu phần thông số kỹ thuật và bảng lỗi; cần sách đi kèm máy để bổ sung."
+    ]
+   },
+   "hybrid": {
+    "model": "Senergy SE 5/6/8/10KHB-D3P (hybrid 3 pha, pin cao áp)",
+    "steps": [
+     [
+      "Đối chiếu tem máy với datasheet: PV tối đa <b>1000 V</b>, MPPT <b>160–950 V</b>, khởi động 150 V, 2 MPPT.",
+      1
+     ],
+     [
+      "Lưới 3 pha 380/400/415 V, đấu 3 dây pha + N + PE.",
+      1
+     ],
+     [
+      "Cổng dự phòng (backup/EPS) chỉ bằng khoảng một nửa công suất máy: 2,5 / 3 / 4 / 5 kW cho máy 5 / 6 / 8 / 10 kW; thời gian chuyển dưới 10 ms (điển hình). Chọn tải dự phòng theo con số này.",
+      1
+     ],
+     [
+      "Pin: lithium-ion hoặc chì-axit, dòng sạc/xả tối đa 50 A. Dải điện áp pin ghi không rõ trong datasheet (120–600 V hoặc 250–600 V), xem tem máy trước khi chọn pin.",
+      0
+     ],
+     [
+      "Các bước đấu pin, cổng backup, thứ tự bật nguồn: chưa có sách chính hãng đọc được, làm theo sách đi kèm máy.",
+      0
+     ]
+    ],
+    "tables": [
+     {
+      "t": "Thông số chính SE 5–10KHB-D3P (datasheet hãng)",
+      "c": [
+       "Mục",
+       "Giá trị"
+      ],
+      "r": [
+       [
+        "PV tối đa",
+        "1000 V"
+       ],
+       [
+        "Dải MPPT",
+        "160–950 V"
+       ],
+       [
+        "Số MPPT",
+        "2"
+       ],
+       [
+        "Công suất AC",
+        "5 / 6 / 8 / 10 kW"
+       ],
+       [
+        "Công suất backup",
+        "2,5 / 3 / 4 / 5 kW"
+       ],
+       [
+        "Chuyển backup",
+        "dưới 10 ms"
+       ],
+       [
+        "Cấp bảo vệ",
+        "IP65"
+       ]
+      ]
+     }
+    ],
+    "tips": [
+     "Nguồn: datasheet Senergy 3 phase SE 5/6/8/10KHB-D3P (bản lưu trên cdn.enf.com.cn). Datasheet không thay được sách hướng dẫn lắp đặt."
+    ]
+   }
+  },
+  "missing": "Đã có thông số từ datasheet hybrid D3P và một phần sách dòng hòa lưới TL (bản sao trên manuals.online). Chưa có sách chính hãng đầy đủ: thiếu thứ tự bật tắt, cách đấu pin, bảng lỗi. Gửi ảnh tem máy hoặc sách đi kèm để bổ sung."
  },
  {
   "id": "powermaster",
@@ -4013,6 +4158,6 @@ const GUIDE_INVERTERS = [
   "badge": "PM",
   "app": "",
   "types": {},
-  "missing": "Chưa tìm được hãng/model PowerMaster có tài liệu công khai đáng tin (chỉ thấy các dòng cũ đã ngừng sản xuất). Xem tem máy và sách hướng dẫn kèm theo; gửi tên model chính xác để bổ sung."
+  "missing": "Chưa xác định được hãng sản xuất của máy PowerMaster đang dùng (tên PowerMaster được nhiều hãng nhỏ dùng). Cần ảnh tem máy ghi model và nhà sản xuất để tìm đúng sách."
  }
 ];

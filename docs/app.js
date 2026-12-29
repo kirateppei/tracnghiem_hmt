@@ -1027,7 +1027,6 @@ function updateTip(){
 function dismissTip(){ try{ localStorage.setItem('hmt-tip-seen', '1'); }catch(e){} updateTip(); }
 
 /* ---------- Báo câu hỏi sai ---------- */
-const REPORT_EMAIL = 'kirateppei@gmail.com';   // nơi nhận báo lỗi dự phòng khi Firestore chưa cho ghi
 let reportQ = null;
 function openReport(q){
   if(!q || !session){ return; }
@@ -1053,12 +1052,19 @@ async function sendReport(){
     closeReport();
   }catch(e){
     if(e && e.code === 'permission-denied'){
-      // Luật Firestore chưa có phần báo lỗi: chuyển sang gửi bằng chia sẻ/email để vẫn báo được cho quản trị viên
+      // Máy chủ không nhận báo lỗi: chia sẻ (điện thoại) hoặc sao chép nội dung để gửi cho quản trị viên
       const text = `Báo câu hỏi sai (mã ${q.id}) từ ${session.name}\n\nCâu hỏi: ${q.question}\n\nGhi chú: ${note}`;
       closeReport();
-      if(navigator.share){ navigator.share({ title: 'Báo câu hỏi sai', text }).catch(() => {}); }
-      else{ location.href = 'mailto:' + REPORT_EMAIL + '?subject=' + encodeURIComponent('Báo câu hỏi sai ' + q.id) + '&body=' + encodeURIComponent(text); }
-      showToast('Chọn ứng dụng để gửi báo lỗi cho quản trị viên.');
+      if(navigator.share){
+        navigator.share({ title: 'Báo câu hỏi sai', text }).catch(() => {});
+        showToast('Chọn ứng dụng để gửi báo lỗi cho quản trị viên.');
+      }else if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Chưa gửi được lên máy chủ. Đã sao chép nội dung báo lỗi, hãy dán gửi cho quản trị viên.'),
+          () => showToast('Chưa gửi được lên máy chủ. Hãy báo cho quản trị viên mã câu ' + q.id + '.'));
+      }else{
+        showToast('Chưa gửi được lên máy chủ. Hãy báo cho quản trị viên mã câu ' + q.id + '.');
+      }
     }else{
       showToast('Không gửi được, kiểm tra mạng rồi thử lại.');
     }

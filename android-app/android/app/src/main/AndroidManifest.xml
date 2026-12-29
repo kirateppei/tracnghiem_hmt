@@ -36,6 +36,13 @@
         </provider>
     </application>
 
+    <!-- Android 11 trở lên: cho app thấy ứng dụng camera, để ô chọn ảnh (capture) mở thẳng camera -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

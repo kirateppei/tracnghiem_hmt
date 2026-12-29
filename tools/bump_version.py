@@ -36,6 +36,21 @@ def content_hash():
     return h.hexdigest()[:10]
 
 
+def check_clean():
+    """Chặn đóng dấu khi file còn dấu xung đột git hoặc index.html nạp một script hai lần.
+    (30/12/2026: dấu xung đột sót trong index.html hiện thành chữ trong trang, đẩy trang rộng hơn màn hình điện thoại.)"""
+    bad = []
+    for p in sorted(DOCS.rglob('*')):
+        if p.suffix in {'.html', '.js', '.mjs', '.json', '.css'} and 'vendor' not in p.parts:
+            for i, line in enumerate(p.read_text(encoding='utf-8', errors='ignore').splitlines(), 1):
+                if line.startswith(('<<<<<<< ', '>>>>>>> ')) or line == '=======':
+                    bad.append('%s:%d còn dấu xung đột: %s' % (p.relative_to(DOCS), i, line[:40]))
+    names = [m.group(2) for m in SCRIPT_TAG.finditer((DOCS / 'index.html').read_text(encoding='utf-8'))]
+    bad += ['index.html nạp hai lần: ' + n for n in sorted(set(names)) if names.count(n) > 1]
+    if bad:
+        raise SystemExit('KHÔNG đóng dấu:\n  ' + '\n  '.join(bad))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--notes', help='Ghi chú bản mới, hiện trong thanh thông báo trên điện thoại')
@@ -43,6 +58,7 @@ def main():
     ap.add_argument('--apk-url', help='Liên kết tải file APK mới')
     ap.add_argument('--apk-notes', help='Ghi chú bản app mới')
     args = ap.parse_args()
+    check_clean()
 
     vjson = DOCS / 'version.json'
     old = json.loads(vjson.read_text(encoding='utf-8')) if vjson.exists() else {}

@@ -137,6 +137,16 @@ const NAMES = ['Nguyễn Thị Phương Thảo', 'Trần Văn Minh Khôi', 'Lê 
     ok(`${tag}: nút ✎ và 🗑 cách nhau ≥6px`, gap >= 6, gap);
     const hscroll = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     ok(`${tag}: không tràn ngang`, hscroll, null);
+    // từng tab và hai cửa sổ điểm danh, cỡ chữ thường và 130%: trang không rộng hơn màn hình
+    for (const chu of ['', '130%']) {
+      const rong = [];
+      for (const t of ['quiz', 'learn', 'leaderboard', 'guide', 'games', 'accounts', 'manage', 'add', 'prices', 'mo', 'ketQua']) {
+        await p.evaluate(({ t, chu }) => { document.documentElement.style.fontSize = chu; DiemDanh.dong(); if (t === 'mo' || t === 'ketQua') DiemDanh[t](); else switchTab(t); }, { t, chu });
+        await p.waitForTimeout(400);
+        const r = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); if (r[0] > r[1] + 1) rong.push([t, ...r]);
+      }
+      ok(`${tag}: mọi tab và cửa sổ điểm danh vừa bề ngang${chu ? ', chữ to 130%' : ''}`, !rong.length, rong);
+    }
     await p.close();
   }
   ok('không lỗi trang', !errs.length, errs);

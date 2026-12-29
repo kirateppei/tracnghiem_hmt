@@ -141,8 +141,8 @@ const GUIDE_DRAWINGS = [
   "md5": "bae6d1aed61dcf6e9a544d32b87be614"
  },
  {
-  "file": "tk-nguyen-van-thang-model-1",
-  "title": "Thiết kế Nguyễn Văn Thắng",
+  "file": "tk-hkd-model-1",
+  "title": "Thiết kế hộ kinh doanh, 6 inverter",
   "note": "Mặt bằng đánh số string cho 6 inverter, mỗi máy 148–150 tấm (khoảng 55 kWp), chuỗi 15–18 tấm; có thống kê máng cáp.",
   "landscape": false,
   "md5": "5a7a33a1797240d22b6adbe91710f545"

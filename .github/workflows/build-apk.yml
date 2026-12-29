@@ -1,9 +1,11 @@
 name: Dựng APK Android
 
-# Tự chạy mỗi khi sửa thư mục android-app/ trên nhánh trang-web, hoặc bấm tay: Actions → Dựng APK Android → Run workflow.
+# Tự dựng thử mỗi khi sửa thư mục android-app/ trên nhánh trang-web (chỉ lưu file APK trong mục Artifacts).
+# Đăng bản mới lên Releases (liên kết tải cho nhân viên): bấm tay Actions → Dựng APK Android → Run workflow.
+# Khoá ký nằm trong GitHub Secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
 on:
   push:
-    branches: [trang-web, apk-test]
+    branches: [trang-web]
     paths: ['android-app/**', '.github/workflows/build-apk.yml']
   workflow_dispatch:
 
@@ -19,7 +21,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Kiểm tra khoá ký trong GitHub Secrets
+        id: key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          K_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KS_ALIAS" ] || [ -z "$K_PASS" ]; then
+            echo "::warning::Chưa có đủ khoá ký trong Settings → Secrets and variables → Actions (xem HUONG_DAN.md). Bỏ qua bước dựng APK."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+          echo "Vân tay chứng chỉ ký (khai báo SHA-1 và SHA-256 này trong Firebase → Cài đặt dự án → ứng dụng Android):"
+          keytool -list -v -keystore "$RUNNER_TEMP/release.jks" -storepass "$KS_PASS" -alias "$KS_ALIAS" | grep -E "SHA1:|SHA256:"
+
       - name: Kiểm tra google-services.json
+        if: steps.key.outputs.ok == 'true'
         run: |
           if [ ! -s android/app/google-services.json ]; then
             echo "::error::Thiếu android-app/android/app/google-services.json. Tải file này từ Firebase (Cài đặt dự án → Ứng dụng Android) rồi tải lên repo, xem HUONG_DAN.md."
@@ -27,37 +48,63 @@ jobs:
           fi
 
       - uses: actions/setup-java@v4
+        if: steps.key.outputs.ok == 'true'
         with:
           distribution: temurin
           java-version: '17'
 
       - uses: actions/setup-node@v4
+        if: steps.key.outputs.ok == 'true'
         with:
           node-version: '20'
           cache: npm
           cache-dependency-path: android-app/package-lock.json
 
       - run: npm ci --no-audit --no-fund
+        if: steps.key.outputs.ok == 'true'
 
       - run: npx cap sync android
+        if: steps.key.outputs.ok == 'true'
 
-      - name: Dựng APK (ký bằng khoá cố định)
+      - name: Dựng APK (ký bằng khoá trong Secrets)
+        if: steps.key.outputs.ok == 'true'
         working-directory: android-app/android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
 
+      - name: Kiểm chữ ký APK khớp khoá trong Secrets
+        if: steps.key.outputs.ok == 'true'
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          norm() { tr -d ':' | tr 'A-F' 'a-f'; }
+          want=$(keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$KS_PASS" -alias "$KS_ALIAS" | grep "SHA256:" | head -1 | awk '{print $2}' | norm)
+          AS="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$AS" verify --verbose "$APK" | grep -E "Verified using"
+          got=$("$AS" verify --print-certs "$APK" | grep "SHA-256 digest" | head -1 | awk '{print $NF}' | norm)
+          echo "Chứng chỉ trong APK: $got"
+          if [ -z "$got" ] || [ "$want" != "$got" ]; then echo "::error::APK không được ký bằng khoá trong Secrets"; exit 1; fi
+
       - name: Đặt tên file
+        if: steps.key.outputs.ok == 'true'
         run: |
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk out/trac-nghiem-dmt.apk
           ls -la out
 
       - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.ok == 'true'
         with:
           name: trac-nghiem-dmt-apk
           path: android-app/out/trac-nghiem-dmt.apk
 
       - name: Đăng lên mục Releases (liên kết tải cố định)
-        if: github.ref == 'refs/heads/trang-web'
+        if: steps.key.outputs.ok == 'true' && github.ref == 'refs/heads/trang-web' && github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

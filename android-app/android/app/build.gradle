@@ -7,8 +7,8 @@ android {
         applicationId "com.hiepminhthinh.tracnghiem"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
-        versionName "1.2.0"
+        versionCode 4
+        versionName "1.3.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -18,12 +18,14 @@ android {
     }
     signingConfigs {
         release {
-            // Khoá ký cố định để SHA-1 không đổi giữa các lần dựng (cần cho đăng nhập Google).
-            // Có thể ghi đè bằng biến môi trường khi dựng trên máy khác.
-            storeFile file(System.getenv('KEYSTORE_PATH') ?: '../../tracnghiem.keystore')
-            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'tracnghiem-dmt'
-            keyAlias System.getenv('KEY_ALIAS') ?: 'tracnghiem'
-            keyPassword System.getenv('KEY_PASSWORD') ?: 'tracnghiem-dmt'
+            // Khoá ký lấy từ biến môi trường (GitHub Secrets khi dựng bằng Actions), KHÔNG để trong repo.
+            // Khoá phải giữ cố định để SHA-1/SHA-256 không đổi (cần cho đăng nhập Google) và để cài đè được bản cập nhật.
+            if (System.getenv('KEYSTORE_PATH')) {
+                storeFile file(System.getenv('KEYSTORE_PATH'))
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
         }
     }
     buildTypes {

@@ -104,7 +104,9 @@ async function checkForUpdate(manual){
     const installed = await installedApkVersion();
     if(installed && cmpVersion(apk.version, installed) > 0 && (manual || apkDismissed !== apk.version)){
       showUpdateBanner({
-        text: `Có bản app Android mới ${apk.version}` + (apk.notes ? ' — ' + apk.notes : '') + '.',
+        // reinstall: bản mới ký bằng khoá khác, Android không cho cài đè → phải gỡ app cũ trước
+        text: `Có bản app Android mới ${apk.version}` + (apk.notes ? ' — ' + apk.notes : '') + '.'
+          + (apk.reinstall ? ' Bản này phải GỠ app cũ rồi mới cài được (tiến độ học vẫn giữ vì đã lưu theo tài khoản; bài đang làm dở sẽ mất).' : ''),
         primary: 'Tải về',
         onPrimary: () => { location.href = apk.url; }, // app Android mở liên kết ngoài bằng trình duyệt hệ thống
         onLater: () => { apkDismissed = apk.version; },

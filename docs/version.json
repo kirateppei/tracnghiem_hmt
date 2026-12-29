@@ -1,7 +1,7 @@
 {
-  "version": "686edb9d3c",
-  "date": "2026-12-29T19:28:26Z",
-  "notes": "Sửa lỗi bảo mật màn quản trị, đồng hồ bài luyện, chấm khi kết thúc sớm; nhập Excel tốt hơn; cân lại đáp án; che thêm thông tin riêng",
+  "version": "80db3b605f",
+  "date": "2026-12-29T21:43:29Z",
+  "notes": "Chuẩn bị đổi khoá ký app Android: báo rõ khi phải gỡ app cũ",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

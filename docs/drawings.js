@@ -64,8 +64,8 @@ const GUIDE_DRAWINGS = [
   "md5": "6e1237384dc991c1449125de7a052c39"
  },
  {
-  "file": "mai-c-atung-cong",
-  "title": "Mái của Tùng Công",
+  "file": "bv-mai-01",
+  "title": "Mái 01 — đánh số string, 5 inverter",
   "note": "Đánh số string theo mái, 5 inverter, mỗi máy 10 string. Có ghi chú string nào đi dây DC 4 mm² và string nào 6 mm².",
   "landscape": true,
   "md5": "e50f0a6769413ec50a6d8951434b49aa"
@@ -155,8 +155,8 @@ const GUIDE_DRAWINGS = [
   "md5": "111629b7b490650f7b1425a0a19553c2"
  },
  {
-  "file": "nlmt-570kwp-hmt-g-4tuan-cap",
-  "title": "NLMT 570 kWp HMT (G 4Tuan Cap)",
+  "file": "bv-xuong-01",
+  "title": "Mái xưởng HMT giai đoạn 4 — phân vùng 4 inverter",
   "note": "Mặt bằng phân vùng 4 inverter (3 máy 120 kW, 1 máy 60 kW). Bảng khối 01 ghi 1.151 tấm 400 Wp, 460,4 kWp.",
   "landscape": true,
   "md5": "69ab836a15188a33bd2fb40c9e0b0d3d"
@@ -190,8 +190,8 @@ const GUIDE_DRAWINGS = [
   "md5": "2c67bfa3eadb45f41bf8dd8f717acd16"
  },
  {
-  "file": "solar-panel-layout-tt-t-mai-model",
-  "title": "Solar panel layout TT.T.Mai",
+  "file": "bv-mai-02",
+  "title": "Mái 02 — mặt bằng pin và máng cáp DC",
   "note": "Mặt bằng sau khi đánh lại số thứ tự inverter; có đường máng cáp, cỡ máng và số sợi dây DC từng đoạn.",
   "landscape": true,
   "md5": "13a4eb92e1dd7685b5b292b329fddc20"
@@ -225,8 +225,8 @@ const GUIDE_DRAWINGS = [
   "md5": "5b4b5630255ec0dd6ec3bac996493bfd"
  },
  {
-  "file": "ph-ng-tuy-n-ch-thanh",
-  "title": "Phương tuyến — chị Thanh",
+  "file": "bv-trai-01",
+  "title": "Trang trại 01 — tuyến cáp và phân vùng 10 inverter",
   "note": "Phương án đi tuyến cáp và phân vùng 10 inverter trên cụm mái, có bảng phân bổ.",
   "landscape": false,
   "md5": "e69d7bb8cf27a040cd436dfe66136485"
@@ -239,8 +239,8 @@ const GUIDE_DRAWINGS = [
   "md5": "3ae0341ca87be8c41b47d150aa2a3005"
  },
  {
-  "file": "tk-c-ng-hoa",
-  "title": "TK Cong Hoa",
+  "file": "bv-mai-03",
+  "title": "Mái 03 — sơ đồ đấu dây và máng cáp 167,61 kWp",
   "note": "Sơ đồ đấu dây và máng cáp: 453 tấm, 167,61 kWp, chuỗi 15–18 tấm, inverter 50 kW.",
   "landscape": true,
   "md5": "867c9d99a0595647b99ca23f1a2fc2ec"

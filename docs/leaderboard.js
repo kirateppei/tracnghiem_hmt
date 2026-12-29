@@ -16,6 +16,8 @@ const LB_CACHE_MS = 5 * 60 * 1000;
 const PENDING_KEY = 'quiz-app-pending-results-v1';
 const SEND_TIMEOUT_MS = 8000;
 const ANON_NAME = 'Ẩn danh';
+const LB_MAX_ROWS = 3000;      // giới hạn số lượt đọc mỗi kỳ (mới nhất trước) để không tải cả collection
+let lbShown = [];              // danh sách đang vẽ; dòng trên giao diện chỉ mang chỉ số cục bộ, không mang uid
 // Lượt làm bài ẩn danh gom riêng, không nhập chung với các lượt có tên của cùng một người
 function rowKey(r){ return (r.name === ANON_NAME ? 'anon:' : '') + (r.uid || r.name || '?'); }
 
@@ -181,7 +183,8 @@ function lbLoad(){
   const query = fbDb.collection('results')
     .where('ts', '>=', Timestamp.fromMillis(start))
     .where('ts', '<', Timestamp.fromMillis(end))
-    .orderBy('ts', 'desc');
+    .orderBy('ts', 'desc')
+    .limit(LB_MAX_ROWS);
   const now = Date.now();
   lbLive = now >= start && now < end && lbRange !== 'year';
   note.textContent = 'Đang tải bảng xếp hạng...';
@@ -208,7 +211,7 @@ function exportLeaderboardCsv(){
   const rows = lbFiltered();
   const list = aggregateResults(rows, lbSort);
   const { start, end } = periodRange(lbRange, lbAnchor);
-  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const q = (v) => { v = String(v == null ? '' : v); if(/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };   // chặn công thức khi mở bằng Excel
   const fmtDt = (ms) => { const d = new Date(ms); const p = (n) => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
   const lines = [
     ['Hạng', 'Họ tên', 'Số bài', 'Điểm trung bình (%)', 'Cao nhất (%)', 'Làm gần nhất'].map(q).join(','),
@@ -247,8 +250,10 @@ function drawLeaderboard(){
   note.textContent = `${rows.length} lượt làm bài · ${list.length} người` +
     (lbLevel !== 'all' ? ` · độ khó: ${LEVEL_NAMES[lbLevel]}` : '') +
     (lbSort !== 'n' ? ` · xếp hạng từ ${LB_MIN_GAMES} bài` : '') +
+    (lbRows.length >= LB_MAX_ROWS ? ` · chỉ tính ${LB_MAX_ROWS} lượt gần nhất` : '') +
     (lbLive ? ' · cập nhật trực tiếp' : (isCurrent ? ' · bấm lại nút kỳ để làm mới' : ''));
   wrap.innerHTML = '';
+  lbShown = list;
   if(list.length === 0){ emptyEl.style.display = 'block'; return; }
   emptyEl.style.display = 'none';
   const me = session && session.uid;
@@ -268,7 +273,7 @@ function drawLeaderboard(){
     const row = document.createElement('div');
     row.className = 'lb-row' + (idx === 0 ? ' top1' : idx === 1 ? ' top2' : idx === 2 ? ' top3' : '') +
       (isMe ? ' me' : '') + (canOpen ? ' clickable' : '');
-    row.dataset.key = a.key;
+    row.dataset.i = String(idx0);
     row.innerHTML = `
       <div class="lb-rank">${unranked ? '·' : rank}</div>
       ${avatarHtml(a.name === ANON_NAME ? '?' : a.name, a.name === ANON_NAME ? '' : a.photo, 38)}
@@ -285,7 +290,9 @@ function drawLeaderboard(){
 }
 
 /* ---------- Chi tiết từng lượt làm bài (quản trị viên xem mọi người, nhân viên xem của mình) ---------- */
-function openLbDetail(key){
+function openLbDetail(i){
+  const a = lbShown[+i]; if(!a) return;
+  const key = a.key;
   const items = lbFiltered().filter((r) => rowKey(r) === key).sort((a, b) => b.ts - a.ts);
   if(!items.length) return;
   const isAdmin = !!session && session.role === 'admin';
@@ -315,7 +322,7 @@ async function deleteResult(id){
 
 document.getElementById('lb-list').addEventListener('click', (ev) => {
   const row = ev.target.closest('.lb-row.clickable');
-  if(row) openLbDetail(row.dataset.key);
+  if(row) openLbDetail(row.dataset.i);
 });
 document.getElementById('lb-detail-body').addEventListener('click', (ev) => {
   const btn = ev.target.closest('button[data-del]');

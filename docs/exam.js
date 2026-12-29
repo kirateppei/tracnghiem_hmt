@@ -40,6 +40,7 @@
   }
   async function submit(r){
     const s = me(); if(!s) return;
+    if(typeof EXAM_COUNT !== 'undefined' && r.total !== EXAM_COUNT){ toast(`Đề chỉ có ${r.total} câu (cần ${EXAM_COUNT}) nên không ghi vào bảng điểm thi.`); return; }
     const rec = { id: `${s.uid}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, uid: s.uid,
       name: r.anon ? (typeof ANON_NAME !== 'undefined' ? ANON_NAME : 'Ẩn danh') : String(s.name || '').slice(0, 80),
       photo: r.anon ? '' : (s.photo || ''), exam: r.exam, score: r.score, correct: r.correct, total: r.total, dur: Math.min(r.dur, 7200) };
@@ -69,7 +70,10 @@
     const key = range, hit = cache[key];
     if(hit && Date.now() - hit.at < 120000) return hit.rows;
     const d = db(); if(!d) throw new Error('offline');
-    const snap = await d.collection(COL).where('ts', '>=', firebase.firestore.Timestamp.fromDate(rangeStart())).orderBy('ts', 'desc').limit(1000).get();
+    // "Tất cả": lấy theo điểm cao nhất (chỉ mục một trường có sẵn), để điểm cao cũ không bị đẩy ra ngoài 1000 lượt mới nhất.
+    // Tháng / năm: lọc theo ts nên phải sắp theo ts (sắp theo điểm cần chỉ mục ghép).
+    const base = d.collection(COL);
+    const snap = await (range === 'all' ? base.orderBy('score', 'desc').limit(1000) : base.where('ts', '>=', firebase.firestore.Timestamp.fromDate(rangeStart())).orderBy('ts', 'desc').limit(2000)).get();
     const rows = snap.docs.map((x) => { const v = x.data({ serverTimestamps: 'estimate' }) || {}; return { id: x.id, uid: v.uid, name: v.name, photo: v.photo || '', exam: v.exam, score: +v.score || 0, correct: v.correct, total: v.total, dur: v.dur || 0, ts: v.ts && v.ts.toMillis ? v.ts.toMillis() : 0 }; });
     cache[key] = { at: Date.now(), rows };
     return rows;

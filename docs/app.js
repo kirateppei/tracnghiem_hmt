@@ -138,10 +138,22 @@ async function onExcelFile(ev){
 }
 
 /* ---------- Tabs ---------- */
+let quizDone = false;      // bài đang xem đã chấm xong (showResult chỉ chạy một lần mỗi bài)
+let resultUnseen = false;  // bài thi hết giờ và nộp khi người dùng đang ở tab khác
 const ADMIN_VIEWS = ['add', 'manage', 'accounts'];
 let lastAdminView = 'manage';
 function switchTab(name){
   if((name === 'add' || name === 'manage' || name === 'accounts') && (!session || session.role !== 'admin')) return;
+  let keepQuiz = false;
+  if(name === 'quiz' && examRunning()){
+    if(document.getElementById('view-quiz').classList.contains('active')){
+      // Đang thi mà bấm lại tab Làm bài: hỏi trước, không bỏ bài ngay
+      showConfirm('Rời bài thi đang làm?\nBài được lưu, bấm "Tiếp tục bài" để làm tiếp trước khi hết giờ.').then((ok) => { if(ok && examRunning()){ stopExamTimer(); saveProgress(); switchTab('quiz'); } });
+      return;
+    }
+    keepQuiz = true;   // quay lại từ tab khác: hiện tiếp bài thi
+  }
+  if(name === 'quiz'){ if(resultUnseen) keepQuiz = true; resultUnseen = false; }   // bài thi hết giờ khi đang ở tab khác: giữ màn kết quả vừa nộp
   stopTimer();
   if(name !== 'games' && window.leaveGames) window.leaveGames();
   const isAdminView = ADMIN_VIEWS.indexOf(name) >= 0;
@@ -159,7 +171,7 @@ function switchTab(name){
     v.classList.toggle('active', v.id === 'view-' + name);
   });
   if(name === 'manage'){ manageRenderLimit = 30; renderManage(); }
-  if(name === 'quiz') backToSetup();
+  if(name === 'quiz' && !keepQuiz) backToSetup();
   if(name === 'learn'){ quizLearn = false; renderLearnBox(); if(window.Progress) Progress.renderMine(); }
   if(name === 'leaderboard') renderLeaderboard();
   if(name === 'accounts'){ renderAccounts(); renderReports(); if(window.Progress) Progress.renderAdmin(); }
@@ -352,13 +364,13 @@ const RESUME_MAX_AGE = 12 * 3600 * 1000;
 function resumeKey(){ return 'hmt-resume-' + ((session && session.uid) || 'guest'); }
 function saveProgress(){
   if(!quizOrder || !quizOrder.length) return;
-  try{ localStorage.setItem(resumeKey(), JSON.stringify({ ids: quizOrder.map((q) => q.id), answers, score, review: quizReview, exam: quizExam, learn: quizLearn, tag: quizTag, learnLevel, examLevel, examStartedAt, deadline: examDeadline, anon: quizAnon, ts: Date.now() })); }catch(e){}
+  try{ localStorage.setItem(resumeKey(), JSON.stringify({ ids: quizOrder.map((q) => q.id), answers, score, review: quizReview, exam: quizExam, learn: quizLearn, tag: quizTag, learnLevel, examLevel, examStartedAt, deadline: examDeadline, qIdx: qDeadlineIdx, qDeadline, anon: quizAnon, ts: Date.now() })); }catch(e){}
 }
 function clearProgress(){ try{ localStorage.removeItem(resumeKey()); }catch(e){} }
 function loadProgress(){
   try{
     const p = JSON.parse(localStorage.getItem(resumeKey()) || 'null');
-    if(p && Array.isArray(p.ids) && Array.isArray(p.answers) && p.answers.length >= 1 && p.answers.length < p.ids.length && Date.now() - p.ts < RESUME_MAX_AGE) return p;
+    if(p && Array.isArray(p.ids) && Array.isArray(p.answers) && p.answers.length >= 1 && p.answers.length <= p.ids.length && Date.now() - p.ts < RESUME_MAX_AGE) return p;
   }catch(e){}
   return null;
 }
@@ -366,7 +378,9 @@ function updateResumeBanner(){
   const row = document.getElementById('resume-row'); if(!row) return;
   const p = loadProgress();
   row.style.display = p ? 'block' : 'none';
-  if(p) document.getElementById('resume-btn').textContent = `▶ Tiếp tục bài đang làm (${p.answers.length}/${p.ids.length} câu${p.exam ? ' · thi thử' : ''})`;
+  if(p) document.getElementById('resume-btn').textContent = p.answers.length >= p.ids.length
+    ? `▶ Xem kết quả bài đã làm xong (${p.ids.length} câu${p.exam ? ' · thi thử' : ''})`
+    : `▶ Tiếp tục bài đang làm (${p.answers.length}/${p.ids.length} câu${p.exam ? ' · thi thử' : ''})`;
 }
 function resumeQuiz(){
   const p = loadProgress(); if(!p) return;
@@ -375,10 +389,14 @@ function resumeQuiz(){
   if(order.length !== p.ids.length){ showToast('Một số câu hỏi đã bị xoá nên không tiếp tục được bài cũ.'); clearProgress(); updateResumeBanner(); return; }
   quizOrder = order; answers = p.answers; score = p.score || 0;
   quizReview = !!p.review; quizExam = !!p.exam; quizLearn = !!p.learn; quizTag = p.tag || null; learnLevel = p.learnLevel || 'de'; examLevel = EXAMS[p.examLevel] ? p.examLevel : 'de'; examStartedAt = p.examStartedAt || p.ts || Date.now(); quizAnon = !!p.anon; currentIndex = answers.length;
+  quizDone = false; finishedEarly = false; resultUnseen = false; stopTimer(); stopExamTimer();
   document.getElementById('quiz-setup').style.display = 'none';
   document.getElementById('quiz-empty').style.display = 'none';
   document.getElementById('quiz-result').style.display = 'none';
   document.getElementById('quiz-play').style.display = 'block';
+  if(answers.length >= quizOrder.length){ currentIndex = quizOrder.length - 1; showResult(); return; }   // đã trả lời hết nhưng chưa bấm "Xem kết quả"
+  // luyện tập: giữ hạn chót của câu đang làm dở (không cho đồng hồ mới đầy đủ)
+  resumeDeadline = (!quizExam && !quizLearn && p.qIdx === currentIndex && p.qDeadline > 0) ? { order: quizOrder, idx: currentIndex, at: p.qDeadline } : null;
   if(quizExam){
     examDeadline = p.deadline;
     if(Date.now() >= examDeadline){ showResult(); return; }
@@ -506,21 +524,25 @@ function examGrade(s){
 const fmtScore = (s) => s.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
 let examInterval = null, examDeadline = 0;
 function stopExamTimer(){ if(examInterval){ clearInterval(examInterval); examInterval = null; } }
+function examRunning(){ return quizExam && !!examInterval && !quizDone && document.getElementById('quiz-play').style.display === 'block'; }
 function examTick(){
   const left = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
   const label = document.getElementById('q-timer'), bar = document.getElementById('timer-bar-fill');
   if(label){ label.textContent = '⏱ ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); label.classList.toggle('timer-warn', left <= 300); }
   if(bar){ bar.style.width = (left / (EXAM_MINUTES * 60) * 100) + '%'; bar.classList.toggle('warn', left <= 300); }
-  if(left <= 0){ stopExamTimer(); showToast('Hết giờ thi thử!'); showResult(); }
+  if(left <= 0){ stopExamTimer(); if(quizDone) return; if(_confirmResolve) resolveConfirm(false); showToast('Hết giờ thi thử!'); showResult(); }
 }
 function startExam(level){
   quizLearn = false; quizTag = null;
   level = EXAMS[level] ? level : 'de';
   const usable = questions.filter((q) => ['de', 'tb', 'kho'].includes(q.difficulty || 'tb'));
-  if(usable.length < 10){ showToast('Chưa đủ câu hỏi để tạo đề thi.'); return; }
+  const tooFew = (n) => showToast(`Chưa tạo được đề thi: ngân hàng chỉ có ${n} câu dùng được (mức Dễ / Trung bình / Khó, không trùng nhóm), mỗi đề cần đủ ${EXAM_COUNT} câu.`);
+  if(usable.length < EXAM_COUNT){ tooFew(usable.length); return; }
+  const built = buildExam(level, EXAM_COUNT);
+  if(built.length < EXAM_COUNT){ tooFew(built.length); return; }   // bảng điểm thi chỉ nhận đề đủ 40 câu
   quizAnon = !!document.getElementById('setup-anon').checked;
   quizReview = false; quizExam = true; examLevel = level; examStartedAt = Date.now();
-  quizOrder = buildExam(level, Math.min(EXAM_COUNT, usable.length));
+  quizOrder = built;
   currentIndex = 0; score = 0; answers = [];
   document.getElementById('quiz-setup').style.display = 'none';
   document.getElementById('quiz-empty').style.display = 'none';
@@ -608,7 +630,7 @@ function learnReveal(){
   const q = quizOrder[currentIndex]; const opts = document.querySelectorAll('#options .option');
   if(!opts.length || opts[0].disabled) return;
   opts.forEach((o) => { o.disabled = true; }); optBtn(q.correct).classList.add('correct');
-  answers.push({ id: q.id, question: q.question, options: q.options, chosen: null, correct: q.correct, isCorrect: false, explanation: q.explanation });
+  answers.push({ id: q.id, question: q.question, options: q.options, chosen: null, correct: q.correct, isCorrect: false, explanation: q.explanation, order: curOrder, revealed: true });
   markLearned(q.id, false); recordWrongAnswer(q.id, false); if(window.Progress) Progress.answer('learn', false, q);
   showExplanationBox(q, false, true);
   document.getElementById('next-btn').disabled = false; learnRevealBtn(false); saveProgress();
@@ -651,28 +673,36 @@ function baseDurationFor(q){
   if(q.time > 0) return q.time;   // câu cần thêm giờ, ví dụ đọc bản vẽ
   return (q.difficulty === 'kho' || q.difficulty === 'cuckho' || q.difficulty === 'xuatsac') ? HARD_QUESTION_TIME : QUESTION_TIME;
 }
-let timerInterval = null;
+let timerInterval = null, timeoutAdvance = null;
 let timeLeft = QUESTION_TIME;
 let timerDuration = QUESTION_TIME;
+let qDeadline = 0, qDeadlineIdx = -1;   // hạn chót của câu đang làm (theo giờ thật, chạy nền/ẩn tab vẫn đúng)
+let resumeDeadline = null;              // "Tiếp tục bài": giữ hạn chót cũ của câu đang làm dở
 
 function startTimer(duration){
   stopTimer();
   if(quizExam){ examTick(); return; }   // thi thử: chỉ có đồng hồ tổng, không đếm từng câu
   if(quizLearn){ const l = document.getElementById('q-timer'), b = document.getElementById('timer-bar-fill'); if(l){ l.textContent = '📖 Học · không giờ'; l.classList.remove('timer-warn'); } if(b){ b.style.width = '100%'; b.classList.remove('warn'); } return; }
   timerDuration = duration || QUESTION_TIME;
-  timeLeft = timerDuration;
-  updateTimerUI();
-  timerInterval = setInterval(()=>{
-    timeLeft--;
+  const r = resumeDeadline; resumeDeadline = null;
+  qDeadline = (r && r.order === quizOrder && r.idx === currentIndex) ? r.at : Date.now() + timerDuration * 1000; qDeadlineIdx = currentIndex;
+  const tick = () => {
+    timeLeft = Math.max(0, Math.ceil((qDeadline - Date.now()) / 1000));
     updateTimerUI();
     if(timeLeft <= 0){
       stopTimer();
       handleTimeout();
+      return true;
     }
-  }, 1000);
+    return false;
+  };
+  saveProgress();
+  if(tick()) return;   // tiếp tục bài khi câu này đã quá hạn: xử lý như hết giờ
+  timerInterval = setInterval(tick, 250);
 }
 function stopTimer(){
   if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  clearTimeout(timeoutAdvance); timeoutAdvance = null;   // huỷ cả hẹn giờ tự chuyển câu sau khi hết giờ
 }
 function updateTimerUI(){
   const label = document.getElementById('q-timer');
@@ -680,7 +710,7 @@ function updateTimerUI(){
   if(!label || !bar) return;
   label.textContent = `⏱ ${timeLeft}s`;
   label.classList.toggle('timer-warn', timeLeft <= 5);
-  bar.style.width = `${Math.max(0,(timeLeft/timerDuration))*100}%`;
+  bar.style.width = `${Math.min(1, Math.max(0, timeLeft / timerDuration)) * 100}%`;
   bar.classList.toggle('warn', timeLeft <= 5);
 }
 const DOC_QUERY_BY_CAT = { 'Biến tần': 'biến tần', 'Pin lưu trữ': 'pin', 'An toàn điện': 'an toàn', 'Tấm pin quang điện': 'tấm pin', 'Lắp đặt': 'lắp đặt', 'Dụng cụ đo lường': 'đồng hồ', 'Tính toán hệ thống': 'công suất', 'Vận hành & bảo trì': 'bảo trì' };
@@ -710,7 +740,6 @@ function showExplanationBox(q, isCorrect, force){
   box.classList.add('show');
 }
 
-let timeoutAdvance = null;
 function handleTimeout(){
   const q = quizOrder[currentIndex];
   const opts = document.querySelectorAll('#options .option');
@@ -724,13 +753,14 @@ function handleTimeout(){
   // Hết giờ: bật nút "câu tiếp theo"; tự chuyển sau 8 giây nếu người dùng chưa bấm (để kịp đọc giải thích)
   document.getElementById('next-btn').disabled = false;
   try{ navigator.vibrate && navigator.vibrate(60); }catch(e){}
-  clearTimeout(timeoutAdvance); timeoutAdvance = setTimeout(()=>{ nextQuestion(); }, 8000);
+  clearTimeout(timeoutAdvance); timeoutAdvance = setTimeout(()=>{ timeoutAdvance = null; if(!document.hidden) nextQuestion(); }, 8000);   // app chạy nền: không tự chuyển liên tiếp, chờ người dùng bấm
   saveProgress();
 }
 
 /* Xáo thứ tự đáp án mỗi lần hiện câu, để người học nhớ nội dung chứ không nhớ "câu này chọn C".
    Không xáo khi đáp án là nhãn chữ cái (A, B, C, D trên hình) hoặc nhắc tới đáp án khác. */
-const NO_SHUFFLE_RE = /^\s*[A-D]\s*$|đáp án (trên|[A-D]\b)|\b[A-D] và [A-D]\b|tất cả (các )?(ý|đáp án)/i;
+// Chữ cái A–D phân biệt hoa thường và ranh giới theo chữ Unicode (không bắt nhầm "mức và cách", "thực và cảnh").
+const NO_SHUFFLE_RE = /^\s*[A-D]\s*$|[Đđ]áp án (trên|[A-D](?!\p{L}))|(?:^|[^\p{L}])[A-D] và [A-D](?!\p{L})|[Tt]ất cả (các )?(ý|đáp án)/u;
 let curOrder = [0, 1, 2, 3];
 function optionOrder(q){
   const base = q.options.map((_, i) => i);
@@ -739,7 +769,9 @@ function optionOrder(q){
 }
 function optBtn(i){ return document.querySelector(`#options .option[data-idx="${i}"]`); }
 function renderQuestion(){
-  clearTimeout(timeoutAdvance);
+  clearTimeout(timeoutAdvance); timeoutAdvance = null;
+  quizDone = false;
+  if(!quizExam) stopExamTimer();   // bắt đầu lượt khác khi bài thi còn chạy nền: dừng đồng hồ thi cũ
   const q = quizOrder[currentIndex];
   const myIndex = currentIndex; // chụp lại để đối chiếu khi video kết thúc (tránh tính giờ nhầm câu)
   document.getElementById('q-explain-box').classList.remove('show');
@@ -816,7 +848,7 @@ function selectAnswer(idx){
   if(isCorrect) score++;
   answers.push({ id: q.id, question: q.question, options: q.options, chosen: idx, correct: q.correct, isCorrect, explanation: q.explanation, order: curOrder });
   recordWrongAnswer(q.id, isCorrect); recordStat(q, isCorrect); if(window.Progress) Progress.answer(quizExam ? 'exam' : quizLearn ? 'learn' : 'quiz', isCorrect, q); if(quizLearn){ markLearned(q.id, isCorrect); learnRevealBtn(false); } saveProgress();
-  try{ navigator.vibrate && navigator.vibrate(isCorrect ? 20 : [40, 40, 40]); }catch(e){}
+  try{ navigator.vibrate && navigator.vibrate(quizExam ? 20 : isCorrect ? 20 : [40, 40, 40]); }catch(e){}   // thi: rung một kiểu, không lộ đúng/sai
   document.getElementById('q-score-live').textContent = quizExam ? 'Thi · ' + EXAM_LEVELS[examLevel] : quizLearn ? `Đúng: ${score}` : `Điểm: ${score}`;
   document.getElementById('next-btn').disabled = false;
   if(quizExam){ document.getElementById('q-explain-box').classList.remove('show'); } else showExplanationBox(q, isCorrect);
@@ -824,7 +856,8 @@ function selectAnswer(idx){
 }
 
 function nextQuestion(){
-  stopTimer(); clearTimeout(timeoutAdvance);
+  stopTimer();
+  if(quizDone) return;   // bài đã kết thúc (kết thúc sớm / hết giờ thi): không chạy tiếp
   currentIndex++;
   if(currentIndex >= quizOrder.length){ showResult(); }
   else { renderQuestion(); }
@@ -838,16 +871,16 @@ async function confirmFinishEarly(){
   const ok = await showConfirm(quizExam
     ? `Nộp bài thi với ${answers.length}/${quizOrder.length} câu đã trả lời?\nCác câu chưa làm sẽ tính là sai.`
     : `Kết thúc sớm và xem kết quả với ${answers.length}/${quizOrder.length} câu đã trả lời?\nLượt kết thúc sớm không ghi vào bảng xếp hạng.`);
-  if(!ok) return;
+  if(!ok || quizDone) return;   // hết giờ thi trong lúc hộp xác nhận đang mở: bài đã nộp rồi
   finishEarly();
 }
 let finishedEarly = false;
 function finishEarly(){
   stopTimer();
+  if(quizDone) return;
   finishedEarly = true;
-  // Thi: giữ đủ đề, câu chưa làm tính là sai (không thì làm vài câu dễ rồi kết thúc là được điểm tối đa).
-  // Luyện tập: chấm trên số câu đã làm nhưng không ghi bảng xếp hạng.
-  if(!quizExam) quizOrder = quizOrder.slice(0, answers.length);
+  // Giữ đủ đề, câu chưa làm tính là bỏ trống (không thì làm vài câu dễ rồi kết thúc là được điểm tối đa).
+  // Luyện tập kết thúc sớm không ghi bảng xếp hạng.
   showResult();
 }
 
@@ -865,7 +898,7 @@ function renderReview(){
     div.className = 'review-item' + (a.isCorrect ? ' ok' : '');
     const L = (i) => letters[Array.isArray(a.order) && a.order.indexOf(i) >= 0 ? a.order.indexOf(i) : i];   // chữ cái như lúc làm bài
     const chosenLine = a.isCorrect ? `<div class="a-correct">✓ Bạn chọn đúng: ${L(a.correct)}. ${escapeHtml(a.options[a.correct])}</div>`
-      : (a.chosen === null ? `<div class="a-wrong">Hết giờ — bạn chưa chọn đáp án</div>` : `<div class="a-wrong">Bạn chọn: ${L(a.chosen)}. ${escapeHtml(a.options[a.chosen])}</div>`)
+      : (a.chosen === null ? `<div class="a-wrong">${a.revealed ? 'Bạn đã xem đáp án (chưa trả lời)' : 'Hết giờ — bạn chưa chọn đáp án'}</div>` : `<div class="a-wrong">Bạn chọn: ${L(a.chosen)}. ${escapeHtml(a.options[a.chosen])}</div>`)
         + `<div class="a-correct">Đáp án đúng: ${L(a.correct)}. ${escapeHtml(a.options[a.correct])}</div>`;
     const explainLine = a.explanation ? `<div class="a-explain">💡 ${escapeHtml(a.explanation)}</div>` : '';
     div.innerHTML = `<div class="q">${escapeHtml(a.question)} <button type="button" class="rp-link" data-qid="${escapeHtml(String(a.id))}" title="Báo câu hỏi này sai">⚑</button></div>${chosenLine}${explainLine}`;
@@ -878,7 +911,10 @@ let lastWasExam = false;
 let lastWasLearn = false, lastTag = null;
 function retryLast(){ if(lastTag && window.Path) Path.retry(lastTag); else if(lastWasLearn) startLearn(learnLevel); else if(lastWasExam) startExam(examLevel); else startQuiz(); }
 function showResult(){
+  if(quizDone) return;   // mỗi bài chỉ chấm và nộp điểm một lần
+  quizDone = true;
   const early = finishedEarly; finishedEarly = false;
+  resultUnseen = !document.getElementById('view-quiz').classList.contains('active');
   clearProgress();
   stopTimer(); const wasExam = quizExam; stopExamTimer();
   document.getElementById('quiz-play').style.display = 'none';
@@ -919,7 +955,7 @@ function showResult(){
     const lvName = (LEARN_LEVELS.find((x) => x[0] === learnLevel) || ['', ''])[1];
     const pool = learnPool(learnLevel, learnCat), learned = loadLearned(), n = pool.filter((q) => learned.has(String(q.id))).length;
     document.getElementById('result-msg').textContent = `📖 Học mức ${lvName}: đúng ${score}/${total} câu · đã thuộc ${n}/${pool.length} câu của mức này`;
-  } else document.getElementById('result-msg').textContent = `${msg} (${pct}%)`;
+  } else document.getElementById('result-msg').textContent = early && answers.length < total ? `Kết thúc sớm · đúng ${score}/${total} câu · bỏ trống ${total - answers.length} (${pct}%)` : `${msg} (${pct}%)`;
 
   reviewAll = false; renderReview();
 
@@ -2487,13 +2523,13 @@ function autoStartMusic(){
   autoStartMusic2();
 }
 function autoStartMusic2(){
-  // Mặc định luôn BẬT nhạc nền mỗi lần đăng nhập. Người dùng vẫn có thể tắt bằng nút 🎵
-  // trong lúc dùng; lần đăng nhập sau nhạc lại tự bật.
+  // Mặc định BẬT nhạc nền khi đăng nhập, trừ khi người dùng đã tắt bằng nút 🎵 (nhớ trong localStorage).
   const audio = document.getElementById('bg-music');
   const btn = document.getElementById('music-toggle');
+  let off = false; try{ off = localStorage.getItem('quiz-app-music') === '0'; }catch(e){}
+  if(off){ musicOn = false; btn.textContent = '🔇'; return; }
   loadCurrentTrackIntoAudio();
   audio.volume = 0.35;
-  try{ localStorage.setItem('quiz-app-music','1'); }catch(e){}
   const onOk = ()=>{ musicOn = true; btn.textContent = '🎵'; };
   audio.play().then(onOk).catch(()=>{
     // Bị chặn tự phát: thử lại ở lần chạm đầu tiên

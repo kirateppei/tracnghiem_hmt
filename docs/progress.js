@@ -257,8 +257,24 @@
     el.innerHTML = `<h3>📈 Tiến độ của bạn</h3><div class="pg-mine">${box('Hôm nay', t)}${box('Tuần này', w)}${box('Tháng này', m)}</div>`;
   }
 
+  /* ---------- Số liệu của chính mình theo từng ngày (cửa sổ kết quả học, diemdanh.js) ----------
+     Đọc thẳng từng tài liệu của những ngày đã học, cộng phần chưa gửi. Ngày không có số liệu thì trả null. */
+  async function mineDays(list){
+    const s = me(); if(!s) return {};
+    const out = {};
+    await Promise.all(list.map(async (day) => {
+      let r = null;
+      try{ const snap = db() ? await db().collection(COL).doc(`${s.uid}_${day}`).get() : null; if(snap && snap.exists) r = snap.data(); }catch(e){}
+      const p = loadPend()[`${s.uid}|${day}`];
+      if(!r && !p){ out[day] = null; return; }
+      const v = (f) => (+(r && r[f]) || 0) + (+(p && p[f]) || 0);
+      out[day] = { n: v('learnN') + v('quizN') + v('examN'), ok: v('learnOk') + v('quizOk') + v('examOk'), sec: v('sec'), newL: v('newL') };
+    }));
+    return out;
+  }
+
   window.Progress = {
-    answer, learned, flush, renderMine, renderAdmin, csv, csvTopic, catKey,
+    mineDays, fmtDur, answer, learned, flush, renderMine, renderAdmin, csv, csvTopic, catKey,
     _setTimeout(ms){ TIMEOUT = ms; },   // chỉ dùng khi kiểm thử
     setRange(r){ range = r; offset = 0; renderAdmin(); },
     shift(n){ offset = Math.min(0, offset + n); renderAdmin(); }

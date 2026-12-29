@@ -250,6 +250,7 @@ function teardownSession(){
   lbInvalidate();
   session = null;
   if(window.NewUsers) NewUsers.stop();
+  if(window.DiemDanh) DiemDanh.dong();
   dbNS = null;
   qSyncMode = 'local';
   qSyncCustom = {}; qSyncEdits = {}; qSyncDeletes = {};

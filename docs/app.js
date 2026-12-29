@@ -349,7 +349,7 @@ function renderStatsPanel(){
   const weak = weakCategories(s);
   box.innerHTML = `
     <div class="st-top">
-      <div class="st-box"><b>${k}</b><span>🔥 ngày liên tiếp</span></div>
+      <button type="button" class="st-box st-dd" onclick="window.DiemDanh && DiemDanh.mo()" aria-label="Xem điểm danh"><b>${streakDays(Study.attendDays())}</b><span>🔥 ngày liên tiếp</span><em>Xem điểm danh ›</em></button>
       <div class="st-box"><b>${s.n}</b><span>câu đã làm</span></div>
       <div class="st-box"><b>${pct}%</b><span>trả lời đúng</span></div>
     </div>
@@ -2682,6 +2682,7 @@ function setupAndroidBackButton(){
     AppPlugin.addListener('backButton', ()=>{
       if(document.getElementById('confirm-modal-backdrop').classList.contains('show')){ resolveConfirm(false); return; }
       if(document.getElementById('img-zoom').classList.contains('show')){ closeZoom(); return; }
+      if(window.DiemDanh && window.DiemDanh.lui()) return;
       if(window.PhieuLapDat && window.PhieuLapDat.lui()) return;
       const editBackdrop = document.getElementById('edit-backdrop');
       const exportBackdrop = document.getElementById('export-backdrop');

@@ -1,7 +1,7 @@
 {
-  "version": "bdcf4e1d29",
-  "date": "2026-12-29T22:08:46Z",
-  "notes": "Quản trị báo khi có người mới đăng nhập. Tab Công cụ có Phiếu lắp đặt: chụp ảnh, ghi serial, số đo, nghiệm thu và xuất PDF",
+  "version": "6035139e11",
+  "date": "2026-12-29T22:25:03Z",
+  "notes": "Mở app là tự điểm danh, sau đó Nắng báo kết quả học kèm thơ. Xem lại ở khung trên cùng màn Làm bài",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

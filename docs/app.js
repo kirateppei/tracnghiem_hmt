@@ -115,6 +115,28 @@ function getAllCategoriesInUse(){
 }
 function countByCat(c){ return questions.filter(q => (q.category||'Khác') === c).length; }
 
+/* ---------- Tải script khi cần (giúp mở app nhanh hơn) ---------- */
+const lazyScripts = {};
+function loadScript(name){
+  if(lazyScripts[name]) return lazyScripts[name];
+  lazyScripts[name] = new Promise((ok, no) => {
+    const el = document.createElement('script');
+    el.src = name + '?v=' + encodeURIComponent(window.APP_VERSION || '');
+    el.onload = () => ok(); el.onerror = () => { delete lazyScripts[name]; no(new Error('load ' + name)); };
+    document.head.appendChild(el);
+  });
+  return lazyScripts[name];
+}
+function openExcelImport(){
+  document.getElementById('excel-file-input').click();   // mở hộp chọn file ngay lúc bấm, phần đọc file tải song song
+  loadScript('import-excel.js').catch(() => {});
+}
+async function onExcelFile(ev){
+  try{ await loadScript('import-excel.js'); }
+  catch(e){ ev.target.value = ''; showToast('Chưa tải được phần nhập Excel (mạng yếu?). Thử lại sau.'); return; }
+  ImportExcel.handleFile(ev);
+}
+
 /* ---------- Tabs ---------- */
 const ADMIN_VIEWS = ['add', 'manage', 'accounts'];
 let lastAdminView = 'manage';
@@ -141,7 +163,17 @@ function switchTab(name){
   if(name === 'learn'){ quizLearn = false; renderLearnBox(); if(window.Progress) Progress.renderMine(); }
   if(name === 'leaderboard') renderLeaderboard();
   if(name === 'accounts'){ renderAccounts(); renderReports(); if(window.Progress) Progress.renderAdmin(); }
-  if(name === 'games' && window.renderGames) window.renderGames();
+  if(name === 'games'){
+    if(window.renderGames) window.renderGames();
+    else {
+      const v = document.getElementById('view-games'); if(v && !v.dataset.loading){ v.dataset.loading = '1'; v.insertAdjacentHTML('afterbegin', '<p class="form-hint" id="games-loading">Đang tải trò chơi…</p>'); }
+      loadScript('games.js').then(() => {
+        const l = document.getElementById('games-loading'); if(l) l.remove();
+        if(document.getElementById('view-games').classList.contains('active') && window.renderGames) window.renderGames();
+      }).catch(() => { const l = document.getElementById('games-loading'); if(l) l.textContent = 'Chưa tải được trò chơi (mạng yếu?). Mở lại tab này sau.'; if(v) delete v.dataset.loading; });
+    }
+  }
+  if(name === 'guide') loadGuideData();
 }
 document.querySelectorAll('nav.tabs button').forEach(b=>{
   b.addEventListener('click', ()=> switchTab(b.dataset.tab === 'admin' ? lastAdminView : b.dataset.tab));
@@ -407,18 +439,49 @@ function examMixCounts(level, total){
   raw.sort((a, b) => (b.v % 1) - (a.v % 1)).forEach((r) => { if(left > 0){ out[r.k]++; left--; } });
   return out;
 }
+// Đề thi cân theo chủ đề: mỗi chủ đề có ít nhất EXAM_TOPIC_MIN câu (An toàn điện nhiều hơn),
+// trong khi vẫn giữ đúng số câu Dễ / Trung bình / Khó của từng đề.
+const EXAM_TOPIC_MIN = { 'An toàn điện': 6 };
+const EXAM_TOPIC_MIN_DEFAULT = 2;
+function examTopicMins(pool){
+  const have = {};
+  pool.forEach((q) => { const c = q.category || 'Khác'; have[c] = (have[c] || 0) + 1; });
+  const mins = {};
+  Object.keys(have).forEach((c) => { if(c === 'Khác') return; mins[c] = Math.min(have[c], EXAM_TOPIC_MIN[c] || EXAM_TOPIC_MIN_DEFAULT); });
+  return mins;
+}
 function buildExam(level, total){
-  const want = examMixCounts(level, total);
-  let picked = [];
-  Object.keys(want).forEach((k) => {
-    const pool = questions.filter((q) => (q.difficulty || 'tb') === k);
-    picked = picked.concat(pickQuestions(pool, Math.min(want[k], pool.length)));
+  const want = examMixCounts(level, total), left = Object.assign({}, want);
+  const pool = questions.filter((q) => ['de', 'tb', 'kho'].includes(q.difficulty || 'tb'));
+  const usedGroups = new Set(), picked = [];
+  const gkey = (q) => q.group || q.id;
+  const take = (q) => { picked.push(q); usedGroups.add(gkey(q)); left[q.difficulty || 'tb']--; };
+  // 1) phần tối thiểu theo chủ đề, chủ đề ít câu làm trước để không bị hết chỗ
+  const mins = examTopicMins(pool);
+  const cats = shuffle(Object.keys(mins)).sort((a, b) => pool.filter((q) => q.category === a).length - pool.filter((q) => q.category === b).length);
+  let budget = total;
+  for(const c of cats){
+    for(let i = 0; i < mins[c] && budget > 0; i++){
+      const cand = pool.filter((q) => q.category === c && !usedGroups.has(gkey(q)) && left[q.difficulty || 'tb'] > 0);
+      if(!cand.length) break;
+      // chọn mức độ theo số chỗ còn trống của mức đó, rồi chọn ngẫu nhiên một câu
+      const byD = {}; cand.forEach((q) => { const d = q.difficulty || 'tb'; (byD[d] = byD[d] || []).push(q); });
+      const ds = Object.keys(byD), wsum = ds.reduce((a, d) => a + left[d], 0);
+      let r = Math.random() * wsum, d = ds[0];
+      for(const x of ds){ r -= left[x]; if(r < 0){ d = x; break; } }
+      take(byD[d][Math.floor(Math.random() * byD[d].length)]); budget--;
+    }
+  }
+  // 2) phần còn lại theo đúng tỉ lệ mức độ
+  Object.keys(left).forEach((k) => {
+    if(left[k] <= 0) return;
+    const rest = pool.filter((q) => (q.difficulty || 'tb') === k && !usedGroups.has(gkey(q)));
+    pickQuestions(rest, Math.min(left[k], rest.length)).forEach((q) => { if(!usedGroups.has(gkey(q))) take(q); });
   });
-  // thiếu câu ở một mức: bù bằng câu mức gần nhất (vẫn trong Dễ / TB / Khó)
+  // 3) thiếu câu ở một mức: bù bằng câu mức gần nhất (vẫn trong Dễ / TB / Khó)
   if(picked.length < total){
-    const used = new Set(picked.map((q) => q.id));
-    const rest = questions.filter((q) => ['de', 'tb', 'kho'].includes(q.difficulty || 'tb') && !used.has(q.id));
-    picked = picked.concat(pickQuestions(rest, Math.min(total - picked.length, rest.length)));
+    const rest = pool.filter((q) => !usedGroups.has(gkey(q)));
+    pickQuestions(rest, Math.min(total - picked.length, rest.length)).forEach((q) => { if(picked.length < total && !usedGroups.has(gkey(q))) take(q); });
   }
   const order = { de: 0, tb: 1, kho: 2 };   // đề đi từ dễ đến khó
   return shuffle(picked).sort((a, b) => order[a.difficulty || 'tb'] - order[b.difficulty || 'tb']);
@@ -546,7 +609,7 @@ function learnReveal(){
   if(!opts.length || opts[0].disabled) return;
   opts.forEach((o) => { o.disabled = true; }); optBtn(q.correct).classList.add('correct');
   answers.push({ id: q.id, question: q.question, options: q.options, chosen: null, correct: q.correct, isCorrect: false, explanation: q.explanation });
-  markLearned(q.id, false); recordWrongAnswer(q.id, false); if(window.Progress) Progress.answer('learn', false);
+  markLearned(q.id, false); recordWrongAnswer(q.id, false); if(window.Progress) Progress.answer('learn', false, q);
   showExplanationBox(q, false, true);
   document.getElementById('next-btn').disabled = false; learnRevealBtn(false); saveProgress();
 }
@@ -655,7 +718,7 @@ function handleTimeout(){
     opts.forEach(o=> o.disabled = true);
     optBtn(q.correct).classList.add('correct');
     answers.push({ id: q.id, question: q.question, options: q.options, chosen: null, correct: q.correct, isCorrect: false, explanation: q.explanation, order: curOrder });
-    recordWrongAnswer(q.id, false); recordStat(q, false); if(window.Progress) Progress.answer(quizExam ? 'exam' : quizLearn ? 'learn' : 'quiz', false);
+    recordWrongAnswer(q.id, false); recordStat(q, false); if(window.Progress) Progress.answer(quizExam ? 'exam' : quizLearn ? 'learn' : 'quiz', false, q);
     showExplanationBox(q, false);
   }
   // Hết giờ: bật nút "câu tiếp theo"; tự chuyển sau 8 giây nếu người dùng chưa bấm (để kịp đọc giải thích)
@@ -752,7 +815,7 @@ function selectAnswer(idx){
   else{ optBtn(idx).classList.add(isCorrect ? 'correct' : 'wrong'); if(!isCorrect){ optBtn(q.correct).classList.add('correct'); } }
   if(isCorrect) score++;
   answers.push({ id: q.id, question: q.question, options: q.options, chosen: idx, correct: q.correct, isCorrect, explanation: q.explanation, order: curOrder });
-  recordWrongAnswer(q.id, isCorrect); recordStat(q, isCorrect); if(window.Progress) Progress.answer(quizExam ? 'exam' : quizLearn ? 'learn' : 'quiz', isCorrect); if(quizLearn){ markLearned(q.id, isCorrect); learnRevealBtn(false); } saveProgress();
+  recordWrongAnswer(q.id, isCorrect); recordStat(q, isCorrect); if(window.Progress) Progress.answer(quizExam ? 'exam' : quizLearn ? 'learn' : 'quiz', isCorrect, q); if(quizLearn){ markLearned(q.id, isCorrect); learnRevealBtn(false); } saveProgress();
   try{ navigator.vibrate && navigator.vibrate(isCorrect ? 20 : [40, 40, 40]); }catch(e){}
   document.getElementById('q-score-live').textContent = quizExam ? 'Thi · ' + EXAM_LEVELS[examLevel] : quizLearn ? `Đúng: ${score}` : `Điểm: ${score}`;
   document.getElementById('next-btn').disabled = false;
@@ -2056,7 +2119,9 @@ async function predownloadDrawings(btn){
   showToast(fail ? 'Một số bản vẽ chưa tải được.' : 'Đã tải trước toàn bộ bản vẽ.');
 }
 
-const TOC_SECTIONS = [
+// Tài liệu biến tần, bài hướng dẫn, bản vẽ nằm ở file riêng, tải sau khi app mở (loadGuideData)
+let TOC_SECTIONS = [];
+const tocSectionsDef = () => [
   {
     id: 'wifi', title: 'Cấu hình WiFi', sub: `${new Set(GUIDE_BRANDS.map(b => b.name.split(/[ —]/)[0])).size} hãng · bảng đèn báo · xử lý app ngoại tuyến`,
     body: () => `
@@ -2153,6 +2218,7 @@ function renderTOC(){
     </div>`).join('');
 }
 function toggleTocSection(id){
+  if(!guideReady){ loadGuideData().then(() => toggleTocSection(id)).catch(() => {}); return; }
   const el = document.getElementById('toc-' + id);
   if(!el) return;
   const willOpen = !el.classList.contains('open');
@@ -2175,7 +2241,26 @@ function toggleTocSection(id){
     body.style.maxHeight = 'none';
   }
 }
-renderTOC();
+let guideReady = false, guideLoading = null;
+function loadGuideData(){
+  if(guideReady) return Promise.resolve();
+  if(!guideLoading){
+    const wrap = document.getElementById('toc-list');
+    if(wrap && !wrap.children.length) wrap.innerHTML = '<p class="form-hint" style="text-align:center;">Đang tải tài liệu…</p>';
+    guideLoading = Promise.all(['guide-more.js', 'inverters.js', 'drawings.js'].map(loadScript)).then(() => {
+      guideReady = true; TOC_SECTIONS = tocSectionsDef(); docIndex = null; renderTOC();
+    }).catch((e) => {
+      guideLoading = null;
+      const w = document.getElementById('toc-list');
+      if(w) w.innerHTML = '<p class="form-hint" style="text-align:center;">Chưa tải được tài liệu (mạng yếu?). <button type="button" class="secondary" onclick="loadGuideData()">Thử lại</button></p>';
+      throw e;
+    });
+  }
+  return guideLoading;
+}
+// tải sẵn khi app đã mở xong, để vào tab Tài liệu là có ngay và xem được khi mất mạng
+if(document.readyState === 'complete') setTimeout(() => loadGuideData().catch(() => {}), 2500);
+else window.addEventListener('load', () => setTimeout(() => loadGuideData().catch(() => {}), 2500));
 
 /* ---------- Tìm kiếm trong tab Tài liệu ---------- */
 let docIndex = null;
@@ -2222,7 +2307,7 @@ function dsSnippet(e, terms){
 }
 function docHits(q){
   const terms = dsNorm(q).split(/\s+/).filter(t => t.length >= 2);
-  if(!terms.length) return [];
+  if(!terms.length || !guideReady) return [];
   if(!docIndex) docIndex = buildDocIndex();
   return docIndex.filter(e => terms.every(t => e.norm.includes(t)));
 }
@@ -2230,6 +2315,7 @@ function docSearch(q){
   const box = document.getElementById('doc-search-results');
   const terms = dsNorm(q).split(/\s+/).filter(t => t.length >= 2);
   if(!terms.length){ box.innerHTML = ''; return; }
+  if(!guideReady){ box.innerHTML = '<div class="ds-none">Đang tải tài liệu…</div>'; loadGuideData().then(() => docSearch(document.getElementById('doc-search') ? document.getElementById('doc-search').value : q)).catch(() => { box.innerHTML = '<div class="ds-none">Chưa tải được tài liệu (mạng yếu?).</div>'; }); return; }
   if(!docIndex) docIndex = buildDocIndex();
   const hits = docIndex.filter(e => terms.every(t => e.norm.includes(t)));
   window.__docHits = hits.slice(0, 30);

@@ -2,7 +2,8 @@
    Báo cáo TIẾN ĐỘ HỌC BÀI
    - Mỗi người mỗi ngày một tài liệu Firestore `learn_daily/{uid}_{YYYY-MM-DD}`:
      số câu Học / Luyện / Thi đã trả lời, số câu đúng, số câu mới thuộc,
-     tổng số câu đã thuộc, thời gian học (giây).
+     tổng số câu đã thuộc, thời gian học (giây); thêm `cat` (số câu / số đúng theo chủ đề)
+     và `wrong` (số lần trả lời sai theo mã câu) để quản lý xem báo cáo theo chủ đề.
    - Ghi dồn trên máy rồi gửi khi xong lượt, khi rời app và mỗi phút (nếu có thay đổi);
      dùng increment nên học trên 2 máy vẫn cộng đúng.
    - Quản trị viên xem báo cáo theo Ngày / Tuần / Tháng ở tab Quản trị → Tài khoản,
@@ -19,6 +20,10 @@
   const dmy = (k) => { const [y, m, d] = k.split('-'); return `${d}/${m}`; };
   const fmtDur = (s) => { s = Math.round(s / 60); return s < 60 ? `${s} phút` : `${Math.floor(s / 60)} giờ ${p2(s % 60)}`; };
   const pctOk = (ok, n) => n ? Math.round(ok / n * 100) + '%' : '—';
+  // Mã chủ đề không dấu dùng làm khoá trong Firestore (tên chủ đề có dấu, dấu &)
+  const catKey = (c) => String(c || 'Khác').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'khac';
+  const catName = (k) => { const all = typeof CATEGORIES !== 'undefined' ? CATEGORIES : []; return all.find((c) => catKey(c) === k) || k; };
+  const qidOk = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(id);
 
   /* ---------- Ghi nhận trên máy ---------- */
   function loadPend(){ try{ const o = JSON.parse(localStorage.getItem(PEND) || '{}'); return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } }
@@ -32,17 +37,29 @@
     savePend(all);
   }
   // mode: 'learn' | 'quiz' | 'exam'
-  function answer(mode, ok){
+  function answer(mode, ok, q){
     const now = Date.now();
     const sec = lastAt && now - lastAt < 10 * 60000 ? Math.min(120, Math.round((now - lastAt) / 1000)) : 30;
     lastAt = now;
     const f = { sec }; f[mode + 'N'] = 1; if(ok) f[mode + 'Ok'] = 1;
     bump(f);
+    if(q) bumpTopic(q, ok);
+  }
+  // Theo chủ đề và câu sai: để riêng trong r.cat / r.wrong
+  function bumpTopic(q, ok){
+    const s = me(); if(!s) return;
+    const all = loadPend(), k = `${s.uid}|${dayKey(new Date())}`;
+    const r = all[k] || (all[k] = {});
+    const ck = catKey(q.category);
+    const c = (r.cat = r.cat || {})[ck] || (r.cat[ck] = [0, 0]);
+    c[0]++; if(ok) c[1]++;
+    if(!ok && qidOk(q.id)){ r.wrong = r.wrong || {}; r.wrong[q.id] = (r.wrong[q.id] || 0) + 1; }
+    savePend(all);
   }
   function learned(){ bump({ newL: 1 }); }
 
   /* ---------- Gửi lên Firestore ---------- */
-  let flushing = false, rulesMissing = false;
+  let flushing = false, rulesMissing = false, topicDenied = false;   // topicDenied: luật Firestore cũ chưa nhận cat/wrong
   async function flush(){
     const d = db(), s = me(); if(flushing || !d || !s || rulesMissing) return;
     const all = loadPend(), keys = Object.keys(all).filter((k) => k.startsWith(s.uid + '|'));
@@ -53,8 +70,19 @@
       for(const k of keys){
         const day = k.split('|')[1], r = all[k];
         const data = { uid: s.uid, name: String(s.name || '').slice(0, 80), email: String(s.email || '').slice(0, 120), day, totalL: Math.min(total, 100000), ts: firebase.firestore.FieldValue.serverTimestamp() };
-        for(const f of F) data[f] = firebase.firestore.FieldValue.increment(Math.max(0, Math.round(r[f] || 0)));
-        await Promise.race([d.collection(COL).doc(`${s.uid}_${day}`).set(data, { merge: true }), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15000))]);
+        const inc = (v) => firebase.firestore.FieldValue.increment(Math.max(0, Math.round(v || 0)));
+        for(const f of F) data[f] = inc(r[f]);
+        const extra = {};
+        if(r.cat && Object.keys(r.cat).length){ extra.cat = {}; for(const ck in r.cat) extra.cat[ck] = { n: inc(r.cat[ck][0]), ok: inc(r.cat[ck][1]) }; }
+        if(r.wrong && Object.keys(r.wrong).length){ extra.wrong = {}; for(const id in r.wrong) if(qidOk(id)) extra.wrong[id] = inc(r.wrong[id]); }
+        const put = (obj) => Promise.race([d.collection(COL).doc(`${s.uid}_${day}`).set(obj, { merge: true }), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15000))]);
+        if(!topicDenied && (extra.cat || extra.wrong)){
+          try{ await put(Object.assign({}, data, extra)); }
+          catch(e){
+            if(!(e && e.code === 'permission-denied')) throw e;
+            topicDenied = true; await put(data);   // luật cũ: vẫn ghi phần tiến độ, bỏ phần chủ đề
+          }
+        } else await put(data);
         const cur = loadPend(); delete cur[k]; savePend(cur);
       }
     }catch(e){ if(e && e.code === 'permission-denied') rulesMissing = true; }
@@ -89,8 +117,9 @@
     const by = new Map();
     for(const r of rows){
       let o = by.get(r.uid);
-      if(!o){ o = { uid: r.uid, name: r.name, email: r.email || '', days: new Set(), totalL: 0, lastDay: '' }; F.forEach((f) => { o[f] = 0; }); by.set(r.uid, o); }
+      if(!o){ o = { uid: r.uid, name: r.name, email: r.email || '', days: new Set(), totalL: 0, lastDay: '', cat: {} }; F.forEach((f) => { o[f] = 0; }); by.set(r.uid, o); }
       F.forEach((f) => { o[f] += +r[f] || 0; });
+      if(r.cat && typeof r.cat === 'object') for(const ck in r.cat){ const v = r.cat[ck] || {}; const t = o.cat[ck] || (o.cat[ck] = { n: 0, ok: 0 }); t.n += +v.n || 0; t.ok += +v.ok || 0; }
       o.days.add(r.day);
       if(r.day >= o.lastDay){ o.lastDay = r.day; o.totalL = +r.totalL || 0; if(r.name) o.name = r.name; }
     }
@@ -128,7 +157,56 @@
         : '<p class="form-hint">Chưa có ai học trong kỳ này.</p>'}
       ${idle.length ? `<p class="form-hint">😴 Chưa học trong kỳ (${idle.length}): ${idle.map(esc).join(', ')}</p>` : ''}
       ${people.length ? '<button type="button" class="secondary" style="width:100%;" onclick="Progress.csv()">⬇ Xuất Excel (CSV) kỳ này</button>' : ''}
+      ${topicHtml(rows, people)}
       <p class="form-hint">Học = phần Học (không tính giờ); Luyện = làm bài trắc nghiệm; Thi = bài thi. "Đã thuộc" là tổng số câu người đó đã trả lời đúng ở phần Học tính đến ngày học cuối của kỳ. Thời gian tính theo khoảng cách giữa các câu trả lời (tối đa 2 phút mỗi câu). Chỉ ghi nhận từ phiên bản này trở đi.</p>`;
+  }
+  /* ---------- Theo chủ đề và câu sai nhiều nhất ---------- */
+  let lastWrong = [];
+  function topicHtml(rows, people){
+    const tot = {};
+    people.forEach((p) => { for(const ck in p.cat){ const t = tot[ck] || (tot[ck] = { n: 0, ok: 0 }); t.n += p.cat[ck].n; t.ok += p.cat[ck].ok; } });
+    const keys = Object.keys(tot).filter((k) => tot[k].n > 0);
+    if(!keys.length) return '<p class="form-hint">📊 Báo cáo theo chủ đề và câu sai nhiều nhất: chưa có số liệu trong kỳ này. Số liệu bắt đầu ghi từ bản cập nhật này, sau khi dán luật Firestore mới.</p>';
+    const rate = (t) => t.n ? t.ok / t.n : 1;
+    keys.sort((a, b) => rate(tot[a]) - rate(tot[b]));
+    const MIN = 5;   // cần ít nhất 5 câu mới xét là yếu
+    const weakest = (ck) => { let best = null; people.forEach((p) => { const t = p.cat[ck]; if(t && t.n >= MIN && (!best || rate(t) < rate(best.t))) best = { p, t }; }); return best; };
+    const catTbl = `<div class="pb-tbl-wrap"><table class="pb-tbl pg-tbl"><tr><th>Chủ đề</th><th>Số câu</th><th>Đúng</th><th>Thấp nhất (từ ${MIN} câu)</th></tr>
+      ${keys.map((ck) => { const t = tot[ck], w = weakest(ck); return `<tr><td>${esc(catName(ck))}</td><td>${t.n}</td><td>${pctOk(t.ok, t.n)}</td><td>${w ? `${esc(w.p.name || w.p.email || 'Ẩn danh')} · ${pctOk(w.t.ok, w.t.n)}` : '—'}</td></tr>`; }).join('')}</table></div>`;
+    const perPerson = people.map((p) => {
+      const ks = Object.keys(p.cat).filter((ck) => p.cat[ck].n >= MIN).sort((a, b) => rate(p.cat[a]) - rate(p.cat[b])).slice(0, 3);
+      if(!ks.length) return '';
+      return `<li><b>${esc(p.name || p.email || 'Ẩn danh')}</b>: ${ks.map((ck) => `${esc(catName(ck))} ${pctOk(p.cat[ck].ok, p.cat[ck].n)} (${p.cat[ck].n} câu)`).join(' · ')}</li>`;
+    }).join('');
+    // câu sai nhiều nhất
+    const wr = {};
+    rows.forEach((r) => { if(r.wrong && typeof r.wrong === 'object') for(const id in r.wrong){ const n = +r.wrong[id] || 0; if(!n) continue; const o = wr[id] || (wr[id] = { id, n: 0, who: new Set() }); o.n += n; o.who.add(r.uid); } });
+    const qs = typeof questions !== 'undefined' && Array.isArray(questions) ? questions : [];
+    const byId = new Map(qs.map((q) => [q.id, q]));
+    lastWrong = Object.values(wr).sort((a, b) => (b.n - a.n) || (b.who.size - a.who.size)).slice(0, 20).map((o) => { const q = byId.get(o.id); return { id: o.id, n: o.n, people: o.who.size, q: q ? q.question : '(câu đã xoá)', cat: q ? q.category : '', ans: q ? q.options[q.correct] : '' }; });
+    const cut = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
+    const wrongList = lastWrong.length ? `<ol class="pg-wrong">${lastWrong.map((w) => `<li><span>${esc(cut(w.q, 150))}</span><small>${esc(w.cat || '')} · sai ${w.n} lần · ${w.people} người · đáp án đúng: ${esc(cut(w.ans, 80))}</small></li>`).join('')}</ol>` : '<p class="form-hint">Chưa có câu nào bị trả lời sai trong kỳ.</p>';
+    return `<h4 style="margin:18px 0 6px;">📊 Tỉ lệ đúng theo chủ đề</h4>${catTbl}
+      ${perPerson ? `<details style="margin:8px 0;"><summary>Chủ đề yếu nhất của từng người</summary><ul class="pg-weak">${perPerson}</ul></details>` : ''}
+      <h4 style="margin:18px 0 6px;">❌ ${lastWrong.length >= 20 ? '20' : lastWrong.length} câu bị sai nhiều nhất trong kỳ</h4>${wrongList}
+      <button type="button" class="secondary" style="width:100%;" onclick="Progress.csvTopic()">⬇ Xuất Excel (CSV) theo chủ đề và câu sai</button>
+      <p class="form-hint">Tính trên mọi câu trả lời ở Học, Luyện và Thi. Xem theo Tháng để có danh sách câu sai nhiều nhất trong tháng.</p>`;
+  }
+  function download(lines, name){
+    const q = (v) => { v = String(v == null ? '' : v); if(/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+    const blob = new Blob(['\ufeff' + lines.map((l) => l.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${name}-${lastLabel.replace(/[^\p{L}\p{N}]+/gu, '-')}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  function csvTopic(){
+    const all = typeof CATEGORIES !== 'undefined' ? CATEGORIES.slice() : [];
+    const used = new Set(); lastRows.forEach((p) => Object.keys(p.cat || {}).forEach((ck) => used.add(ck)));
+    const cks = all.map(catKey).filter((k) => used.has(k)).concat([...used].filter((k) => !all.map(catKey).includes(k)));
+    const head = ['Thành viên', 'Email'].concat(...cks.map((ck) => [catName(ck) + ' (số câu)', catName(ck) + ' (% đúng)']));
+    const lines = [head].concat(lastRows.map((p) => [p.name, p.email].concat(...cks.map((ck) => { const t = (p.cat || {})[ck]; return t && t.n ? [t.n, Math.round(t.ok / t.n * 100)] : ['', '']; }))));
+    lines.push([]); lines.push(['Câu bị sai nhiều nhất', 'Chủ đề', 'Số lần sai', 'Số người sai', 'Đáp án đúng', 'Mã câu']);
+    lastWrong.forEach((w) => lines.push([w.q, w.cat, w.n, w.people, w.ans, w.id]));
+    download(lines, 'theo-chu-de');
   }
   function csv(){
     const head = ['Thành viên', 'Email', 'Số ngày học', 'Câu Học', 'Đúng (Học)', 'Câu Luyện', 'Đúng (Luyện)', 'Câu Thi', 'Đúng (Thi)', 'Tỉ lệ đúng', 'Mới thuộc', 'Đã thuộc', 'Phút học'];
@@ -159,7 +237,7 @@
   }
 
   window.Progress = {
-    answer, learned, flush, renderMine, renderAdmin, csv,
+    answer, learned, flush, renderMine, renderAdmin, csv, csvTopic, catKey,
     setRange(r){ range = r; offset = 0; renderAdmin(); },
     shift(n){ offset = Math.min(0, offset + n); renderAdmin(); }
   };

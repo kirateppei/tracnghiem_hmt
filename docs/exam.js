@@ -24,7 +24,7 @@
       <span class="exam-mix" aria-hidden="true"><i class="mx-de" style="width:${pct(m.de)}"></i><i class="mx-tb" style="width:${pct(m.tb)}"></i><i class="mx-kho" style="width:${pct(m.kho)}"></i></span>
       <small>Dễ ${pct(m.de)} · TB ${pct(m.tb)} · Khó ${pct(m.kho)}</small></button>`; };
     box.innerHTML = `<h3>🎓 Thi</h3>
-      <p>Mỗi đề ${EXAM_COUNT} câu · ${EXAM_MINUTES} phút · trộn 3 mức độ, đi từ dễ đến khó. Chấm thang điểm 10: câu Dễ 1 điểm, Trung bình 1,5, Khó 2 (quy đổi về 10). Không lộ đáp án khi đang thi. Từ 5 điểm là Đạt, 8 điểm Giỏi, 9 điểm Xuất sắc.</p>
+      <p>Mỗi đề ${EXAM_COUNT} câu · ${EXAM_MINUTES} phút · trộn 3 mức độ, đi từ dễ đến khó, chủ đề nào cũng có ít nhất 2 câu (An toàn điện ít nhất 6). Chấm thang điểm 10: câu Dễ 1 điểm, Trung bình 1,5, Khó 2 (quy đổi về 10). Không lộ đáp án khi đang thi. Từ 5 điểm là Đạt, 8 điểm Giỏi, 9 điểm Xuất sắc.</p>
       <div class="exam-opts">${opt('de')}${opt('kho')}</div>
       <button type="button" class="exam-link" onclick="switchTab('leaderboard'); Exam.lbMode('exam')">🏆 Xem bảng điểm thi →</button>`;
   }

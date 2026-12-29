@@ -190,6 +190,7 @@
   function docHits(qn){
     try{
       if(typeof buildDocIndex !== 'function') return [];
+      if(typeof guideReady !== 'undefined' && !guideReady){ if(typeof loadGuideData === 'function') loadGuideData().catch(() => {}); return []; }
       if(!docIndex) docIndex = buildDocIndex();
       let terms = qn.split(/\s+/).filter((t) => t.length >= 2 && !STOP.has(t));
       let key = terms.filter((t) => !GENERIC.has(t));

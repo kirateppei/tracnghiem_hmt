@@ -81,7 +81,7 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; console.l
   await D.evaluate(() => switchTab('learn')); ok('chưa dán luật: vẫn học được, có nhắc', await D.evaluate(() => /dán luật/.test(document.getElementById('study-sync').textContent) && loadLearned().has('hq1')));
 
   const g = await C.evaluate(() => { const c = (a) => a.reduce((m, q) => (m[q.difficulty] = (m[q.difficulty] || 0) + 1, m), {}); return { n: questions.length, bad: questions.filter((q) => q.options.length !== 4 || new Set(q.options).size < 4 || !(q.correct in q.options)).length, de: c(buildExam('de', 40)), kho: c(buildExam('kho', 40)), les: Path.WEEKS.flatMap((w) => w.lessons.map((l) => l[1].split(' ').filter((id) => questions.some((q) => q.id === id)).length)) }; });
-  ok('ngân hàng 1.164 câu, đề thi đúng tỉ lệ', g.n === 1164 && !g.bad && g.de.de === 20 && g.de.tb === 14 && g.kho.kho === 16, g); ok('20 bài × 15 câu', g.les.length === 20 && g.les.every((n) => n === 15), g.les);
+  ok('ngân hàng 1.206 câu, đề thi đúng tỉ lệ', g.n === 1206 && !g.bad && g.de.de === 20 && g.de.tb === 14 && g.kho.kho === 16, g); ok('20 bài × 15 câu', g.les.length === 20 && g.les.every((n) => n === 15), g.les);
   if (process.env.SHOT) { await A.evaluate(() => 0); const p = await device({}, 1); await p.evaluate(() => switchTab('learn')); await p.waitForTimeout(500); await p.screenshot({ path: process.env.SHOT, fullPage: true }); }
   ok('không có lỗi JavaScript', !errs.length, errs);
   console.log('\nđạt', pass, ' lỗi', fail); await b.close(); process.exit(fail ? 1 : 0);

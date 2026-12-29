@@ -11,6 +11,7 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; console.l
   await p.addInitScript(() => { if (!sessionStorage.i) { sessionStorage.i = 1; localStorage.setItem('hmt-checklist', JSON.stringify({ name: 'Nhà mẫu', done: { '0-0': 1, '4-4': 1 }, notes: { '1-1': '745 V', _: 'chung' } })); } });
   await p.goto(url); await p.waitForTimeout(300);
   await p.evaluate(() => { const n = { get: async () => ({ docs: [], size: 0 }), onSnapshot: () => () => {}, where() { return n; }, orderBy() { return n; }, limit() { return n; }, doc: (id) => ({ id, set: async () => {}, get: async () => ({ exists: false }) }) }; fbDb = { collection: () => n, runTransaction: async () => {} }; session = { uid: 'u', name: 'Thử', role: 'member', email: 'a@x.com' }; enterApp(); switchTab('guide'); });
+  await p.evaluate(() => loadGuideData());   // tài liệu tải sau khi app mở
   const ids = await p.evaluate(() => TOC_SECTIONS.map((s) => s.id));
   ok('đủ 8 mục', ids.length === 8, ids);
   for (const id of ids) {

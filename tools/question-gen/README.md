@@ -41,3 +41,8 @@ Hình là mô phỏng, không phải ảnh chụp thật. Có ảnh/video thật
 - Viết lại 166 phần giải thích chỉ nhắc lại đáp án; viết lại một đáp án sai ở 45 câu có đáp án đúng dài hơn hẳn.
 - Gộp 12 cụm câu cùng đề bài (chỉ khác hình) vào chung `group`, để một đề không ra hai câu giống nhau.
 - Bản vẽ trong `docs/banve/`: đã che khung tên, chữ ký, số serial; PDF tạo lại từ ảnh đã che. Khi thêm bản vẽ mới bằng `add_drawings.py`, nhớ che khung tên trước khi đưa lên.
+
+## Cân độ dài đáp án (30/12/2026)
+- Viết lại đáp án sai ở 220 câu, rút gọn đáp án đúng ở 36 câu, sửa các cặp đáp án sai gần trùng nhau (một cái là phần đầu của cái kia).
+- Đáp án đúng là câu dài nhất: 36,7% → 25,5% (ngẫu nhiên là 25%); là câu ngắn nhất: 6,0% → 9,5%; dài hơn mọi đáp án sai trên 10%: 21,7% → 9,7%.
+- Khi thêm câu mới: viết ít nhất một đáp án sai dài ngang đáp án đúng; khi nhập từ Excel, app cảnh báo dòng có đáp án đúng dài hơn hẳn.

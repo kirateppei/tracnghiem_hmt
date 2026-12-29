@@ -1,7 +1,7 @@
 {
-  "version": "60041bd625",
-  "date": "2026-12-29T17:08:57Z",
-  "notes": "Tài liệu biến tần: đối chiếu sách hãng Huawei, Sungrow, Solis, Deye; thêm Senergy",
+  "version": "0a41c64ed6",
+  "date": "2026-12-29T17:38:15Z",
+  "notes": "Nhập câu hỏi từ Excel, đề thi cân theo chủ đề, báo cáo theo chủ đề, mở app nhanh hơn, cân độ dài đáp án",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

@@ -1,0 +1,23 @@
+// Kiểm thử luật learn_daily (tiến độ học theo ngày, có số liệu theo chủ đề và câu sai cho báo cáo quản lý).
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { readFileSync } from 'node:fs';
+import { serverTimestamp, doc, setDoc, getDocs, collection, query, where, increment } from 'firebase/firestore';
+const env = await initializeTestEnvironment({ projectId: 'demo-hmt', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8089 } });
+const ctx = (u, e) => env.authenticatedContext(u, { email: e, email_verified: true }).firestore();
+const me = ctx('uA', 'a@x.com'), other = ctx('uB', 'b@x.com'), admin = ctx('uQ', 'q@x.com');
+await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'allowed/q@x.com'), { role: 'admin', active: true, name: 'Q' }); });
+const day = '2026-12-29';
+const base = (o = {}) => ({ uid: 'uA', name: 'A', email: 'a@x.com', day, learnN: increment(1), learnOk: increment(1), quizN: increment(0), quizOk: increment(0), examN: increment(0), examOk: increment(0), newL: increment(0), totalL: 3, sec: increment(30), ts: serverTimestamp(), ...o });
+let pass = 0, fail = 0;
+const t = async (name, fn) => { try { await fn(); pass++; console.log('ok  ', name); } catch (e) { fail++; console.log('LỖI', name, '->', String(e.message || e).split('\n')[0].slice(0, 140)); } };
+const D = (db) => doc(db, 'learn_daily/uA_' + day);
+await t('ghi tiến độ như bản cũ', () => assertSucceeds(setDoc(D(me), base(), { merge: true })));
+await t('ghi kèm theo chủ đề và câu sai', () => assertSucceeds(setDoc(D(me), base({ cat: { an_toan_dien: { n: increment(2), ok: increment(1) } }, wrong: { hq12: increment(1) } }), { merge: true })));
+await t('cộng dồn lần sau', () => assertSucceeds(setDoc(D(me), base({ cat: { bien_tan: { n: increment(1), ok: increment(1) } }, wrong: { hq12: increment(1), hq40: increment(1) } }), { merge: true })));
+await t('cat không phải map -> chặn', () => assertFails(setDoc(D(me), base({ cat: 'x' }), { merge: true })));
+await t('wrong quá nhiều câu -> chặn', () => assertFails(setDoc(D(me), base({ wrong: Object.fromEntries(Array.from({ length: 3001 }, (_, i) => ['q' + i, 1])) }), { merge: true })));
+await t('trường lạ -> chặn', () => assertFails(setDoc(D(me), base({ hack: 1 }), { merge: true })));
+await t('ghi hộ người khác -> chặn', () => assertFails(setDoc(D(other), base(), { merge: true })));
+await t('quản trị đọc cả ngày', () => assertSucceeds(getDocs(query(collection(admin, 'learn_daily'), where('day', '>=', day), where('day', '<=', day)))));
+await t('nhân viên đọc của người khác -> chặn', () => assertFails(getDocs(query(collection(other, 'learn_daily'), where('day', '>=', day)))));
+await env.cleanup(); console.log(`\n${pass} đạt, ${fail} lỗi`); process.exit(fail ? 1 : 0);

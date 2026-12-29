@@ -2023,13 +2023,13 @@ function ccTypeChange(){
 /* Ước tính hoàn vốn theo biểu giá điện 5 bậc (từ 01/11/2026) và bảng gói Hybrid HMT */
 const PRICE_TIERS = [[100, 1901], [100, 2289], [200, 2894], [300, 3456], [Infinity, 3844]];   // kWh mỗi bậc, đ/kWh chưa VAT
 // Bảng gốc theo các tờ gói tấm JA Solar 565 W của HMT (30/12/2026), chưa gồm VAT; chưa có tờ gói 04.
-// [tên gói, giá (triệu đ), kWp, pin (kWh), số tấm, W mỗi tấm, tiền điện từ, đến (triệu đ/tháng), biến tần]
+// [tên gói, giá (triệu đ), kWp, pin (kWh), số tấm, W mỗi tấm, tiền điện từ, đến (triệu đ/tháng), biến tần, hoàn vốn in trên tờ gói (năm)]
 // Quản trị sửa trong Quản trị → 💰 Bảng giá (baogia.js gọi setHmtPacks).
 const INV_6K = 'Senergy SE 6K ECO II, 6 kW, 1 pha', INV_12K = 'Senergy SE 12K PRO G2, 12 kW, 1 pha';
 let HMT_PACKS = [
-  ['01', 74, 3.955, 16, 7, 565, 1, 1.5, INV_6K], ['02', 78, 5.085, 16, 9, 565, 1.5, 2, INV_6K], ['03', 91, 6.215, 21.5, 11, 565, 2, 2.5, INV_6K],
-  ['05', 99, 8.475, 21.5, 15, 565, 3, 3.5, INV_6K], ['06', 119, 9.605, 21.5, 17, 565, 3.5, 4, INV_12K], ['07', 152, 10.735, 37, 19, 565, 4, 5, INV_12K],
-  ['08', 159, 12.43, 37, 22, 565, 5, 6, INV_12K], ['09', 168, 14.69, 37, 26, 565, 6, 7, INV_12K]];
+  ['01', 74, 3.955, 16, 7, 565, 1, 1.5, INV_6K, 4.2], ['02', 78, 5.085, 16, 9, 565, 1.5, 2, INV_6K, 3.2], ['03', 91, 6.215, 21.5, 11, 565, 2, 2.5, INV_6K, 3.1],
+  ['05', 99, 8.475, 21.5, 15, 565, 3, 3.5, INV_6K, 2.2], ['06', 119, 9.605, 21.5, 17, 565, 3.5, 4, INV_12K, 2.4], ['07', 152, 10.735, 37, 19, 565, 4, 5, INV_12K, 2.5],
+  ['08', 159, 12.43, 37, 22, 565, 5, 6, INV_12K, 2.2], ['09', 168, 14.69, 37, 26, 565, 6, 7, INV_12K, 2]];
 // VAT tiền điện: 8% hết 31/12/2026 (Nghị quyết 204/2025/QH15), từ 01/01/2027 trở lại 10%
 function elecVatPct(now){ return (now || Date.now()) >= Date.parse('2027-01-01T00:00:00+07:00') ? 10 : 8; }
 const packOpts = () => `<option value="auto">Tự gợi ý theo tiền điện</option>${HMT_PACKS.map((g) => `<option value="${escapeHtml(g[0])}">Gói ${escapeHtml(g[0])} · ${fmtN(g[2], 3)} kWp · ${fmtN(g[1], 3)} tr</option>`).join('')}<option value="custom">Tự nhập công suất và giá</option>`;
@@ -2081,7 +2081,7 @@ function calcPayback(){
     <div class="calc-res ${r.years <= 4 ? 'ok' : 'warn'}">Hoàn vốn ước tính: <b>${yrs}</b> (giá ${fmtN(price, 3)} triệu)</div>` : ''}
     ${sel === 'auto' && sg.note ? `<div class="calc-res warn">⚠ ${escapeHtml(sg.note)}</div>` : ''}
     <div class="pb-tbl-wrap"><table class="pb-tbl"><tr><th>Gói</th><th>kWp</th><th>Giá (tr)</th><th>Tiết kiệm/tháng (tr)</th><th>Hoàn vốn (năm)</th></tr>${rows}</table></div>
-    <p class="form-hint">Cách tính: quy tiền điện ra kWh theo giá 5 bậc từ 01/11/2026 (cộng VAT), sản lượng trừ ~8% hao hụt sạc xả pin, giả sử khách dùng tối đa ${fmtN(use * 100, 0)}% nhu cầu bằng điện mặt trời, không tính tiền bán điện dư. Chưa tính chi phí thay pin lưu trữ sau khoảng 10 năm, mùa mưa, mái bị che bóng. Đây là số ước tính để tư vấn, không phải cam kết.${window.BaoGia ? BaoGia.vatNote() : ''}</p>`;
+    <p class="form-hint">Cách tính: quy tiền điện ra kWh theo giá 5 bậc từ 01/11/2026 (cộng VAT), sản lượng trừ ~8% hao hụt sạc xả pin, giả sử khách dùng tối đa ${fmtN(use * 100, 0)}% nhu cầu bằng điện mặt trời, không tính tiền bán điện dư. Chưa tính chi phí thay pin lưu trữ sau khoảng 10 năm, mùa mưa, mái bị che bóng. Đây là số ước tính để tư vấn, không phải cam kết. Thẻ này tính riêng theo tiền điện bạn nhập và có trừ hao hụt, nên có thể khác số hoàn vốn in trên tờ gói và báo giá.${window.BaoGia ? BaoGia.vatNote() : ''}</p>`;
 }
 function calcField(id, label, val, step){ return `<label class="calc-f"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" step="${step || 'any'}" value="${val}"></label>`; }
 function toolsHtml(){

@@ -55,22 +55,20 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   ok('tự chọn gói lệch mức: có nhắc', off.sys.id === '02' && /nên dùng gói 09/.test(off.note), off);
   // bảng gốc khớp từng tờ gói: giá, số tấm × 565 = kWp in trên tờ, pin, biến tần
   const FL = [['01', 74, 3.955, 16, 7, 1, 1.5, '6K ECO II'], ['02', 78, 5.085, 16, 9, 1.5, 2, '6K ECO II'], ['03', 91, 6.215, 21.5, 11, 2, 2.5, '6K ECO II'], ['05', 99, 8.475, 21.5, 15, 3, 3.5, '6K ECO II'], ['06', 119, 9.605, 21.5, 17, 3.5, 4, '12K PRO G2'], ['07', 152, 10.735, 37, 19, 4, 5, '12K PRO G2'], ['08', 159, 12.43, 37, 22, 5, 6, '12K PRO G2'], ['09', 168, 14.69, 37, 26, 6, 7, '12K PRO G2']];
-  const tb = await p.evaluate(() => HMT_PACKS); ok('bảng giá khớp 8 tờ gói', tb.length === 8 && FL.every((f, i) => { const g = tb[i]; return g[0] === f[0] && g[1] === f[1] && near(g[2], f[2]) && near(f[4] * 565 / 1000, f[2]) && g[3] === f[3] && g[4] === f[4] && g[5] === 565 && g[6] === f[5] && g[7] === f[6] && g[8].includes(f[7]); }), tb);
-  // tính lại độc lập ở Node cho 3,5 triệu, gói 05
-  const T = [[100, 1901], [100, 2289], [200, 2894], [300, 3456], [1e9, 3844]], cost = (k) => { let s = 0; for (const [n, d] of T) { const u = Math.min(k, n); s += u * d; k -= u; } return s * 1.08; };
-  const kwh = 700 + (3.5e6 / 1.08 - (190100 + 228900 + 578800 + 1036800)) / 3844, prod = 8.475 * 1350 / 12 * 0.92, used = Math.min(prod, kwh * 0.9), saved = 3.5e6 - cost(kwh - used);
-  let r = await calc({});
-  ok('3,5 triệu, gói 05: kWh, tiết kiệm, hoàn vốn đúng với phép tính độc lập', near(r.cons, kwh, 0.01) && near(r.used, used, 0.01) && near(r.save, saved, 5001) && r.save % 1e4 === 0 && near(r.years, 99e6 / saved / 12, 1e-4) && r.after + r.save === 3.5e6, [r, kwh, saved]);
-  ok('kết quả trùng thẻ hoàn vốn sẵn có', await p.evaluate(() => { const x = paybackOf(3.5e6, 8.475, 99e6, 1350, 0.08, 0.9), y = BaoGia.compute({ bill: '3,5', pack: '05', yld: '1350', vat: '8', use: '90' }); return x.years === y.years; }));
-  ok('nhân viên không tự nhập giá khi quản trị chưa cho', !!(await calc({ pack: 'custom', cKwp: '5', cPrice: '80', cBat: '10' })).err.pack);
-  r = await calc({ bill: '0,1', pack: '01' }); ok('tiền điện rất thấp vẫn ra số hữu hạn', !r.err && isFinite(r.years) && r.after >= 0, r);
+  const PAY0 = [4.2, 3.2, 3.1, 2.2, 2.4, 2.5, 2.2, 2];
+  const tb = await p.evaluate(() => HMT_PACKS); ok('bảng giá khớp 8 tờ gói', tb.length === 8 && FL.every((f, i) => { const g = tb[i]; return g[0] === f[0] && g[1] === f[1] && near(g[2], f[2]) && near(f[4] * 565 / 1000, f[2]) && g[3] === f[3] && g[4] === f[4] && g[5] === 565 && g[6] === f[5] && g[7] === f[6] && g[8].includes(f[7]) && g[9] === PAY0[i]; }), tb);
+  // hoàn vốn in ra: đúng số trên tờ gói, chỉ khi tiền điện nằm trong mức của gói
+  const PAY = [['1,2', 4.2], ['1,8', 3.2], ['2,3', 3.1], ['3,2', 2.2], ['3,8', 2.4], ['4,5', 2.5], ['5,5', 2.2], ['6,5', 2]], got = []; for (const [t, y] of PAY) { const x = await calc({ bill: t }); got.push([t, y, x.pay, x.save, x.years]); }
+  ok('hoàn vốn theo đúng 8 tờ gói, không kèm số app tự tính', got.every((x) => x[1] === x[2] && x[3] === undefined && x[4] === undefined), got);
+  ok('tiền điện ngoài mức của gói: bỏ hoàn vốn và nói cho nhân viên', off.pay === 0 && g4.pay === 0 && /không in số hoàn vốn/.test(off.note) && /không in số hoàn vốn/.test(g4.note), [off, g4]);
+  let r; ok('nhân viên không tự nhập giá khi quản trị chưa cho', !!(await calc({ pack: 'custom', cKwp: '5', cPrice: '80', cBat: '10' })).err.pack);
 
   // ---- 3. Màn nhập ----
   ok('Phiếu lắp đặt đứng đầu tab Công cụ, Báo giá nhanh ngay sau', await p.evaluate(() => { const y = (id) => document.getElementById(id).getBoundingClientRect(); return y('pl-muc').height > 0 && y('pl-muc').top < y('bg-section').top && y('bg-section').top < y('toc-list').top; }));
   ok('Báo giá nhanh mang số 2, mục sau từ số 3', (await p.evaluate(async () => { await loadGuideData(); return [document.querySelector('#bg-section .toc-num').textContent, ...[...document.querySelectorAll('#toc-list .toc-num')].slice(0, 2).map((e) => e.textContent)].join(); })) === '2,3,4');
   await go(p); ok('ô chọn không có "tự nhập giá" với nhân viên', !(await p.locator('#bg-pack option[value=custom]').count()));
   await p.click('#bg-head'); ok('bấm lại thì thu gọn', !(await p.locator('#bg-body').isVisible())); await p.click('#bg-head');
-  await type(p, 'bill', '3.500.000'); ok('gõ tiền điện ra gợi ý ngay', /Gợi ý: Gói 05[\s\S]*99\.000\.000 đ \(chưa gồm VAT\)[\s\S]*hoàn vốn khoảng 2,\d năm/.test(await live(p)), await live(p));
+  await type(p, 'bill', '3.500.000'); ok('gõ tiền điện ra gợi ý ngay', /Gợi ý: Gói 05[\s\S]*99\.000\.000 đ \(chưa gồm VAT\)[\s\S]*Hoàn vốn ước tính 2,2 năm, theo tờ gói/.test(await live(p)), await live(p));
   if (shots) { await type(p, 'name', 'Khách Mẫu'); await p.locator('#bg-section').scrollIntoViewIfNeeded(); await p.evaluate(() => document.getElementById('bg-section').scrollIntoView()); await p.waitForTimeout(100); await p.screenshot({ path: shots + '/1-lap-bao-gia.png' }); }
   await type(p, 'bill', '2,8'); ok('màn nhân viên nhắc thiếu gói 04', /chưa có gói 04/.test(await live(p))); await type(p, 'bill', '8'); ok('trên 7 triệu: nhắc khảo sát, không ra giá', /khảo sát/.test(await p.locator('[data-e=pack]').innerText()) && !(await live(p)).trim());
   await type(p, 'bill', 'xyz'); ok('gõ sai thì nhắc ngay tại ô, không ra số', /Nhập từ 100 nghìn/.test(await p.locator('[data-e=bill]').innerText()) && !(await live(p)).trim());
@@ -114,17 +112,24 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   }, { s: st(o), cfg: cfg || {} });
   let q = await words({ name: 'Khách Mẫu' });
   ok('ô công ty chưa điền thì không in: bảo hành, địa chỉ, hiệu lực', !/Bảo hành|Hiệu lực|Điện thoại|undefined|NaN|null/.test(q.txt), q.txt);
-  ok('có giá, công suất, hoàn vốn, câu ước tính, câu khảo sát', /99\.000\.000 đ/.test(q.txt) && /Giá lắp đặt/.test(q.txt) && /8,475 kWp \(15 tấm JA Solar 565 W\)/.test(q.txt) && /Senergy SE 6K ECO II, 6 kW, 1 pha/.test(q.txt) && /21,5 kWh, Powerix LiFePO4/.test(q.txt) && /Tủ ATS, giá đỡ, phụ kiện, vận chuyển và lắp đặt/.test(q.txt.replace(/\n/g, ' ')) && /khoảng 2,\d năm/.test(q.txt) && /không phải cam kết/.test(q.txt.replace(/\n/g, ' ')) && /khảo sát/.test(q.txt) && /VAT tiền điện 8%/.test(q.txt), q.txt);
-  { const g = await words({ bill: '2,8' }); ok('lời nhắc nội bộ không in lên báo giá', !/chưa có gói|tạm dùng/i.test(g.txt), g.txt); }
-  ok('mặc định ghi rõ chưa gồm VAT trên báo giá, hoàn vốn nói rõ cơ sở', /^Chưa gồm VAT$/m.test(q.txt) && /Hoàn vốn tính trên giá chưa gồm VAT/.test(q.txt.replace(/\n/g, ' ')), q.txt);
+  ok('có giá, công suất, hoàn vốn, câu ước tính, câu khảo sát', /99\.000\.000 đ/.test(q.txt) && /Giá lắp đặt/.test(q.txt) && /8,475 kWp \(15 tấm JA Solar 565 W\)/.test(q.txt) && /Senergy SE 6K ECO II, 6 kW, 1 pha/.test(q.txt) && /21,5 kWh, Powerix LiFePO4/.test(q.txt) && /Tủ ATS, giá đỡ, phụ kiện, vận chuyển và lắp đặt/.test(q.txt.replace(/\n/g, ' ')) && /^2,2 năm$/m.test(q.txt) && /không phải cam kết/.test(q.txt.replace(/\n/g, ' ')) && /khảo sát/.test(q.txt) && !/Tiết kiệm|còn khoảng|kWh mỗi tháng|Cách ước tính/i.test(q.txt), q.txt);
+  { const g = await words({ bill: '2,8' }); ok('ngoài mức: báo giá không có hoàn vốn, lời nhắc nội bộ không in ra', !/chưa có gói|tạm dùng|hoàn vốn|tờ gói/i.test(g.txt) && /Giá chốt sau/.test(g.txt), g.txt); }
+  ok('mặc định ghi rõ chưa gồm VAT trên báo giá', /^Chưa gồm VAT$/m.test(q.txt), q.txt);
   q = await words({ name: 'Nguyễn Hoàng Phương Khánh Vy và gia đình ông Trần Văn Đức', addr: 'A'.repeat(120), phone: '0900000000', note: 'Ghi chú rất dài có dấu ặễộự '.repeat(9).slice(0, 240), by: 'W'.repeat(60), validD: '2027-01-15T00:00:00+07:00' }, { warranty: 'Bảo hành thử '.repeat(12), phone: '0'.repeat(60), addr: 'Địa chỉ thử '.repeat(11), vat: 'chua', includes: 'tấm pin, '.repeat(22) });
   ok('nội dung dài hết cỡ: không chữ nào ra ngoài lề, trang tự dài thêm', !q.bad.length && q.h > 1754 && /Chưa gồm VAT/.test(q.txt) && /Hiệu lực đến 15\/01\/2027/.test(q.txt), [q.bad, q.h]);
   if (shots) fs.writeFileSync(shots + '/dai-nhat.png', Buffer.from(q.png));
 
   // ---- 6. Hệ tự nhập (quản trị) ----
+  const OWN = { pack: 'custom', cKwp: '8,475', cPrice: '99', cBat: '21,5' };
+  // tính lại độc lập ở Node cho hệ tự nhập 8,475 kWp, 99 triệu, 3,5 triệu tiền điện
+  const T = [[100, 1901], [100, 2289], [200, 2894], [300, 3456], [1e9, 3844]], cost = (k) => { let s = 0; for (const [n, d] of T) { const u = Math.min(k, n); s += u * d; k -= u; } return s * 1.08; };
+  const kwh = 700 + (3.5e6 / 1.08 - (190100 + 228900 + 578800 + 1036800)) / 3844, prod = 8.475 * 1350 / 12 * 0.92, used = Math.min(prod, kwh * 0.9), saved = 3.5e6 - cost(kwh - used);
+  r = await calc(OWN);
+  ok('hệ tự nhập: kWh, tiết kiệm, hoàn vốn đúng với phép tính độc lập', near(r.cons, kwh, 0.01) && near(r.used, used, 0.01) && near(r.save, saved, 5001) && r.save % 1e4 === 0 && near(r.years, 99e6 / saved / 12, 1e-4) && r.after + r.save === 3.5e6, [r, kwh, saved]);
+  ok('kết quả trùng thẻ hoàn vốn sẵn có', await p.evaluate((s) => { const x = paybackOf(3.5e6, 8.475, 99e6, 1350, 0.08, 0.9), y = BaoGia.compute(s); return x.years === y.years; }, st(OWN)));
   r = await p.evaluate((s) => BaoGia.compute(s), st({ pack: 'custom', cKwp: '5', cPrice: '45 triệu', cBat: '' })); ok('hệ không pin: bắt buộc nhập phần dùng ban ngày', !!r.err.cDay && !r.err.cPrice, r);
   r = await p.evaluate((s) => BaoGia.compute(s), st({ pack: 'custom', cKwp: '5', cPrice: '45', cBat: '0', cDay: '40' })); ok('hệ không pin: không trừ hao hụt pin, chỉ thay phần ban ngày', near(r.prod, 5 * 1350 / 12, 1e-6) && near(r.used, Math.min(r.prod, r.cons * 0.4), 1e-6) && /hòa lưới/.test(r.sys.title), r);
-  q = await words({ pack: 'custom', cKwp: '5', cPrice: '45', cDay: '40', name: 'A' }, { panel: 'HÃNG THỬ', batt: 'HÃNG THỬ' }); ok('hệ tự nhập: không gán hãng, không ghi "trọn gói" khi chưa điền phần đã gồm', !/HÃNG THỬ|trọn gói|Pin lưu trữ|thay pin/.test(q.txt) && /Giá hệ thống/.test(q.txt), q.txt);
+  q = await words({ pack: 'custom', cKwp: '5', cPrice: '45', cDay: '40', name: 'A' }, { panel: 'HÃNG THỬ', batt: 'HÃNG THỬ' }); ok('hệ tự nhập: không gán hãng, không ghi "trọn gói" khi chưa điền phần đã gồm', !/HÃNG THỬ|trọn gói|Pin lưu trữ|thay pin/.test(q.txt) && /Giá hệ thống/.test(q.txt) && /Tiết kiệm mỗi tháng/.test(q.txt) && /VAT tiền điện 8%/.test(q.txt) && /Hoàn vốn tính trên giá chưa gồm VAT/.test(q.txt.replace(/\n/g, ' ')), q.txt);
   // từ thẻ hoàn vốn cũ
   await p.evaluate(async () => { await loadGuideData(); toggleTocSection('tools'); document.getElementById('pb-bill').value = '4.5'; calcPayback(); }); await p.click('[data-bg=calc]'); await p.waitForTimeout(600);
   ok('nút ở thẻ hoàn vốn mang số sang', /4\.500\.000 đ[\s\S]*Gói 07/.test(await live(p)), await live(p));
@@ -135,11 +140,11 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   for (const w of [320, 360]) { await p.setViewportSize({ width: w, height: 760 }); const o = await p.evaluate(() => ({ doc: document.documentElement.scrollWidth, cut: [...document.querySelectorAll('#view-prices .subtabs button')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth).length })); ok(`quản trị ${w}px: không tràn ngang, 4 nút con hiện đủ chữ`, o.doc <= w && !o.cut, o); }
   await p.setViewportSize({ width: 360, height: 760 });
   await p.fill('[data-ap="1"][data-f=price]', '890'); await p.fill('[data-ap="2"][data-f=id]', '02'); await p.click('[data-bg=ad-save]'); ok('trùng tên gói: báo lỗi, không lưu', /trùng tên/.test(await p.locator('#ad-err').innerText()) && !(await p.evaluate(() => window.__db.writes.length)));
-  await p.fill('[data-ap="2"][data-f=id]', '03'); await p.fill('[data-ap="2"][data-f=from]', '1,8'); await p.click('[data-bg=ad-save]'); ok('mức tiền điện chồng nhau: báo lỗi', /chồng nhau/.test(await p.locator('#ad-err').innerText())); await p.fill('[data-ap="2"][data-f=from]', '2'); await p.fill('[data-ap="1"][data-f=price]', '89,5'); await p.selectOption('[data-ag=vat]', 'gom'); await p.click('[data-bg=ad-save]'); await p.waitForTimeout(80);
+  await p.fill('[data-ap="2"][data-f=id]', '03'); await p.fill('[data-ap="2"][data-f=from]', '1,8'); await p.click('[data-bg=ad-save]'); ok('mức tiền điện chồng nhau: báo lỗi', /chồng nhau/.test(await p.locator('#ad-err').innerText())); await p.fill('[data-ap="2"][data-f=from]', '2'); await p.fill('[data-ap="1"][data-f=price]', '89,5'); await p.fill('[data-ap="1"][data-f=pay]', '3,4'); await p.selectOption('[data-ag=vat]', 'gom'); await p.click('[data-bg=ad-save]'); await p.waitForTimeout(80);
   ok('hỏi lại, nêu đúng giá đổi', /Gói 02: 78 triệu → 89,5 triệu/.test(await p.locator('#confirm-modal-text').innerText()), await p.locator('#confirm-modal-text').innerText());
   await p.evaluate(() => resolveConfirm(true)); await p.waitForTimeout(150);
   r = await p.evaluate(() => ({ w: window.__db.writes, e: Object.keys(qSyncEdits), n: questions.length, d: DEFAULT_QUESTIONS.length, pk: HMT_PACKS[1], line: document.getElementById('ad-state').textContent }));
-  ok('lưu vào question_edits/cfg-bao-gia, không lẫn vào câu hỏi, áp dụng ngay cho cả thẻ hoàn vốn', r.w.length === 1 && r.w[0][0] === 'question_edits' && r.w[0][1] === 'cfg-bao-gia' && r.w[0][2].packs[1].price === 89.5 && !r.e.length && r.n === r.d && r.pk[1] === 89.5 && /30\/12\/2026/.test(r.line), { ...r, w: r.w.length });
+  ok('lưu vào question_edits/cfg-bao-gia, không lẫn vào câu hỏi, áp dụng ngay cho cả thẻ hoàn vốn', r.w.length === 1 && r.w[0][0] === 'question_edits' && r.w[0][1] === 'cfg-bao-gia' && r.w[0][2].packs[1].price === 89.5 && r.w[0][2].packs[1].pay === 3.4 && !r.e.length && r.n === r.d && r.pk[1] === 89.5 && /30\/12\/2026/.test(r.line), { ...r, w: r.w.length });
   const saved1 = r.w[0][2]; ok('dữ liệu lưu không có mảng lồng mảng, không undefined (Firestore từ chối)', JSON.stringify(saved1).indexOf('[[') < 0 && Object.values(saved1).every((x) => x !== undefined));
   await p.evaluate(() => { window.__deny = 1; }); await p.fill('[data-ap="0"][data-f=price]', '80'); await p.click('[data-bg=ad-save]'); await p.waitForTimeout(80); await p.evaluate(() => resolveConfirm(true)); await p.waitForTimeout(100);
   ok('máy chủ từ chối: báo rõ, giá cũ giữ nguyên', /không có quyền/.test(await p.locator('#ad-err').innerText()) && (await p.evaluate(() => HMT_PACKS[0][1])) === 74);
@@ -173,7 +178,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   ok('đọc đúng ai có trong danh sách, nhớ cả khi mất mạng', !r[0] && r[1] === true && r[2] === true, r); await p.context().close();
 
   // ---- 11. Sang năm 2027 ----
-  p = await open({ now: '2027-01-02T08:00:00+07:00' }); await go(p); await type(p, 'bill', '3,5'); ok('từ 01/01/2027 VAT tiền điện tự lấy 10%', (await p.evaluate(() => BaoGia.compute(BaoGia._state().st).vat)) === 10); ok('báo giá sang năm ghi VAT tiền điện 10%', (await p.evaluate(async () => { const t = [], o = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (x) { t.push(x); }; const s = BaoGia._state(); await BaoGia.renderQuote({ r: BaoGia.compute(s.st), cfg: s.cfg, date: new Date() }); CanvasRenderingContext2D.prototype.fillText = o; return t.join(' '); })).includes('VAT tiền điện 10%')); await p.context().close();
+  p = await open({ admin: true, now: '2027-01-02T08:00:00+07:00' }); await go(p); await type(p, 'bill', '3,5'); ok('từ 01/01/2027 VAT tiền điện tự lấy 10%', (await p.evaluate(() => BaoGia.compute({ ...BaoGia._state().st, pack: 'custom', cKwp: '5', cPrice: '80', cBat: '10' }).vat)) === 10); ok('báo giá sang năm ghi VAT tiền điện 10%', (await p.evaluate(async () => { const t = [], o = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (x) { t.push(x); }; const s = BaoGia._state(); await BaoGia.renderQuote({ r: BaoGia.compute({ ...s.st, pack: 'custom', cKwp: '5', cPrice: '80', cBat: '10' }), cfg: s.cfg, date: new Date() }); CanvasRenderingContext2D.prototype.fillText = o; return t.join(' '); })).includes('VAT tiền điện 10%')); await p.context().close();
   ok('không có lỗi trang', !errs.length, errs);
   await b.close(); srv.close(); console.log(`\n${pass} đạt, ${fail} lỗi`); process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

@@ -1,6 +1,7 @@
 /* ==========================================================================
    Báo giá nhanh (tab Công cụ → 🧾 Báo giá nhanh) và bảng giá gói (Quản trị → 💰 Bảng giá)
    - Nhập tiền điện → gợi ý gói, tiết kiệm, hoàn vốn → xuất ảnh PNG / PDF A4 có logo để gửi khách.
+   - Hoàn vốn của gói in theo tờ gói HMT (trường pay), không phải số app tự tính. Chỉ hệ tự nhập mới dùng số app tính.
    - Cách tính dùng chung với thẻ "Ước tính tiết kiệm và hoàn vốn" trong app.js
      (kwhFromBill, paybackOf, suggestPack, HMT_PACKS). Không viết lại ở đây.
    - Thông tin khách CHỈ nằm trong bộ nhớ lúc lập báo giá: không gửi lên máy chủ, không lưu trên máy.
@@ -13,7 +14,7 @@
   const CACHE_KEY = 'hmt-bao-gia-cfg';
   const BILL = [0.1, 50], PRICE = [10, 5000];          // triệu đồng
   const DEF = {
-    packs: HMT_PACKS.map((g) => ({ id: g[0], price: g[1], bat: g[3], n: g[4], w: g[5], from: g[6], to: g[7], inv: g[8] })),
+    packs: HMT_PACKS.map((g) => ({ id: g[0], price: g[1], bat: g[3], n: g[4], w: g[5], from: g[6], to: g[7], inv: g[8], pay: g[9] })),
     includes: 'tủ ATS, giá đỡ, phụ kiện, vận chuyển và lắp đặt', panel: 'JA Solar', batt: 'Powerix LiFePO4',
     warranty: '', phone: '', addr: '', vat: 'chua', staffCustom: false, updatedAt: 0, by: '',
   };
@@ -71,10 +72,10 @@
     const seen = new Set(), packs = [];
     for(const g of raw.packs.slice(0, 20)){
       if(!g || typeof g !== 'object') return null;
-      const id = clean(g.id, 12), v = [g.price, g.bat, g.n, g.w, g.from, g.to].map(Number);
-      const [price, bat, n, w, from, to] = v;
-      if(!id || seen.has(id.toLowerCase()) || v.some((x) => !isFinite(x)) || price < PRICE[0] || price > PRICE[1] || bat < 0 || bat > 500 || n < 1 || n > 500 || n % 1 || w < 100 || w > 1000 || from < 0 || to > BILL[1] || from >= to) return null;
-      seen.add(id.toLowerCase()); packs.push({ id, price, bat, n, w, from, to, inv: clean(g.inv, 80) });
+      const id = clean(g.id, 12), v = [g.price, g.bat, g.n, g.w, g.from, g.to, g.pay || 0].map(Number);
+      const [price, bat, n, w, from, to, pay] = v;
+      if(!id || seen.has(id.toLowerCase()) || v.some((x) => !isFinite(x)) || price < PRICE[0] || price > PRICE[1] || bat < 0 || bat > 500 || n < 1 || n > 500 || n % 1 || w < 100 || w > 1000 || from < 0 || to > BILL[1] || from >= to || pay < 0 || pay > 30) return null;
+      seen.add(id.toLowerCase()); packs.push({ id, price, bat, n, w, from, to, inv: clean(g.inv, 80), pay });
     }
     if(!packs.length) return null;
     packs.sort((a, b) => a.from - b.from);
@@ -87,7 +88,7 @@
   }
   function useCfg(c, state){
     cfg = c; cfgState = state;
-    setHmtPacks(c.packs.map((g) => [g.id, g.price, kwpOf(g), g.bat, g.n, g.w, g.from, g.to, g.inv]));
+    setHmtPacks(c.packs.map((g) => [g.id, g.price, kwpOf(g), g.bat, g.n, g.w, g.from, g.to, g.inv, g.pay]));
     if(st.pack !== 'auto' && st.pack !== 'custom' && !c.packs.some((g) => g.id === st.pack)) st.pack = 'auto';
     if(st.pack === 'custom' && !canCustom()) st.pack = 'auto';
     renderForm(); if($('view-prices') && $('view-prices').classList.contains('active') && !adDirty) renderAdmin();
@@ -121,11 +122,11 @@
     const err = {}, bill = vnMoney(s.bill, BILL[0], BILL[1]);
     if(!String(s.bill).trim()) err.bill = 'Nhập tiền điện mỗi tháng.';
     else if(isNaN(bill)) err.bill = 'Nhập từ 100 nghìn đến 50 triệu, ví dụ 3,5 hoặc 3.500.000.';
-    const yld = vnNumber(s.yld, 800, 1800), vat = String(s.vat).trim() === '' ? elecVatPct() : vnNumber(s.vat, 0, 15), use = vnNumber(s.use, 10, 100);
+    const custom = s.pack === 'custom', a = custom ? s : blank();      // gói không dùng các giả định, ô đó đang ẩn
+    const yld = vnNumber(a.yld, 800, 1800), vat = String(a.vat).trim() === '' ? elecVatPct() : vnNumber(a.vat, 0, 15), use = vnNumber(a.use, 10, 100);
     if(isNaN(yld)) err.yld = 'Từ 800 đến 1.800.';
     if(isNaN(vat)) err.vat = 'Từ 0 đến 15.';
     if(isNaN(use)) err.use = 'Từ 10 đến 100.';
-    const custom = s.pack === 'custom';
     let sys, share = use, loss = 0.08;
     if(custom){
       const kwp = vnNumber(s.cKwp, 0.5, 200), bat = String(s.cBat).trim() === '' ? 0 : vnNumber(s.cBat, 0, 500), price = vnMoney(s.cPrice, PRICE[0], PRICE[1]);
@@ -150,9 +151,14 @@
       if(!g) return { err: { pack: 'Chọn lại gói.' } };
       sys = { kwp: kwpOf(g), bat: g.bat, price: g.price, n: g.n, w: g.w, id: g.id, inv: g.inv, panel: cfg.panel, batt: cfg.batt, title: `Gói ${g.id}${g.bat > 0 ? ' · Hòa lưới có lưu trữ' : ''}`, includes: cfg.includes, custom: false };
     }
+    if(!custom){                                         // gói: chỉ in số hoàn vốn của tờ gói, và chỉ khi tiền điện nằm trong mức của gói đó
+      const g = cfg.packs.find((x) => x.id === sys.id), inRange = bill >= g.from && bill <= g.to;
+      if(!inRange && g.pay) note += ' Báo giá không in số hoàn vốn, vì số trên tờ gói chỉ đúng cho mức tiền điện của gói.';
+      return { bill: bill * 1e6, cons, sys, auto, note: note.trim(), pay: inRange ? g.pay : 0, from: g.from, to: g.to };
+    }
     const r = paybackOf(bill * 1e6, sys.kwp, sys.price * 1e6, yld, vat / 100, share / 100, loss);
     const save = Math.min(bill * 1e6, Math.round(r.save / 1e4) * 1e4);     // số ước tính: làm tròn 10.000 đ
-    return { bill: bill * 1e6, cons, prod: r.prod, used: r.used, save, after: bill * 1e6 - save, years: r.years, sys, auto, note, yld, vat, share, loss };
+    return { bill: bill * 1e6, cons, prod: r.prod, used: r.used, save, after: bill * 1e6 - save, years: r.years, sys, auto, note, own: true, yld, vat, share, loss };
   }
 
   /* ---------- Vẽ báo giá ---------- */
@@ -212,20 +218,25 @@
     row('Khách hàng', q.name || 'Quý khách');
     if(q.phone) row('Điện thoại', q.phone);
     if(q.addr) row('Nơi lắp đặt', q.addr);
-    row('Tiền điện hiện nay', `${dong(r.bill)} mỗi tháng (khoảng ${fmtN(r.cons, 0)} kWh)`);
+    row('Tiền điện hiện nay', `${dong(r.bill)} mỗi tháng`);
     y += 26; head('HỆ THỐNG'); quoteRows(q).forEach((x) => row(x[0], x[1]));
     // Giá
     y += 4; const vt = VAT_TXT[q.cfg.vat]; cx.fillStyle = NAVY; cx.fillRect(M, y, R - M, 132);
     f(600, 29); text(r.sys.custom ? 'Giá hệ thống' : 'Giá lắp đặt', M + 36, y + (vt ? 60 : 77), '#fff'); if(vt){ f(700, 29); text(vt, M + 36, y + 100, '#FFD98A'); }
-    f(800, 58); text(dong(r.sys.price * 1e6), R - 36, y + 86, '#fff', 'right'); y += 132 + 66;
-    // Ước tính
-    head('ƯỚC TÍNH TIẾT KIỆM');
-    const cw = (R - M) / 3, num = [['Tiết kiệm mỗi tháng', dong(r.save), GREEN], ['Tiền điện còn khoảng', dong(r.after), INK], ['Thời gian hoàn vốn', `khoảng ${fmtN(r.years, 1)} năm`, GREEN]];
-    num.forEach(([k, v, c], i) => { f(400, 25); text(k, M + i * cw, y, SUB); f(800, 36); text(v, M + i * cw, y + 50, c); });
-    y += 102; f(400, 26); para(`Hệ tạo ra khoảng ${fmtN(r.prod, 0)} kWh mỗi tháng${r.prod - r.used < 1 ? '' : `, trong đó dùng được khoảng ${fmtN(r.used, 0)} kWh`}.`, M, R - M, 36, INK); y += 10;
-    f(400, 23); para(basisText(r, q.cfg.vat), M, R - M, 34, SUB); y += 12;
+    f(800, 58); text(dong(r.sys.price * 1e6), R - 36, y + 86, '#fff', 'right'); y += 132;
+    if(r.own){                                           // hệ tự nhập: số app ước tính theo tiền điện của khách, kèm cách tính
+      y += 66; head('ƯỚC TÍNH TIẾT KIỆM');
+      const cw = (R - M) / 3, num = [['Tiết kiệm mỗi tháng', dong(r.save), GREEN], ['Tiền điện còn khoảng', dong(r.after), INK], ['Thời gian hoàn vốn', `khoảng ${fmtN(r.years, 1)} năm`, GREEN]];
+      num.forEach(([k, v, c], i) => { f(400, 25); text(k, M + i * cw, y, SUB); f(800, 36); text(v, M + i * cw, y + 50, c); });
+      y += 102; f(400, 26); para(`Hệ tạo ra khoảng ${fmtN(r.prod, 0)} kWh mỗi tháng${r.prod - r.used < 1 ? '' : `, trong đó dùng được khoảng ${fmtN(r.used, 0)} kWh`}.`, M, R - M, 36, INK); y += 10;
+      f(400, 23); para(basisText(r, q.cfg.vat), M, R - M, 34, SUB); y += 12;
+    } else if(r.pay){                                    // gói: số hoàn vốn của tờ gói
+      y += 16; cx.fillStyle = '#E8F4EE'; cx.fillRect(M, y, R - M, 118);
+      f(600, 29); text('Hoàn vốn ước tính', M + 36, y + 52, INK); f(400, 24); text(`Cho nhà trả tiền điện ${fmtN(r.from, 2)} đến ${fmtN(r.to, 2)} triệu mỗi tháng`, M + 36, y + 90, SUB);
+      f(800, 48); text(`${r.pay.toLocaleString('vi-VN', { minimumFractionDigits: 1 })} năm`, R - 36, y + 76, GREEN, 'right'); y += 118 + 54;
+    } else y += 54;
     // Lưu ý
-    f(600, 25); para('Tiết kiệm và hoàn vốn là số ước tính, không phải cam kết. Giá chốt sau khi khảo sát mái và đường dây tại nhà.', M, R - M, 36, INK);
+    f(600, 25); para((r.own ? 'Tiết kiệm và hoàn vốn là số ước tính, không phải cam kết. ' : r.pay ? 'Hoàn vốn là số ước tính, không phải cam kết. ' : '') + 'Giá chốt sau khi khảo sát mái và đường dây tại nhà.', M, R - M, 36, INK);
     if(q.note){ y += 12; f(400, 26); para('Ghi chú: ' + q.note, M, R - M, 37, INK); }
     // Người lập, ghim ở cuối trang
     f(500, 26); const by = [q.by, q.byPhone].filter(Boolean).join(' · '), bl = by ? wrap(cx, 'Người lập: ' + by, R - M) : [];
@@ -328,7 +339,7 @@
         <label class="calc-f"><span>Điện thoại người lập</span><input id="bg-by-phone" type="tel" maxlength="20" value="${esc(byPhone)}" placeholder="Nhớ cho lần sau" autocomplete="off"></label>
         <label class="calc-f bg-wide"><span>Ghi chú trên báo giá</span><textarea data-k="note" rows="2" maxlength="240" placeholder="Không bắt buộc">${esc(st.note)}</textarea></label>
       </div></details>
-      <details class="bg-more"><summary>Giả định khi tính</summary><div class="calc-grid">
+      <details class="bg-more" id="bg-assume"><summary>Giả định khi tính</summary><div class="calc-grid">
         ${inp('yld', 'Sản lượng (kWh/kWp/năm)', { mode: 'decimal' })}${inp('vat', 'VAT tiền điện (%)', { mode: 'decimal', ph: `Tự lấy ${elecVatPct()}%` })}
         ${inp('use', 'Phần điện được thay (%), hệ có pin', { mode: 'decimal' })}
       </div></details>
@@ -341,7 +352,7 @@
   function fillPacks(){
     const sel = $('bg-pack'); if(!sel) return;
     sel.innerHTML = '<option value="auto">Tự gợi ý theo tiền điện</option>' + cfg.packs.map((g) => `<option value="${esc(g.id)}">Gói ${esc(g.id)} · ${fmtN(kwpOf(g), 3)} kWp · ${fmtN(g.price, 3)} triệu</option>`).join('') + (canCustom() ? '<option value="custom">Tự nhập công suất và giá</option>' : '');
-    sel.value = st.pack; $('bg-custom').style.display = st.pack === 'custom' ? '' : 'none'; $('bg-cfg').textContent = cfgLine();
+    sel.value = st.pack; $('bg-custom').style.display = $('bg-assume').style.display = st.pack === 'custom' ? '' : 'none'; $('bg-cfg').textContent = cfgLine();
   }
   function showErr(err){ document.querySelectorAll('#bg-body [data-e]').forEach((e) => { const t = (err && err[e.dataset.e]) || ''; e.textContent = t; const i = e.parentElement.querySelector('[data-k]'); if(i) i.setAttribute('aria-invalid', t ? 'true' : 'false'); }); }
   function live(){
@@ -353,10 +364,10 @@
       showErr(e); return;
     }
     showErr();
-    const warn = r.save <= 0 ? 'Hệ này không giảm được tiền điện, xem lại số đã nhập.' : r.years > 7 ? 'Hoàn vốn lâu. Hỏi thêm khách có cần điện dự phòng không, hoặc cân nhắc hệ hòa lưới.' : '';
+    const warn = !r.own ? '' : r.save <= 0 ? 'Hệ này không giảm được tiền điện, xem lại số đã nhập.' : r.years > 7 ? 'Hoàn vốn lâu. Hỏi thêm khách có cần điện dự phòng không, hoặc cân nhắc hệ hòa lưới.' : '';
     el.innerHTML = `<div class="calc-line">Tiền điện <b>${dong(r.bill)}</b> mỗi tháng, khoảng <b>${fmtN(r.cons, 0)} kWh</b></div>
       <div class="calc-line">${r.auto ? 'Gợi ý: ' : ''}<b>${esc(r.sys.title)}</b>, ${fmtN(r.sys.kwp, 3)} kWp${r.sys.bat ? `, pin ${fmtN(r.sys.bat, 1)} kWh` : ''}, giá <b>${dong(r.sys.price * 1e6)}</b>${cfg.vat ? ` (${VAT_TXT[cfg.vat].toLowerCase().replace('vat', 'VAT')})` : ''}</div>
-      ${r.save > 0 ? `<div class="calc-res ${r.years <= 4 ? 'ok' : 'warn'}">Tiết kiệm khoảng <b>${dong(r.save)}</b> mỗi tháng, hoàn vốn khoảng <b>${fmtN(r.years, 1)} năm</b></div>` : ''}${r.note ? `<div class="calc-res warn">⚠ ${esc(r.note)}</div>` : ''}${warn ? `<div class="calc-line">⚠ ${warn}</div>` : ''}`;
+      ${!r.own ? (r.pay ? `<div class="calc-res ok">Hoàn vốn ước tính <b>${fmtN(r.pay, 1)} năm</b>, theo tờ gói</div>` : '') : r.save > 0 ? `<div class="calc-res ${r.years <= 4 ? 'ok' : 'warn'}">Tiết kiệm khoảng <b>${dong(r.save)}</b> mỗi tháng, hoàn vốn khoảng <b>${fmtN(r.years, 1)} năm</b></div>` : ''}${r.note ? `<div class="calc-res warn">⚠ ${esc(r.note)}</div>` : ''}${warn ? `<div class="calc-line">⚠ ${warn}</div>` : ''}`;
   }
   async function make(btn){
     if(!allowed()) return;
@@ -366,7 +377,7 @@
       if(i){ const d = i.closest('details'); if(d) d.open = true; i.focus(); i.scrollIntoView({ block: 'center' }); }
       return;
     }
-    if(r.save <= 0){ toast('Hệ này không giảm được tiền điện, xem lại số đã nhập.'); return; }
+    if(r.own && r.save <= 0){ toast('Hệ này không giảm được tiền điện, xem lại số đã nhập.'); return; }
     let valid = null;
     if(st.valid){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(st.valid); valid = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; if(!valid || isoDay(valid) !== st.valid || st.valid < isoDay(new Date())){ toast('Ngày hiệu lực phải từ hôm nay trở đi.'); return; } }
     const q = { r, cfg: clone(cfg), date: new Date(), valid, name: clean(st.name, 60), phone: clean(st.phone, 20), addr: clean(st.addr, 120), note: clean(st.note, 240), by: clean(byName, 60), byPhone: clean(byPhone, 20) };
@@ -414,12 +425,12 @@
   const show3 = (x) => String(x).replace('.', ',');
   function renderAdmin(fresh){
     const box = $('prices-box'); if(!box || !isAdmin()) return;
-    if(!ad || fresh || !adDirty){ ad = clone(cfg); ad.packs.forEach((g) => { ['price', 'bat', 'n', 'w', 'from', 'to'].forEach((k) => { g[k] = show3(g[k]); }); }); adDirty = false; }
+    if(!ad || fresh || !adDirty){ ad = clone(cfg); ad.packs.forEach((g) => { ['price', 'bat', 'n', 'w', 'from', 'to', 'pay'].forEach((k) => { g[k] = show3(g[k]); }); }); adDirty = false; }
     const t = (k, label, max, ph) => `<label class="calc-f bg-wide"><span>${label}</span><input data-ag="${k}" type="text" maxlength="${max}" placeholder="${esc(ph)}" value="${esc(ad[k])}" autocomplete="off"></label>`;
     box.innerHTML = `
       <p class="lb-note" id="ad-state"></p>
       <div id="ad-packs">${ad.packs.map((g, i) => `<div class="card bg-pack"><div class="bg-pack-h"><label>Gói <input data-ap="${i}" data-f="id" type="text" maxlength="12" value="${esc(g.id)}" aria-label="Tên gói" autocomplete="off"></label><span data-kwp="${i}"></span><button type="button" class="icon-btn danger" data-bg="ad-del" data-i="${i}" aria-label="Xoá gói">🗑</button></div>
-        <div class="calc-grid">${numIn(g, i, 'from', 'Tiền điện từ (triệu đ)')}${numIn(g, i, 'to', 'Đến (triệu đ)')}${numIn(g, i, 'price', 'Giá (triệu đ)')}${numIn(g, i, 'bat', 'Pin lưu trữ (kWh)')}${numIn(g, i, 'n', 'Số tấm pin')}${numIn(g, i, 'w', 'Công suất tấm (W)')}<label class="calc-f bg-wide"><span>Biến tần</span><input data-ap="${i}" data-f="inv" type="text" maxlength="80" placeholder="Để trống thì không in" value="${esc(g.inv)}" autocomplete="off"></label></div></div>`).join('')}</div>
+        <div class="calc-grid">${numIn(g, i, 'from', 'Tiền điện từ (triệu đ)')}${numIn(g, i, 'to', 'Đến (triệu đ)')}${numIn(g, i, 'price', 'Giá (triệu đ)')}${numIn(g, i, 'pay', 'Hoàn vốn in ra (năm)')}${numIn(g, i, 'bat', 'Pin lưu trữ (kWh)')}${numIn(g, i, 'n', 'Số tấm pin')}${numIn(g, i, 'w', 'Công suất tấm (W)')}<label class="calc-f bg-wide"><span>Biến tần</span><input data-ap="${i}" data-f="inv" type="text" maxlength="80" placeholder="Để trống thì không in" value="${esc(g.inv)}" autocomplete="off"></label></div></div>`).join('')}</div>
       <button type="button" class="secondary bg-add" data-bg="ad-add">➕ Thêm gói</button>
       <div class="card"><div class="st-title" style="margin-top:0;">In trên báo giá</div><div class="calc-grid">
         <label class="calc-f bg-wide"><span>Giá gói đã gồm VAT chưa?</span><select data-ag="vat"><option value="">Chưa chọn, không ghi trên báo giá</option><option value="gom">Đã gồm VAT</option><option value="chua">Chưa gồm VAT</option></select></label>
@@ -449,7 +460,8 @@
       if(isNaN(n) || n % 1) return { err: `${nm}: số tấm là số nguyên từ 1 đến 500.` };
       if(isNaN(w)) return { err: `${nm}: công suất tấm từ 100 đến 1.000 W.` };
       ids.add(id.toLowerCase()); if(isNaN(from) || isNaN(to) || from >= to) return { err: `${nm}: mức tiền điện phải từ thấp đến cao, ví dụ từ 2 đến 2,5 triệu.` };
-      packs.push({ id, price, bat, n, w, from, to, inv: g.inv });
+      const pay = String(g.pay).trim() === '' ? 0 : vnNumber(g.pay, 0, 30); if(isNaN(pay)) return { err: `${nm}: hoàn vốn từ 0 đến 30 năm, để trống thì không in.` };
+      packs.push({ id, price, bat, n, w, from, to, pay, inv: g.inv });
     }
     packs.sort((a, b) => a.from - b.from);
     for(let i = 1; i < packs.length; i++) if(packs[i].from < packs[i - 1].to) return { err: `Gói ${packs[i - 1].id} và gói ${packs[i].id} có mức tiền điện chồng nhau.` };
@@ -459,7 +471,7 @@
   }
   function changes(a, b){
     const L = [], tr = (x) => fmtN(x, 3) + ' triệu';
-    b.packs.forEach((g) => { const o = a.packs.find((x) => x.id === g.id); if(!o) L.push(`Thêm gói ${g.id}: ${tr(g.price)}`); else { if(o.price !== g.price) L.push(`Gói ${g.id}: ${tr(o.price)} → ${tr(g.price)}`); if(o.n !== g.n || o.w !== g.w || o.bat !== g.bat) L.push(`Gói ${g.id}: ${fmtN(kwpOf(g), 3)} kWp, pin ${fmtN(g.bat, 1)} kWh`); if(o.from !== g.from || o.to !== g.to) L.push(`Gói ${g.id}: tiền điện ${fmtN(g.from, 2)} đến ${fmtN(g.to, 2)} triệu`); } });
+    b.packs.forEach((g) => { const o = a.packs.find((x) => x.id === g.id); if(!o) L.push(`Thêm gói ${g.id}: ${tr(g.price)}`); else { if(o.price !== g.price) L.push(`Gói ${g.id}: ${tr(o.price)} → ${tr(g.price)}`); if(o.n !== g.n || o.w !== g.w || o.bat !== g.bat) L.push(`Gói ${g.id}: ${fmtN(kwpOf(g), 3)} kWp, pin ${fmtN(g.bat, 1)} kWh`); if(o.pay !== g.pay) L.push(`Gói ${g.id}: hoàn vốn in ra ${g.pay ? fmtN(g.pay, 1) + ' năm' : 'để trống'}`); if(o.from !== g.from || o.to !== g.to) L.push(`Gói ${g.id}: tiền điện ${fmtN(g.from, 2)} đến ${fmtN(g.to, 2)} triệu`); } });
     a.packs.forEach((o) => { if(!b.packs.some((g) => g.id === o.id)) L.push(`Bỏ gói ${o.id}`); });
     return L;
   }
@@ -482,7 +494,7 @@
   document.addEventListener('input', onEdit); document.addEventListener('change', onEdit);
   function onEdit(e){
     const t = e.target, d = t.dataset || {};
-    if(d.k && t.closest('#bg-body')){ st[d.k] = t.value; if(d.k === 'pack') $('bg-custom').style.display = t.value === 'custom' ? '' : 'none'; live(); }
+    if(d.k && t.closest('#bg-body')){ st[d.k] = t.value; if(d.k === 'pack') $('bg-custom').style.display = $('bg-assume').style.display = t.value === 'custom' ? '' : 'none'; live(); }
     else if(t.id === 'bg-by') byName = t.value;
     else if(t.id === 'bg-by-phone'){ byPhone = t.value; try{ const v = clean(t.value, 20); if(v) localStorage.setItem(phoneKey(), v); else localStorage.removeItem(phoneKey()); }catch(x){} }
     else if(ad && d.ap != null && d.f && t.closest('#prices-box')){ ad.packs[+d.ap][d.f] = t.value; adDirty = true; $('ad-state').textContent = 'Có thay đổi chưa lưu.'; adKwp(); }
@@ -496,9 +508,9 @@
     else if(a === 'close') closeView();
     else if(a === 'png' || a === 'pdf') share(a);
     else if(a === 'calc') fromCalc();
-    else if(a === 'ad-add'){ ad.packs.push({ id: '', price: '', bat: '', n: '', from: '', to: '', inv: '', w: show3((cfg.packs[0] || {}).w || 565) }); adDirty = true; renderAdmin(); const x = document.querySelectorAll('#ad-packs [data-f="id"]'); x[x.length - 1].focus(); }
+    else if(a === 'ad-add'){ ad.packs.push({ id: '', price: '', bat: '', n: '', from: '', to: '', pay: '', inv: '', w: show3((cfg.packs[0] || {}).w || 565) }); adDirty = true; renderAdmin(); const x = document.querySelectorAll('#ad-packs [data-f="id"]'); x[x.length - 1].focus(); }
     else if(a === 'ad-del'){ ad.packs.splice(+b.dataset.i, 1); adDirty = true; renderAdmin(); }
-    else if(a === 'ad-reset'){ if(!(await showConfirm('Đưa các gói ban đầu vào các ô? Chưa lưu cho đến khi bấm "Lưu bảng giá".'))) return; ad.packs = clone(DEF.packs).map((g) => { ['price', 'bat', 'n', 'w', 'from', 'to'].forEach((k) => { g[k] = show3(g[k]); }); return g; }); adDirty = true; renderAdmin(); }
+    else if(a === 'ad-reset'){ if(!(await showConfirm('Đưa các gói ban đầu vào các ô? Chưa lưu cho đến khi bấm "Lưu bảng giá".'))) return; ad.packs = clone(DEF.packs).map((g) => { ['price', 'bat', 'n', 'w', 'from', 'to', 'pay'].forEach((k) => { g[k] = show3(g[k]); }); return g; }); adDirty = true; renderAdmin(); }
     else if(a === 'ad-save') saveAdmin(b);
   });
   document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && $('bg-view')) closeView(); });

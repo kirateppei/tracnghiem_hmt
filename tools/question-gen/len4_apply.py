@@ -3,7 +3,7 @@
 #   python3 tools/question-gen/len4_apply.py --write  -> ghi
 # Mỗi file JSON: { "id": { "0": "đáp án mới ở vị trí 0", "2": "...",           (thay đáp án theo vị trí)
 #                          "options": [...4], "c": 1,                          (thay cả bộ đáp án và chỉ số đúng — chỉ khi đổi có chủ ý)
-#                          "q": "câu hỏi mới", "e": "giải thích mới", "d": "tb", "g": "nhóm" } }
+#                          "q": "câu hỏi mới", "e": "giải thích mới", "e_sub": [["cũ", "mới"]], "d": "tb", "g": "nhóm" } }
 # Không có "c" thì chỉ số đáp án đúng giữ nguyên. Chạy lại nhiều lần cho kết quả như nhau.
 import json, sys, glob, os, re, unicodedata
 WRITE = '--write' in sys.argv
@@ -24,6 +24,9 @@ for f in sorted(glob.glob(HERE + '/len4/*.json')):
             if k.isdigit(): q['options'][int(k)] = v
         if 'q' in ch: q['question'] = ch['q']
         if 'e' in ch: q['explanation'] = ch['e']
+        for old, new in ch.get('e_sub', []):
+            if new not in q['explanation']:
+                assert old in q['explanation'], (qid, old); q['explanation'] = q['explanation'].replace(old, new)
         if 'd' in ch: assert ch['d'] in ('de', 'tb', 'kho'); q['difficulty'] = ch['d']
         if 'g' in ch: q['group'] = ch['g']
         o = q['options']; assert len(o) == 4 and all(isinstance(x, str) and x.strip() for x in o), qid

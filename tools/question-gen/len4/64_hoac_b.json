@@ -1,0 +1,131 @@
+{
+ "hq267": {
+  "0": "Biến tần tản nhiệt kém, quá nhiệt, giảm công suất, có khi dừng máy",
+  "1": "Điện áp lưới tăng cao hoặc dao động, làm các thiết bị khác trong nhà bị hỏng"
+ },
+ "hq288": {
+  "3": "Do nước mưa hoặc hơi ẩm làm lớp vỏ mềm ra, sau đó dòng điện nhỏ không đủ nóng để sấy khô vỏ cáp"
+ },
+ "hq291": {
+  "0": "Tụ đã hỏng, cần cắt ra và thay ngay vì có nguy cơ nổ, chảy dầu",
+  "3": "Bình thường khi chạy lâu năm, chỉ cần sơn lại vỏ hoặc lau sạch chỗ gỉ sét"
+ },
+ "hq297": {
+  "2": "Xếp đứng theo cách đóng gói của hãng, lót mềm, chằng buộc chắc",
+  "3": "Dựng nghiêng tựa vào thành xe hoặc nóc cabin, không cần lót vì khung nhôm đã đỡ kính"
+ },
+ "hq298": {
+  "3": "Buộc thân cây hoặc cành lớn vào khung giàn pin để gió không làm cành va vào tấm"
+ },
+ "hq299": {
+  "3": "Dùng dây đai an toàn hay xe nâng, cách ly bên dưới, tránh đường dây",
+  "2": "Chỉ cần đội mũ bảo hộ hoặc đi giày chống trượt khi trèo lên cây"
+ },
+ "hq300": {
+  "3": "Dùng sào tre khô hoặc gậy gỗ đứng dưới đất đập cành xuống, vì tre khô không dẫn điện"
+ },
+ "hq302": {
+  "3": "Quấn thêm nhiều lớp băng keo (hoặc băng cao su) rồi bọc ống ruột gà bên ngoài để chuột không cắn tiếp"
+ },
+ "hq331": {
+  "0": "Đề nghị gia cố hay thay mái, xà gồ trước rồi mới lắp hệ thống",
+  "1": "Dán keo hoặc sơn chống gỉ lên chỗ thủng rồi lắp như mái bình thường"
+ },
+ "hq338": {
+  "2": "Chuỗi thứ ba có thể thiếu 1 tấm hay có 1 tấm bị chập diode bypass",
+  "1": "Đồng hồ đo sai do pin yếu hoặc que tiếp xúc kém, cần đo lại cả ba chuỗi"
+ },
+ "hq340": {
+  "0": "Kéo căng dây cho thẳng hoặc nâng dây lên để dây chỉ chạm nhẹ vào mép tôn ở một điểm"
+ },
+ "hq360": {
+  "0": "Sáng sớm, chiều mát, nước sạch, chổi mềm cán dài, không đứng lên mặt tấm pin",
+  "3": "Giữa trưa nắng to cho mau khô, dùng xà phòng giặt đậm đặc hoặc bàn chải cứng"
+ },
+ "hq379": {
+  "3": "Chỉ đặt các thanh rail nhôm hoặc thép trực tiếp lên mặt sàn bê tông mà không cần cố định"
+ },
+ "hq383": {
+  "0": "Bảo vệ người dùng, thiết bị khi có sét lan truyền hay rò rỉ điện",
+  "2": "Làm cho các tấm pin hoặc biến tần mát hơn khi nhiệt độ môi trường tăng cao"
+ },
+ "hq395": {
+  "2": "Để tránh cắm ngược cực, tránh vượt quá giới hạn điện áp cho phép của cổng MPPT trên inverter",
+  "3": "Vì quy định bắt buộc phải ghi số liệu vào biên bản nghiệm thu hoặc hồ sơ gửi điện lực"
+ },
+ "hq397": {
+  "2": "Có hiện tượng đổi màu, nhựa bị biến dạng hay có mùi khét",
+  "1": "Dây cáp được bó gọn gàng, cố định bằng dây rút hoặc kẹp vào thanh ray"
+ },
+ "hq405": {
+  "3": "Có thể tận dụng nóc tủ pin để cất giữ quần áo hoặc đồ dùng gia đình"
+ },
+ "hq422": {
+  "0": "Công trình xây dựng là nhà hay có kết cấu dạng nhà, kể cả bề mặt bao che công trình",
+  "3": "Mọi khu đất trống, ao hồ hoặc mặt nước thuộc quyền sử dụng của chủ đầu tư"
+ },
+ "hq433": {
+  "0": "Bộ lưu điện UPS (hoặc bộ tích điện) lắp giữa tấm pin và biến tần để giữ lại phần điện dư ban ngày"
+ },
+ "hq472": {
+  "2": "Nơi bằng phẳng, khô ráo, không ai giẫm hay va vào",
+  "3": "Ngay sát lối xe chạy hoặc cửa ra vào để tiện bốc lên mái"
+ },
+ "hq508": {
+  "0": "Bên trong pin lưu trữ hoặc tủ pin"
+ },
+ "hq509": {
+  "2": "Tài liệu hướng dẫn hay app của hãng",
+  "3": "Nhãn thông số dán ở mặt sau tấm pin hoặc trên khung"
+ },
+ "hq539": {
+  "1": "Kiểm tra, bổ sung đồ còn thiếu, thay đồ hết hạn",
+  "3": "Khóa kỹ trong kho hoặc tủ của công ty"
+ },
+ "hq541": {
+  "3": "Giữ chặt nút bấm hoặc khóa cò để trục máy không bị xoay"
+ },
+ "hq544": {
+  "2": "Hai tay trống để bám thang, đồ nghề cho vào túi hay kéo dây lên sau",
+  "1": "Một tay cầm đồ nghề hoặc tấm nhỏ, tay kia vịn vào thang để leo cho nhanh hơn"
+ },
+ "hq546": {
+  "1": "Ép chặt vết thương bằng gạc hay vải sạch",
+  "3": "Xối nước hoặc cồn liên tục cho tới khi máu tự ngừng chảy"
+ },
+ "hq571": {
+  "0": "Thay bằng aptomat có dòng lớn hơn hoặc loại chậm hơn để khỏi bị nhảy nữa"
+ },
+ "hq591": {
+  "2": "Chia sẻ quyền xem hay tạo tài khoản phụ",
+  "1": "Lắp thêm một biến tần hoặc logger nữa, mỗi máy một tài khoản"
+ },
+ "hq610": {
+  "1": "Trên nóc xe tải hoặc container"
+ },
+ "hq618": {
+  "0": "Gom về, giao cho đơn vị thu gom, tái chế phù hợp",
+  "2": "Chôn sâu dưới vườn hoặc bãi đất trống vì tấm pin tự phân hủy theo thời gian"
+ },
+ "hq628": {
+  "1": "Chỉ cần tắt app giám sát hoặc WiFi, còn hệ thống cứ để chạy bình thường khi thợ làm"
+ },
+ "hq634": {
+  "1": "Tra văn bản mới nhất, hỏi lại UBND cấp xã hay điện lực",
+  "0": "Trích một bài viết cũ trên mạng hoặc trên nhóm Zalo rồi khuyên khách làm theo ngay"
+ },
+ "hq646": {
+  "1": "Đặt máy sát sàn nhà, phía sau cánh cửa hoặc gầm cầu thang để trẻ không nhìn thấy"
+ },
+ "hq715": {
+  "0": "Không nên lắp, cần chọn máy khác hay cách đấu khác",
+  "1": "Chỉ cần cài giới hạn dòng trên app hoặc màn hình là máy chịu được"
+ },
+ "hq724": {
+  "0": "Tấm pin ngừng phát điện hoặc báo lỗi, ngoài ra máy và pin không sao"
+ },
+ "hq745": {
+  "3": "Điện áp sạc, xả sai, pin sạc không đầy, có khi bị bảo vệ ngắt",
+  "2": "Biến tần tự động nhận lại đúng loại pin sau lần sạc đầu tiên hoặc sau khi khởi động lại"
+ }
+}

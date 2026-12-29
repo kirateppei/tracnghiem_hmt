@@ -1,0 +1,83 @@
+{
+ "g542": {
+  "0": "cần dùng loại kẹp chuyên dụng phù hợp với loại tôn để đảm bảo chống thấm và chịu tải gió"
+ },
+ "tool131": {
+  "0": "giúp phát hiện chuỗi pin có dòng điện thấp bất thường so với các chuỗi khác để khoanh vùng sự cố mà không cần ngắt mạch"
+ },
+ "tool144": {
+  "2": "đo điện trở của hệ thống tiếp địa và cọc tiếp đất để đánh giá khả năng thoát dòng sự cố và sét xuống đất"
+ },
+ "hq37": {
+  "0": "Tấm bị che bóng hoặc bẩn cục bộ hay có cell bị nứt"
+ },
+ "hq53": {
+  "2": "Biến tần ngắt lưới liên tục hay vận hành sai quy định của điện lực"
+ },
+ "hq68": {
+  "1": "Điện áp pin thấp chỉ khoảng 48 V nên dòng điện rất lớn"
+ },
+ "hq125": {
+  "1": "Nứt vi mô và cell chết/mất kết nối"
+ },
+ "hq128": {
+  "3": "Góc nghiêng quá nhỏ gần như nằm phẳng nên nước mưa không trôi hết bụi"
+ },
+ "hq184": {
+  "0": "Máy tự động chọn thang đo phù hợp"
+ },
+ "hq224": {
+  "1": "Nhận biết từng nhánh và từng biến tần để đối chiếu sơ đồ khi đóng cắt hay sửa chữa"
+ },
+ "hq256": {
+  "3": "Tủ gom chuỗi DC hay còn gọi là combiner box"
+ },
+ "hq368": {
+  "3": "Chỉ làm khi việc đó thuộc phạm vi được giao và đủ an toàn"
+ },
+ "hq395": {
+  "2": "Để tránh cắm ngược cực và tránh vượt quá giới hạn điện áp cho phép của cổng MPPT trên inverter"
+ },
+ "hq399": {
+  "1": "Aptomat DC hay còn gọi là DC Switch"
+ },
+ "hq463": {
+  "3": "Inox như SUS304"
+ },
+ "hq483": {
+  "1": "Điện áp khi hở mạch lúc chưa nối tải"
+ },
+ "hq570": {
+  "0": "Aptomat loại nhỏ dạng tép"
+ },
+ "hq618": {
+  "0": "Gom về giao cho đơn vị thu gom tái chế phù hợp"
+ },
+ "hq634": {
+  "1": "Tra văn bản mới nhất và hỏi lại UBND cấp xã hay điện lực"
+ },
+ "hq715": {
+  "0": "Không nên lắp mà phải chọn máy khác hay cách đấu khác"
+ },
+ "hq723": {
+  "2": "Máy phát điện dự phòng nếu model hỗ trợ"
+ },
+ "hq822": {
+  "0": "Vị trí và chiều lắp của CT hay đồng hồ đo"
+ },
+ "hq865": {
+  "0": "Hiện tượng PID do điện thế cao gây suy giảm"
+ },
+ "hq904": {
+  "2": "Chia đôi chuỗi thứ ba rồi đo tiếp từng nửa để khoanh vùng chỗ lỗi"
+ },
+ "hq906": {
+  "1": "Một phần chuỗi có dòng thấp hơn do bị che hay hỏng cell nên diode bypass mở"
+ },
+ "hq923": {
+  "1": "Trạng thái máy chủ của hãng và thông báo bảo trì hệ thống"
+ },
+ "hq929": {
+  "1": "Tháng này có dùng thêm thiết bị không và kỳ ghi điện có gồm những ngày trước khi lắp không"
+ }
+}

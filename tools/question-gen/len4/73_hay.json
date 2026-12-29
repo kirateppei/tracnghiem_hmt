@@ -1,0 +1,165 @@
+{
+ "vidq13": {
+  "1": "Hotspot: điểm nóng cục bộ do cell bị che hoặc hỏng, có thể gây cháy",
+  "3": "Hiện tượng bình thường khi tấm pin chạy hết công suất hay giữa trưa nắng gắt"
+ },
+ "tool174": {
+  "3": "phát hiện các điểm nóng bất thường trên tấm pin, mối nối, cầu đấu do tiếp xúc kém hoặc hư hỏng trước khi xảy ra sự cố nghiêm trọng",
+  "2": "đo nhiệt độ môi trường hay cường độ bức xạ tại vị trí lắp đặt để tính hiệu suất tấm pin, thay thế cho cảm biến bức xạ"
+ },
+ "hq30": {
+  "2": "Để khi có rò điện hoặc sét lan truyền, dòng sự cố đi xuống đất, bảo vệ người",
+  "1": "Để khung tích thêm điện tử từ đất hay từ không khí, giúp tấm pin phát được nhiều điện hơn"
+ },
+ "hq124": {
+  "2": "Một nhóm cell bị diode bypass đi tắt, do bóng che hoặc diode, cell lỗi",
+  "1": "Biến tần quá nhiệt hay quá tải nên dồn công suất vào nhóm cell gần hộp nối"
+ },
+ "hq133": {
+  "0": "Ampe kìm đang để thang AC hoặc không đo được DC, còn dòng chuỗi là DC",
+  "1": "Biến tần báo sai dòng hay cảm biến dòng bị trôi, cần gửi máy về hãng hiệu chỉnh"
+ },
+ "hq299": {
+  "3": "Dùng dây đai an toàn hoặc xe nâng, cách ly bên dưới, tránh đường dây",
+  "0": "Trèo nhanh cho xong việc, buộc một sợi dây thừng hay dây điện vào thắt lưng là đủ an toàn"
+ },
+ "hq331": {
+  "0": "Đề nghị gia cố hoặc thay mái, xà gồ trước rồi mới lắp hệ thống",
+  "3": "Bắt vít dày hơn bình thường hay dùng vít dài hơn là được"
+ },
+ "hq383": {
+  "0": "Bảo vệ người dùng, thiết bị khi có sét lan truyền hoặc rò rỉ điện",
+  "1": "Giúp hệ thống sản xuất ra nhiều điện năng hơn vào những ngày nắng gắt hay nhiều mây"
+ },
+ "hq397": {
+  "2": "Có hiện tượng đổi màu, nhựa bị biến dạng hoặc có mùi khét",
+  "0": "Đầu nối khô ráo, sạch sẽ, hai nửa cắm khít hay khó rút bằng tay"
+ },
+ "hq422": {
+  "0": "Công trình xây dựng là nhà hoặc có kết cấu dạng nhà, kể cả bề mặt bao che công trình",
+  "1": "Chỉ nhà ở của hộ gia đình hay cá nhân có giấy chứng nhận quyền sở hữu nhà"
+ },
+ "hq472": {
+  "2": "Nơi bằng phẳng, khô ráo, không ai giẫm hoặc va vào",
+  "0": "Dựa tạm vào gốc cây hay tường rào ngoài sân"
+ },
+ "hq544": {
+  "2": "Hai tay trống để bám thang, đồ nghề để trong túi hoặc kéo dây lên sau",
+  "0": "Một tay cầm máy khoan, một tay cầm nước hay dây điện"
+ },
+ "hq766": {
+  "0": "Ngừng dùng, loại bỏ hoặc gửi kiểm tra",
+  "3": "Giặt sạch hay phơi khô rồi dùng tiếp"
+ },
+ "hq788": {
+  "0": "Ổ cắm không có dây tiếp địa hoặc dây bị đứt",
+  "3": "Đồng hồ đo sai cực hay hết pin"
+ },
+ "hq815": {
+  "1": "Cầu dao đảo hoặc bộ ATS có khóa liên động",
+  "0": "Ổ cắm kéo dài hay ổ chia điện"
+ },
+ "hq822": {
+  "0": "Vị trí và chiều lắp CT hoặc đồng hồ đo",
+  "3": "Hạn bảo hành pin hay biến tần"
+ },
+ "hq203": {
+  "2": "Qua app giám sát SEMS Portal của hãng khi máy có internet"
+ },
+ "hq206": {
+  "1": "Kết nối giám sát trực tuyến lên cloud qua module WiFi"
+ },
+ "hq231": {
+  "1": "Điểm tiếp địa của khung giá đỡ"
+ },
+ "hq256": {
+  "3": "Tủ gom chuỗi DC (combiner box)"
+ },
+ "hq399": {
+  "1": "Aptomat DC (DC Switch)"
+ },
+ "hq546": {
+  "1": "Ép chặt vết thương bằng gạc sạch"
+ },
+ "hq509": {
+  "2": "Tài liệu hướng dẫn của hãng"
+ },
+ "hq591": {
+  "2": "Chia sẻ quyền xem qua tài khoản phụ"
+ },
+ "hq53": {
+  "1": "Không ảnh hưởng gì, mã lưới nào hay mã nước nào cũng như nhau"
+ },
+ "hq88": {
+  "3": "Cáp DC của chuỗi quá dài hay quá nhỏ làm sụt áp, kéo dòng xuống thấp hơn"
+ },
+ "hq112": {
+  "3": "Mất kết nối giám sát WiFi/4G hay mất dữ liệu, máy báo lỗi lưới thay thế"
+ },
+ "hq171": {
+  "2": "Cầu đấu mát hơn mới là cầu đấu hỏng hay bị đứt, vì dòng không chạy qua được nó"
+ },
+ "hq186": {
+  "3": "Dùng que đo trần không nắp chụp hay kim dài cho dễ chạm sâu vào cực pin"
+ },
+ "hq259": {
+  "3": "Đổ nước làm nguội trước hay chờ trời tối, rồi rút"
+ },
+ "hq715": {
+  "2": "Vẫn lắp được vì biến tần tự giới hạn dòng ngắn mạch hay dòng sự cố"
+ },
+ "hq864": {
+  "1": "Không làm gì, chờ mùa mưa hay mùa lạnh"
+ },
+ "hq875": {
+  "1": "Đổi cực tính của chuỗi 14 tấm hay chuỗi 16 tấm để điện áp hai chuỗi bù lại cho nhau"
+ },
+ "hq887": {
+  "0": "Giảm công suất tấm pin hay hạ dòng sạc"
+ },
+ "hq906": {
+  "0": "Biến tần cài sai mã lưới hay sai chế độ nên chuỗi này bị giới hạn công suất ở giữa dải điện áp"
+ },
+ "hq925": {
+  "2": "Màu tấm pin hay màu khung"
+ },
+ "hq933": {
+  "2": "Thay dây tiếp địa hay cọc tiếp địa"
+ },
+ "hq948": {
+  "3": "Tăng độ sáng màn hình hay tắt đèn báo"
+ },
+ "hq191": {
+  "2": "Laser đo trực tiếp nhiệt độ tại đúng một điểm nhỏ hay một vết sáng"
+ },
+ "hq250": {
+  "2": "Biến tần tăng công suất tấm pin lên gấp đôi hay gấp ba"
+ },
+ "hq301": {
+  "0": "Lá khô che bớt nắng hay giữ ẩm làm dây lạnh đi nên dòng điện chạy chậm lại"
+ },
+ "hq324": {
+  "2": "Phải bảo trì mỗi ngày hay mỗi tuần"
+ },
+ "hq333": {
+  "3": "Làm bình thường, sấm còn xa hay chưa mưa"
+ },
+ "hq369": {
+  "3": "Không cần kiểm tra hay thử trước"
+ },
+ "hq237": {
+  "0": "Đèn xanh nghĩa là máy đang lỗi cách điện hoặc chạm đất, cần đo lại các chuỗi"
+ },
+ "hq272": {
+  "3": "Keo giúp chống nóng hoặc chống nước cho đầu nối"
+ },
+ "hq286": {
+  "0": "Được, chỉ cần mang ủng cao su hoặc giày đế mềm và đi nhẹ chân"
+ },
+ "hq323": {
+  "2": "Chỉ lắp được trên mái ngói hoặc mái bê tông"
+ },
+ "hq1017": {
+  "1": "Không ảnh hưởng gì, vì tổng số tấm hoặc tổng công suất vẫn như nhau"
+ }
+}

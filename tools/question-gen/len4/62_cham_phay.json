@@ -1,0 +1,112 @@
+{
+ "hq191": {
+  "0": "Laser đo khoảng cách tới vật; máy dùng số đó để tự bù sai số nhiệt độ"
+ },
+ "hq272": {
+  "1": "Trét keo kín giúp đầu nối bền hơn; nên làm cho mọi đầu nối trên mái"
+ },
+ "hq857": {
+  "0": "Do dòng điện rò từ tấm pin chạy qua khung; chỉ cần đóng thêm cọc tiếp địa là hết ăn mòn"
+ },
+ "hq935": {
+  "3": "Hệ B vì mất sản lượng mỗi ngày; mùi khét ở hệ A chờ được vài ngày nữa"
+ },
+ "hq190": {
+  "2": "Máy hỏng cảm biến; đầu cos đang mang dòng thì phải hiện nóng hơn dây dẫn",
+  "0": "Phải đo khi trời mưa hoặc tưới ướt mặt kim loại để máy đọc đúng nhiệt độ"
+ },
+ "hq214": {
+  "0": "Là tấm tản nhiệt phụ; nên tháo hẳn ra vào mùa nóng cho máy mát hơn",
+  "2": "Là ngăn đặt pin/ắc quy lưu trữ"
+ },
+ "hq1021": {
+  "1": "Vì có một tấm bị che thì biến tần tự tắt cả chuỗi; làm vậy để bảo vệ tấm đó khỏi điểm nóng"
+ },
+ "hq1019": {
+  "2": "Đúng; tấm công suất lớn luôn cho nhiều kWh hơn trên cùng diện tích mái, cùng hướng"
+ },
+ "hq324": {
+  "0": "Phải thay một phần tấm pin mỗi năm; HMT chịu toàn bộ chi phí"
+ },
+ "hq122": {
+  "1": "Kiểm tra vết bẩn, bóng che chỗ đó, nếu sạch mà vẫn nóng thì làm hồ sơ bảo hành",
+  "3": "Bỏ qua vì tấm vẫn phát điện; điểm nóng chỉ làm giảm vài phần trăm sản lượng"
+ },
+ "hq186": {
+  "0": "Tháo đồ kim loại trên tay, không để que hay dụng cụ chạm cùng lúc hai cực",
+  "1": "Không cần lưu ý gì đặc biệt; điện áp pin chỉ khoảng 15 V nên không gây nguy hiểm"
+ },
+ "hq237": {
+  "3": "Biến tần vẫn đang có điện, muốn tháo lắp phải cắt AC, DC rồi chờ xả",
+  "1": "Máy đang ở chế độ chờ; có thể tháo dây AC nhưng chưa được tháo dây DC"
+ },
+ "hq262": {
+  "3": "Không, máy chỉ đo dòng AC, còn dòng chuỗi pin là DC nên cần ampe kìm có thang A DC",
+  "0": "Có, ampe kìm nào cũng đo được cả dòng AC lẫn DC; chỉ khác nhau ở độ chính xác"
+ },
+ "hq286": {
+  "2": "Không nên, vì dễ gây nứt vi mô, hãy dùng lối đi riêng và chổi cán dài",
+  "1": "Được đứng lên nếu đi tất vải; chỉ giẫm vào phần khung nhôm của tấm"
+ },
+ "hq323": {
+  "1": "Cần khảo sát hướng mái, bóng che, kết cấu, việc này HMT làm miễn phí",
+  "3": "Đúng, mái nào cũng lắp được; chỉ cần trả thêm tiền khung giá đỡ"
+ },
+ "hq333": {
+  "2": "Chưa lên mái, theo dõi thời tiết, chỉ làm việc dưới đất an toàn cho tới khi hết giông",
+  "1": "Vẫn làm trên mái nhưng đeo găng tay cách điện, ủng cao su; khi nào mưa thì xuống"
+ },
+ "hq337": {
+  "3": "Không ghép lẫn, lấy đúng loại từ kho, đánh dấu chỗ chưa đấu",
+  "1": "Ghép tạm hai hãng với nhau, siết thật chặt, quấn băng keo; vài tháng sau quay lại thay"
+ },
+ "hq355": {
+  "2": "Tắt biến tần, ngắt DC, giữ khoảng cách, chuẩn bị bình chữa cháy, không rút MC4 khi còn tải",
+  "3": "Rút ngay đầu MC4 đang bốc khói để tách mạch; để lâu lửa sẽ cháy lan sang đầu nối bên cạnh"
+ },
+ "hq364": {
+  "0": "Chờ mái khô hoặc dùng biện pháp chống trượt, dây đai neo chắc chắn, không vội",
+  "2": "Đi chân đất hoặc đi dép cho bám rồi làm nhanh phần còn lại; việc nhỏ nên không cần đeo dây"
+ },
+ "hq366": {
+  "3": "Dừng việc, đưa xuống nơi râm mát an toàn, cho uống nước, theo dõi, nặng thì gọi cấp cứu",
+  "2": "Cho uống cà phê hoặc nước tăng lực; ngồi nghỉ tại chỗ trên mái năm phút rồi làm tiếp"
+ },
+ "hq368": {
+  "3": "Chỉ làm nếu thuộc phạm vi được giao và đủ an toàn, không thì từ chối lịch sự",
+  "1": "Làm giúp nhưng không cần cắt điện; ổ cắm và đèn chỉ là điện sinh hoạt công suất nhỏ"
+ },
+ "hq369": {
+  "1": "Que không nứt, cắm đúng lỗ, chọn đúng thang, thử trước trên nguồn đã biết",
+  "2": "Cắm que đỏ vào lỗ 10A, để thang đo dòng; lỗ này chịu được dòng lớn nên an toàn"
+ },
+ "hq371": {
+  "2": "Kiểm tra mối nối, đo lại đúng cách, nếu vẫn cao thì đóng thêm cọc",
+  "0": "Rút dây tiếp địa ra rồi đo lại; máy sẽ cho kết quả đúng của riêng khung"
+ },
+ "hq434": {
+  "3": "Chưa có quy chuẩn riêng, áp dụng Luật PCCC và CNCH 2024 cùng các quy định chung",
+  "2": "Chỉ cần mua bảo hiểm cháy nổ bắt buộc là đủ; không phải áp dụng quy định nào khác"
+ },
+ "hq927": {
+  "2": "Đáng nghi, vì khoảng 9,6 kWh/kWp cao bất thường so với điều kiện Việt Nam, cần kiểm tra lại cấu hình",
+  "3": "Bình thường; tấm pin công suất lớn đời mới có thể đạt gấp đôi công suất ghi trên nhãn khi trời nắng tốt",
+  "1": "Bình thường vào ngày nắng tốt, hệ 5 kWp đạt 48 kWh/ngày là chuyện thường"
+ },
+ "hq1015": {
+  "0": "10 kWp đo ở điều kiện thử chuẩn, thực tế thấp hơn và đổi theo nắng, nhiệt độ, đêm bằng 0",
+  "2": "Đúng nếu biến tần cũng là loại 10 kW; biến tần sẽ luôn giữ công suất ra ở mức định mức"
+ },
+ "hq1016": {
+  "1": "Không, ánh sáng tán xạ vẫn tạo điện áp cao trên chuỗi, phải tắt máy và ngắt DC đúng quy trình trước",
+  "0": "Có, khi trời mây biến tần đã tự ngắt chuỗi; đầu MC4 không còn dòng và điện áp nguy hiểm"
+ },
+ "hq1017": {
+  "3": "Dòng chuỗi bị kéo theo mái ít nắng hơn nên mất sản lượng, cần chia hai chuỗi, hai MPPT",
+  "0": "Tốt hơn, vì chuỗi dài cho điện áp cao hơn; biến tần chạy hiệu suất cao hơn cả ngày"
+ },
+ "hq1024": {
+  "1": "Pha A dễ phát ngược và tăng áp, pha B vẫn mua điện, nên đấu vào pha có tải lớn hoặc dùng máy 3 pha",
+  "3": "Không sao; điện từ biến tần tự chia đều cho cả 3 pha qua thanh cái hoặc qua tủ điện tổng nhà khách"
+ }
+}

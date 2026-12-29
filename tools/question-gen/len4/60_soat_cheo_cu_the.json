@@ -1,0 +1,76 @@
+{
+ "hq145": {
+  "2": "Mật khẩu WiFi của logger, vì đổi mật khẩu làm biến tần ngừng phát",
+  "3": "Màu vỏ dây DC và nhãn tên các chuỗi"
+ },
+ "hq180": {
+  "1": "Để tắt chế độ giữ số (HOLD) còn lại từ lần đo trước"
+ },
+ "img2_327": {
+  "0": "công tơ điện hai chiều của điện lực"
+ },
+ "hq168": {
+  "0": "Camera nhiệt chỉ đo được khi tấm pin đã ngừng phát điện"
+ },
+ "hq1004": {
+  "q": "Ghi chú dùng thứ tự: số inverter × số chuỗi mỗi máy × số tấm mỗi chuỗi. Bên trái mỗi dãy có ghi chú 2*15*18 string = 445*15*18*2 = 240,3 kWp. Ghi chú này nghĩa là gì?",
+  "e": "Mỗi dãy gắn hai inverter (ví dụ INT_1 và INT_2). 2 máy × 15 chuỗi × 18 tấm × 445 W = 240,3 kWp cho một dãy."
+ },
+ "hq469": {
+  "1": "Quét rồi hút sạch ngay"
+ },
+ "hq791": {
+  "1": "Kiểm định rồi hiệu chuẩn lại"
+ },
+ "hq666": {
+  "2": "Giữ chặt cáp, ngăn nước và bụi lọt vào"
+ },
+ "hq842": {
+  "2": "Để lại vết ố và cặn trắng khó tẩy trên kính"
+ },
+ "hq814": {
+  "3": "Dây pha tổng ngay sau công tơ, trước mọi nhánh tải"
+ },
+ "hq460": {
+  "1": "Kiểm tra khung có phẳng và thẳng hay không"
+ },
+ "hq653": {
+  "2": "Hình quả đồi, đạt đỉnh quanh trưa"
+ },
+ "hq62": {
+  "0": "An toàn nhiệt cao, lại có tuổi thọ nhiều chu kỳ sạc xả"
+ },
+ "hq45": {
+  "3": "Cell màu đen đồng nhất, hiệu suất cao hơn"
+ },
+ "hq592": {
+  "1": "Điện nhà đang dùng, điện mua vào và điện phát ra lưới"
+ },
+ "hq254": {
+  "1": "Bóng cây che tấm pin buổi sáng, chiều và lá rụng làm giảm sản lượng"
+ },
+ "hq84": {
+  "2": "Bị cháy xém, đổi màu, nứt vỏ hoặc nóng bất thường"
+ },
+ "hq997": {
+  "1": "Mỗi chuỗi một loại tấm; chuỗi 445 W và chuỗi 400 W vào MPPT khác nhau"
+ },
+ "hq67": {
+  "3": "Các khối cùng loại, cùng phiên bản, điện áp gần bằng nhau, đặt đúng địa chỉ DIP"
+ },
+ "hq976": {
+  "1": "Bảo vệ cáp, đồng thời báo cho người đào sau này biết có cáp"
+ },
+ "hq58": {
+  "2": "Ngắt CB AC trước, chờ biến tần ngừng rồi mới ngắt công tắc DC"
+ },
+ "hq82": {
+  "3": "Dòng điện của từng chuỗi pin khi hệ thống đang phát điện"
+ },
+ "hq888": {
+  "q": "Pin của một hệ hiếm khi vượt 50% dù mùa nắng, điện phát lên lưới bằng 0. Nhận định nào hợp lý?"
+ },
+ "hq940": {
+  "2": "Siết, kiểm tra kẹp, chân đế vùng mép mái, dọn vật rời và chuẩn bị quy trình tắt hệ thống"
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "g792": {
+  "1": "có thể tiếp tục thi công phần điện khi trời mưa nếu dùng găng cách điện hoặc giày bảo hộ, vì mưa không làm tăng nguy cơ điện giật"
+ },
+ "g778": {
+  "3": "có thể gây hỏng biến tần, hồ quang điện, thậm chí cháy nổ do dòng điện ngược",
+  "2": "có thể gây hỏng tấm pin do hiệu ứng PID hoặc làm giảm điện áp hở mạch của chuỗi theo thời gian"
+ },
+ "g554": {
+  "0": "thường dùng kẹp mí (clamp) hoặc vít bắt vào đường gân sóng của tấm lợp, tùy theo tải gió và kết cấu mái"
+ },
+ "g862": {
+  "3": "giúp phát hiện sớm sự cố như chuỗi pin hỏng, biến tần lỗi, hiệu suất suy giảm bất thường",
+  "1": "giúp tự động sửa biến tần lỗi từ xa hoặc thay chuỗi pin hỏng mà không cần kỹ thuật viên đến hiện trường"
+ },
+ "g814": {
+  "2": "cần đeo kính hoặc găng tay cách điện cấp thấp, có thể thao tác trong khoảng cách gần mà không cách ly"
+ },
+ "g584": {
+  "0": "bảo vệ hệ thống khỏi xung quá áp do sét đánh gần hay từ lưới truyền vào, thường lắp cả phía DC và AC",
+  "1": "bảo vệ hệ thống khỏi quá dòng do ngắn mạch, thường chỉ lắp ở phía DC, thay thế cho cầu chì hoặc aptomat"
+ },
+ "g924": {
+  "2": "đảm bảo biến tần tản nhiệt tốt, tránh giảm hiệu suất và tự hạ công suất do quá nhiệt",
+  "0": "giúp biến tần tăng điện áp đầu ra hoặc tăng sản lượng, nhất là khi trời nhiều mây và bức xạ thấp"
+ },
+ "g188": {
+  "1": "chuyển đổi DC-AC riêng cho một hoặc hai tấm pin, gắn ngay sau tấm pin, dùng phổ biến cho hệ dân dụng nhỏ"
+ },
+ "vidq13": {
+  "1": "Hotspot: điểm nóng cục bộ do cell bị che hay bị hỏng, có thể gây cháy",
+  "2": "Hiện tượng PID, do chênh lệch điện thế với khung nhôm hoặc với đất"
+ },
+ "tool51": {
+  "3": "cần đặt thang đo bằng đúng giá trị dự kiến hoặc sát dưới, không để dư để kết quả hiển thị chính xác nhất"
+ },
+ "tool174": {
+  "3": "phát hiện các điểm nóng bất thường trên tấm pin, mối nối, cầu đấu do tiếp xúc kém hay hư hỏng, trước khi xảy ra sự cố nghiêm trọng",
+  "1": "phát hiện các vết nứt bên trong lớp EVA hoặc tạp chất silicon trong tế bào pin, nhờ đó thấy được lỗi từ khâu sản xuất"
+ },
+ "hq30": {
+  "2": "Để khi có rò điện hay sét lan truyền, dòng sự cố đi xuống đất, bảo vệ người",
+  "3": "Để chống trộm hoặc chống gió, vì dây đất gắn chặt khung"
+ },
+ "hq37": {
+  "0": "Tấm bị che bóng, bẩn cục bộ hay có cell bị nứt",
+  "3": "Biến tần quá lớn so với dàn pin hoặc đặt sai chế độ nên đẩy dòng ngược lên tấm"
+ },
+ "hq48": {
+  "3": "Giữa trưa hoặc đầu giờ chiều nắng gắt để nước bốc hơi nhanh, không để lại vệt"
+ },
+ "hq53": {
+  "2": "Biến tần ngắt lưới liên tục, vận hành không đúng quy định của điện lực",
+  "0": "Tấm pin bị giảm tuổi thọ hoặc hỏng do điện áp DC của chuỗi thay đổi theo mã lưới"
+ },
+ "hq54": {
+  "0": "Cầu dao chống giật RCD (hoặc CB chống rò) lắp ở đầu ra AC, máy dựa vào nó để biết dòng ra lưới"
+ },
+ "hq64": {
+  "1": "Sai cáp/chân cắm CAN/RS485, sai giao thức, chưa chọn đúng hãng pin trong cài đặt",
+  "2": "Tấm pin bị bẩn hoặc sạc yếu nên BMS/biến tần tự ngắt liên lạc"
+ },
+ "hq73": {
+  "1": "Loại bất kỳ có ngưỡng 10 mA (hoặc nhỏ hơn), vì ngưỡng càng nhỏ thì biến tần chạy càng ổn định"
+ },
+ "hq75": {
+  "2": "Tiếp xúc kém, phát nhiệt, có thể cháy cầu đấu, cháy CB",
+  "1": "Dòng điện chạy qua ít hơn hoặc chậm hơn, nên sản lượng tăng nhẹ"
+ },
+ "hq84": {
+  "3": "Bám một lớp bụi mỏng hoặc vết nước bên ngoài vỏ nhựa sau nhiều tháng"
+ },
+ "hq88": {
+  "1": "Một số tấm trong chuỗi bị che bóng, bẩn nặng hay đã suy giảm",
+  "2": "Chuỗi bị đấu ngược cực hoặc ngược thứ tự tấm, nên dòng điện chạy yếu hơn bình thường"
+ },
+ "hq95": {
+  "0": "Pin lưu trữ đã đầy hoặc biến tần đang ở chế độ chờ (standby) nên tự ngắt kết nối với máy chủ"
+ },
+ "hq98": {
+  "0": "Lỗi làm biến tần ngừng phát, cảnh báo nguy cơ cháy, rò điện",
+  "3": "Thông báo biến tần vừa tự cập nhật firmware hoặc đổi máy chủ thành công qua mạng WiFi"
+ },
+ "hq124": {
+  "2": "Một nhóm cell bị diode bypass đi tắt, do bóng che, diode lỗi hay cell lỗi",
+  "0": "Lưới điện quá áp hoặc lệch pha, biến tần đẩy dòng ngược về đúng một phần ba tấm pin"
+ },
+ "hq132": {
+  "1": "Trời quá nắng hoặc tấm pin quá nóng nên điện áp chuỗi giảm mạnh"
+ },
+ "hq133": {
+  "0": "Ampe kìm đang để thang AC hay là loại không đo được DC, trong khi dòng chuỗi là DC",
+  "2": "Kẹp ampe kìm quá gần biến tần hoặc gần dây AC nên bị nhiễu, phải kẹp xa máy hơn 1 m"
+ },
+ "hq138": {
+  "3": "Dây rút trắng (loại nylon thường) dày hơn, buộc hai lớp hoặc ba lớp cho chắc"
+ },
+ "hq151": {
+  "1": "Kẹp cả bó như trong ảnh hoặc từng nửa bó để đo tổng dòng rồi chia đều"
+ },
+ "hq158": {
+  "3": "Kẹp vào khung nhôm của tấm pin (hoặc chân giá đỡ) để so sánh với dây xanh"
+ },
+ "hq164": {
+  "2": "Hai que vào hai cực pha khác nhau (ví dụ L1 và L2)"
+ },
+ "hq171": {
+  "0": "Cầu đấu nóng hơn tiếp xúc kém (lỏng, ôxy hoá), cần siết lại hay thay mới",
+  "1": "Camera để sai hệ số phát xạ (emissivity) hoặc sai khoảng cách nên hai điểm cùng nhiệt hiện lệch nhau 30 °C"
+ },
+ "hq199": {
+  "0": "Dùng đồng hồ vạn năng (hoặc bút thử) đo điện áp từng đèn LED ở mặt trước rồi tra bảng trong sách hướng dẫn"
+ },
+ "hq203": {
+  "2": "Qua app hay website giám sát của hãng (SEMS Portal) khi máy có internet",
+  "0": "Không xem được, chỉ đơn vị lắp đặt mới đọc được bằng máy tính hoặc cáp cắm vào máy"
+ }
+}

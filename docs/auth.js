@@ -202,6 +202,26 @@ function accessErrorText(e){
   return 'Không kiểm tra được quyền truy cập (' + (code || (e && e.message) || 'lỗi không rõ') + ').';
 }
 
+/* Các file nạp sau auth.js (phieu.js, baogia.js, exam.js, diemdanh.js…) gắn phần của mình bằng cách bọc enterApp.
+   Mạng chậm thì đăng nhập có thể xong trước khi chúng tải về, nên chờ đủ script rồi mới vào app.
+   Script nào kẹt quá SCRIPT_WAIT thì vẫn cho vào; khi nó về thì chạy lại enterApp chỉ để gắn nốt (lateHooks). */
+const SCRIPT_WAIT = 15000;
+let scriptsIn = document.readyState !== 'loading';
+let lateHooks = false;
+let lastPrice = null;           // bảng giá máy chủ gửi về gần nhất, đưa lại cho baogia.js nếu file đó về muộn
+const scriptsReady = scriptsIn ? Promise.resolve() : new Promise((r) => {
+  document.addEventListener('DOMContentLoaded', () => { scriptsIn = true; r(); }, { once: true });
+});
+const waitScripts = () => scriptsIn ? Promise.resolve() : Promise.race([scriptsReady, new Promise((r) => setTimeout(r, SCRIPT_WAIT))]);
+function hookLateScripts(seq){
+  scriptsReady.then(() => {
+    if(seq !== accessSeq || !session) return;   // đã đăng xuất hoặc đổi tài khoản
+    lateHooks = true;
+    try{ enterApp(); } finally { lateHooks = false; }
+    if(lastPrice && window.BaoGia) BaoGia.onServerConfig(lastPrice[0], lastPrice[1]);
+  });
+}
+
 async function handleAuthChange(user){
   if(!user){
     teardownSession();
@@ -228,9 +248,12 @@ async function handleAuthChange(user){
   }
   if(seq !== accessSeq) return;
   if(!res.ok){ showLoginState('denied', res.message); return; }
+  if(!scriptsIn){ await waitScripts(); if(seq !== accessSeq) return; }
+  const early = !scriptsIn;
   session = { role: res.role, listed: res.listed === true, name: res.name, uid: user.uid, email: (user.email || '').toLowerCase(), photo: safePhotoUrl(user.photoURL) };
   startSyncListeners();
   enterApp();
+  if(early) hookLateScripts(seq);
   flushPendingResults();
   if(window.Study) Study.sync();
   // Người mới (email chưa có trong danh sách): ghi nhận để báo quản trị viên; không chờ, lỗi thì bỏ qua
@@ -248,6 +271,7 @@ function teardownSession(){
   stopLb();
   lbRows = [];
   lbInvalidate();
+  lastPrice = null;
   if(window.BaoGia) BaoGia.reset();
   session = null;
   if(window.NewUsers) NewUsers.stop();
@@ -262,6 +286,7 @@ function teardownSession(){
 }
 
 function enterApp(){
+  if(lateHooks) return;   // chỉ để các script về muộn gắn nốt, không đổi tab đang xem
   gid('login-screen').classList.add('hidden');
   gid('app-main').classList.remove('hidden');
   gid('session-info').innerHTML = `${avatarHtml(session.name, session.photo, 28)}<span>Xin chào, ${escapeHtml(session.name)}</span>`;
@@ -314,7 +339,8 @@ function startSyncListeners(){
   listen('question_edits', (snap) => {
     qSyncEdits = {}; let priceCfg = null;                 // cfg-bao-gia: bảng giá gói (baogia.js), không phải câu hỏi
     snap.docs.forEach((d) => { if(d.id === BG_CFG_ID) priceCfg = d.data(); else qSyncEdits[d.id] = d.data(); });
-    if(window.BaoGia) BaoGia.onServerConfig(priceCfg, !!(snap.metadata && snap.metadata.fromCache));
+    lastPrice = [priceCfg, !!(snap.metadata && snap.metadata.fromCache)];
+    if(window.BaoGia) BaoGia.onServerConfig(lastPrice[0], lastPrice[1]);
   });
   listen('question_deletes', (snap) => { qSyncDeletes = {}; snap.docs.forEach((d) => { qSyncDeletes[d.id] = true; }); });
 }

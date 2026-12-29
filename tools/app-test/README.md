@@ -23,3 +23,4 @@ Thêm (đối chiếu sách biến tần, 12/2026):
 - `inverters.test.cjs [file-ảnh]`: mục Cài đặt biến tần, nhãn ✓ sách hãng / ⚠ tuỳ model, link sách đối chiếu, câu cảnh báo đầu mục.
 - `diemdanh.test.mjs`: Điểm danh và Kết quả học (mỗi ngày một lần, đổi máy, mất mạng, qua đêm, đang làm bài, lời nhận xét), chạy bằng happy-dom; cách chạy ở đầu file.
 - `index-sach.test.cjs` (node thuần, chạy trước mỗi lần đưa lên): index.html không còn dấu xung đột, không nạp script hai lần, không có chữ thừa trong body. `bump_version.py` cũng từ chối đóng dấu khi gặp hai lỗi đầu.
+- `khoi-dong.test.cjs [thư-mục-docs]`: mở app khi mạng chậm (đăng nhập xong trước khi script cuối trang về), script hỏng hoặc kẹt, mất mạng, đăng xuất rồi vào lại; soát mục 1, 2, 3 của tab Công cụ. Chạy bằng jsdom như `phieu.test.cjs`. Script mới gắn vào app bằng cách bọc `enterApp` thì thêm tên vào `CUOI` trong file này.

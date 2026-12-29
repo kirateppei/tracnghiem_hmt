@@ -1,9 +1,12 @@
 /* ==========================================================================
    Phiếu lắp đặt: đội ghi thông tin công trình, thiết bị, serial, số đo, mục
    nghiệm thu và ảnh ngay trên điện thoại, rồi xuất PDF để gửi.
-   - Mọi thứ nằm trong IndexedDB của máy ("hmt-phieu"), KHÔNG gửi lên máy chủ và
-     không có trong mã nguồn: ghi được khi mất mạng, đổi lại phải xuất PDF trước
+   - Mọi thứ nằm trong IndexedDB của máy ("hmt-phieu"), không lưu trên máy chủ và
+     không có trong mã nguồn: ghi được khi mất mạng, đổi lại phải gửi PDF trước
      khi đổi máy, xoá phiếu hoặc xoá dữ liệu trình duyệt.
+   - Bấm "Xác nhận và gửi quản lý" thì PDF được xếp hàng trên máy rồi gửi tới script
+     của quản lý (tools/gui-phieu), script gửi thư cho chính chủ của nó. Mất mạng thì
+     chờ, có mạng tự gửi lại; chỉ ghi "đã gửi" khi script trả lời.
    - Ảnh được vẽ lại và nén nên không còn thông tin vị trí (GPS) của ảnh gốc.
    - Mục kiểm tra lấy từ CHECKLIST (app.js) và chép vào phiếu lúc tạo, nên sau này
      sửa checklist không làm lệch phiếu cũ.
@@ -15,6 +18,11 @@
 (function(){
   /* true: chỉ quản trị viên thấy mục này (dùng khi chạy thử); false: mọi nhân viên */
   const CHI_QUAN_TRI = false;
+  /* Địa chỉ ứng dụng web của script tools/gui-phieu (https://script.google.com/macros/s/…/exec). Trống: ẩn phần gửi quản lý */
+  const GUI_URL = 'https://script.google.com/macros/s/AKfycbxUo3VC6BN14wkideYs0RDxlwGF52A6d6n05yroCwSH5-WJOL_a3fd69JdseZ6znCUgOw/exec';
+  const GUI_CHI_QUAN_TRI = true;
+  const guiUrl = () => window.PHIEU_GUI_URL || (GUI_CHI_QUAN_TRI && (toi() || {}).role !== 'admin' ? '' : GUI_URL);
+  const GUI_TOI_DA = 15 * 1048576;             // khớp TOI_DA_MB trong script
   const MOC_CACH_DIEN = 1;                     // MΩ, theo tài liệu trong app
   const ANH_CANH = 1600, ANH_NHO = 320, ANH_TOI_DA = 60;
 
@@ -43,12 +51,14 @@
     if(_db) return _db;
     _db = new Promise((ok, no) => {
       if(!window.indexedDB){ no(new Error('Trình duyệt này không có bộ nhớ để lưu phiếu')); return; }
-      const rq = indexedDB.open('hmt-phieu', 1);
+      const rq = indexedDB.open('hmt-phieu', 2);
       rq.onupgradeneeded = () => {
         const d = rq.result;
         if(!d.objectStoreNames.contains('phieu')) d.createObjectStore('phieu', { keyPath: 'id' });
         if(!d.objectStoreNames.contains('anh')) d.createObjectStore('anh', { keyPath: 'id' }).createIndex('pid', 'pid');
+        if(!d.objectStoreNames.contains('cho')) d.createObjectStore('cho', { keyPath: 'id' });   // bản 2: hàng chờ gửi, mỗi phiếu một bản mới nhất
       };
+      rq.onblocked = () => toast('Đóng các cửa sổ khác đang mở app rồi thử lại.');
       rq.onsuccess = () => { const d = rq.result; d.onversionchange = () => { d.close(); _db = null; }; d.onclose = () => { _db = null; }; ok(d); };
       rq.onerror = () => no(rq.error);
     });
@@ -238,6 +248,7 @@
       await ghi;
       const tat = (await tx('phieu', 'readonly', (st) => st.getAll())) || [], u = (toi() || {}).uid || '';
       ds = tat.filter((p) => !p.uid || p.uid === u).sort((a, b) => b.sua - a.sua); khac = tat.length - ds.length;
+      await napHang();
       const d = await db();
       await new Promise((ok, no) => {   // duyệt từng ảnh để đếm, không nạp hết vào bộ nhớ
         const r = d.transaction('anh').objectStore('anh').openCursor(); r.onerror = () => no(r.error);
@@ -247,11 +258,11 @@
     if(!dangMo() || cur) return;
     const cu = cuCoGi();
     man.innerHTML = dau('Phiếu lắp đặt', ds.length ? `${ds.length} phiếu trên máy này` : 'Ghi được khi mất mạng', 'Đóng') + `<div class="pl-than"><div>
-      ${laApk() && !apkGuiDuoc() ? '<div class="pl-moc warn">Bản app đang cài chưa gửi được file PDF. Lập phiếu bằng Chrome trên điện thoại, hoặc cài bản app mới rồi hãy lập, vì phiếu ở app không tự chuyển sang Chrome.</div>' : ''}
+      ${laApk() && !apkGuiDuoc() && !guiUrl() ? '<div class="pl-moc warn">Bản app đang cài chưa gửi được file PDF. Lập phiếu bằng Chrome trên điện thoại, hoặc cài bản app mới rồi hãy lập, vì phiếu ở app không tự chuyển sang Chrome.</div>' : ''}
       <button type="button" class="primary" data-pl="moi" style="width:100%; min-height:54px; margin-bottom:12px;">Lập phiếu mới</button>
       ${cu ? `<button type="button" class="pl-nut" data-pl="moi-cu" style="width:100%; margin-bottom:12px; padding:10px 14px;">Lập từ Checklist đang tích${cu.ten ? ` (${esc(cu.ten)})` : ''}: ${cu.n} mục, ${cu.m} ghi chú</button>` : ''}
       ${ds.map((p) => { const d = dem(p), a = soAnh[p.id] || 0; return `<div class="pl-ds"><b>${esc(p.info.ten || 'Chưa đặt tên')}</b>
-        <p>${[ngayVN(p.info.ngay), kwp(p) ? fmt(kwp(p), 2) + ' kWp' : '', `kiểm tra ${d.ghi}/${d.tong}`, `${a} ảnh`].filter(Boolean).join(' · ')}<br>${!p.xuat ? 'Chưa gửi PDF' : p.sua > p.xuat ? 'Đã sửa sau lần gửi PDF gần nhất' : 'Đã gửi PDF'}</p>
+        <p>${[ngayVN(p.info.ngay), kwp(p) ? fmt(kwp(p), 2) + ' kWp' : '', `kiểm tra ${d.ghi}/${d.tong}`, `${a} ảnh`].filter(Boolean).join(' · ')}<br><span data-gui="${esc(p.id)}">${esc(chuGui(p))}</span></p>
         <div class="pl-hang"><button type="button" class="pl-nut" data-pl="mo" data-id="${esc(p.id)}">Mở</button><button type="button" class="pl-nut" data-pl="toi-xuat" data-id="${esc(p.id)}">Xuất PDF</button><button type="button" class="pl-nut xoa" data-pl="xoa" data-id="${esc(p.id)}" data-anh="${a}">Xoá</button></div></div>`; }).join('')}
       ${khac ? `<p class="pl-goi">Máy này còn ${khac} phiếu của tài khoản khác. Đăng nhập tài khoản đó để mở.</p>` : ''}
       <div class="pl-moc">Phiếu và ảnh chỉ nằm trên máy này${nang ? `, đang dùng khoảng ${fmt(nang / 1048576, 1)} MB` : ''}. Nhớ xuất PDF trước khi đổi máy, xoá phiếu hoặc xoá dữ liệu trình duyệt.</div>
@@ -267,16 +278,16 @@
     try{
       const p = await tx('phieu', 'readonly', (st) => st.get(id)); if(!p){ toast('Không thấy phiếu này.'); return; }
       const a = await tx('anh', 'readonly', (st) => st.index('pid').getAll(id));
-      anh = (a || []).sort((x, y) => x.tao - y.tao); cur = p; buoc = b || 'ct'; kq = null; ve();
+      await napHang(); anh = (a || []).sort((x, y) => x.tao - y.tao); cur = p; buoc = b || 'ct'; kq = null; ve();
     }catch(e){ toast(loiKho(e)); }
   }
   async function xoaPhieu(id, soAnh){
     const p = ds.find((x) => x.id === id); if(!p) return;
-    const canh = !p.xuat ? '\nPhiếu này CHƯA gửi hay tải PDF.' : p.sua > p.xuat ? '\nPhiếu đã sửa sau lần gửi PDF gần nhất.' : '';
+    const canh = hang[id] && !hang[id].dung ? '\nPhiếu đang chờ gửi quản lý, xoá là không gửi nữa.' : !p.xuat ? '\nPhiếu này CHƯA gửi hay tải PDF.' : p.sua > p.xuat ? '\nPhiếu đã sửa sau lần gửi PDF gần nhất.' : '';
     if(!await showConfirm(`Xoá phiếu "${p.info.ten || 'Chưa đặt tên'}" và ${soAnh} ảnh khỏi máy?${canh}\nXoá rồi không lấy lại được.`)) return;
     try{
-      await tx(['phieu', 'anh'], 'readwrite', (sp, sa) => { sp.delete(id); const r = sa.index('pid').openKeyCursor(IDBKeyRange.only(id)); r.onsuccess = () => { const c = r.result; if(c){ sa.delete(c.primaryKey); c.continue(); } }; });
-      toast('Đã xoá phiếu.');
+      await tx(['phieu', 'anh', 'cho'], 'readwrite', (sp, sa, sc) => { sp.delete(id); sc.delete(id); const r = sa.index('pid').openKeyCursor(IDBKeyRange.only(id)); r.onsuccess = () => { const c = r.result; if(c){ sa.delete(c.primaryKey); c.continue(); } }; });
+      delete hang[id]; toast('Đã xoá phiếu.');
     }catch(e){ toast(loiKho(e)); }
     veDs();
   }
@@ -322,7 +333,8 @@
       <div class="pl-chon" style="margin-bottom:12px;"><button type="button" class="${cur.kl.kq === 'dat' ? 'dat' : ''}" data-pl="kl" data-v="dat">Đạt, bàn giao được</button><button type="button" class="${cur.kl.kq === 'con' ? 'loi' : ''}" data-pl="kl" data-v="con">Còn việc phải làm</button></div>
       ${oDai('Việc còn lại, ghi chú chung', 'kl.ton', 1000, 'Ví dụ: hẹn quay lại đấu tiếp địa, khách yêu cầu dời tủ', 3)}
       ${th.length ? `<p class="pl-h">Xem lại trước khi xuất <small>${th.length} chỗ, vẫn xuất được</small></p><ul class="pl-thieu">${th.map(([b, t]) => `<li><button type="button" data-pl="buoc" data-b="${b}">${esc(t)}</button></li>`).join('')}</ul>` : '<div class="pl-moc ok">Phiếu đã ghi đủ.</div>'}
-      <button type="button" class="primary" data-pl="pdf" style="width:100%; min-height:54px;">Tạo file PDF</button>
+      ${guiUrl() ? '<button type="button" class="primary" data-pl="xac-nhan" style="width:100%; min-height:54px; margin-bottom:10px;">Xác nhận và gửi quản lý</button><div class="pl-moc" id="pl-gui"></div><button type="button" class="pl-nut" data-pl="thu-lai" id="pl-thu-lai" style="width:100%; margin-bottom:10px;" hidden>Gửi lại ngay</button><button type="button" class="pl-nut" data-pl="pdf" style="width:100%;">Chỉ tạo file PDF</button>'
+        : '<button type="button" class="primary" data-pl="pdf" style="width:100%; min-height:54px;">Tạo file PDF</button>'}
       <p class="pl-goi" style="margin-top:10px;">Ô chữ ký để trống cho khách và người lắp ký tay.</p><div id="pl-kq"></div>`; },
   };
   function ve(giuCuon){
@@ -336,7 +348,7 @@
       <div class="pl-chan">${i ? `<button type="button" class="secondary" data-pl="buoc" data-b="${BUOC[i - 1][0]}">Quay lại</button>` : ''}${i < BUOC.length - 1 ? `<button type="button" class="primary" data-pl="buoc" data-b="${BUOC[i + 1][0]}">${BUOC[i + 1][1]} →</button>` : `<button type="button" class="secondary" data-pl="lui">Về danh sách</button>`}</div>`;
     const than = man.querySelector('.pl-than'); if(than) than.scrollTop = cuon;
     const on = man.querySelector('.pl-buoc .on'); if(on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
-    capMoc(); if(buoc === 'xuat' && kq) veKq();
+    capMoc(); if(buoc === 'xuat'){ capGui(cur.id); if(kq) veKq(); }
   }
   /* Dòng so sánh cập nhật tại chỗ, không vẽ lại ô đang gõ */
   function capMoc(){
@@ -349,7 +361,7 @@
   }
 
   /* ---------- Sự kiện ---------- */
-  function doiRoi(){ if(kq){ kq = null; const e = man.querySelector('#pl-kq'); if(e) e.innerHTML = ''; } ghiSau(); }
+  function doiRoi(){ setTimeout(() => { if(cur) capGui(cur.id); }, 0); if(kq){ kq = null; const e = man.querySelector('#pl-kq'); if(e) e.innerHTML = ''; } ghiSau(); }
   function nhap(e){
     if(!cur) return; const t = e.target;
     if(t.dataset.f){ dat(t.dataset.f, t.value); doiRoi(); capMoc(); if(t.dataset.f === 'info.ten'){ const b = man.querySelector('.pl-dau b'); if(b) b.textContent = t.value || 'Phiếu mới'; } }
@@ -398,7 +410,9 @@
       try{ await tx('anh', 'readwrite', (st) => { st.delete(a.id); }); }catch(er){ toast(loiKho(er)); return; }
       anh = anh.filter((x) => x !== a); if(cur){ doiRoi(); ve(true); }
     }
-    else if(v === 'pdf') taoPdf(b);
+    else if(v === 'pdf'){ if(await taoPdf(b)) veKq(); }
+    else if(v === 'xac-nhan') xacNhan(b);
+    else if(v === 'thu-lai') thuLai();
     else if(v === 'gui') gui(b);
     else if(v === 'tai') taiVe();
   }
@@ -584,34 +598,38 @@
   }
 
   /* ---------- Xuất, gửi, tải ---------- */
+  /* Tạo PDF của phiếu đang mở, trả về kq (dùng lại nếu phiếu chưa đổi) hoặc null */
   async function taoPdf(b){
-    if(dangXuat) return;
-    if(!co(cur.info.ten)){ toast('Ghi tên công trình trước khi xuất.'); buoc = 'ct'; ve(); return; }
-    dangXuat = true; b.disabled = true; const cu = b.textContent, p = cur, sua = p.sua;
+    if(dangXuat) return null;
+    if(!co(cur.info.ten)){ toast('Ghi tên công trình trước khi xuất.'); buoc = 'ct'; ve(); return null; }
+    if(kq && kq.sua === cur.sua) return kq;
+    dangXuat = true; b.disabled = true; const cu = b.textContent, p = cur, sua = p.sua; let ra = null;
     try{
       ghiChuTreo(); await ghiNgay();
       const r = await dungPdf(JSON.parse(JSON.stringify(p)), anh.slice(), (i, n) => { b.textContent = `Đang tạo trang ${i}/${n}…`; });
-      if(cur === p && p.sua === sua){ kq = Object.assign(r, { id: p.id, sua }); if(buoc === 'xuat') veKq(); }
-      else if(cur === p) toast('Phiếu vừa đổi, bấm tạo lại PDF.');
+      if(cur === p && p.sua === sua) ra = kq = Object.assign(r, { id: p.id, sua });
+      else if(cur === p) toast('Phiếu vừa đổi, bấm lại lần nữa.');
     }catch(e){ toast('Không tạo được PDF: ' + ((e && e.message) || e)); }
-    dangXuat = false; b.disabled = false; b.textContent = cu;
+    dangXuat = false; b.disabled = false; b.textContent = cu; return ra;
   }
   function chiaDuoc(){ try{ return !!(navigator.canShare && navigator.canShare({ files: [new File([kq.blob], kq.ten, { type: 'application/pdf' })] })); }catch(e){ return false; } }
   function veKq(){
-    const e = man.querySelector('#pl-kq'); if(!e || !kq) return;
+    const e = cur && buoc === 'xuat' && man.querySelector('#pl-kq'); if(!e || !kq) return;
     const mb = kq.blob.size / 1048576, apk = laApk(), chia = apk ? apkGuiDuoc() : chiaDuoc();
     e.innerHTML = `<div class="pl-moc ok" style="word-break:break-word;">Đã tạo ${esc(kq.ten)}, ${kq.trang.length} trang, ${fmt(mb, 1)} MB.</div>
-      ${apk && !chia ? '<div class="pl-moc warn">Bản app đang cài chưa gửi được file. Cài bản app mới rồi mở lại phiếu, hoặc chụp màn hình các trang bên dưới để gửi tạm. Đừng gỡ app khi phiếu chưa gửi, vì gỡ app là mất phiếu.</div>' : `<div class="pl-hang" style="margin-bottom:14px;">${chia ? '<button type="button" class="primary" data-pl="gui" style="min-height:52px;">Gửi qua Zalo, app khác</button>' : ''}${apk ? '' : '<button type="button" class="pl-nut" data-pl="tai">Tải về máy</button>'}</div>`}
+      ${apk && !chia ? '<div class="pl-moc warn">Bản app đang cài chưa chia sẻ được file. ' + (guiUrl() ? 'Bấm "Xác nhận và gửi quản lý" ở trên' : 'Chụp màn hình các trang bên dưới để gửi tạm') + ', hoặc cài bản app mới. Gỡ app là mất phiếu chưa gửi.</div>' : `<div class="pl-hang" style="margin-bottom:14px;">${chia ? '<button type="button" class="primary" data-pl="gui" style="min-height:52px;">Gửi qua Zalo, app khác</button>' : ''}${apk ? '' : '<button type="button" class="pl-nut" data-pl="tai">Tải về máy</button>'}</div>`}
       <div class="pl-trang">${kq.trang.map((t, i) => `<img src="${url(t)}" alt="Trang ${i + 1}" loading="lazy">`).join('')}</div>`;
     if(e.scrollIntoView) e.scrollIntoView({ block: 'start' });
   }
-  /* Đánh dấu đã gửi theo đúng nội dung của file, sửa sau đó thì danh sách báo lại */
-  async function daXuat(k){
+  /* Sửa vài trường của phiếu mà không tính là đổi nội dung (không đổi `sua`) */
+  async function ghiDau(id, f){
     try{
-      if(cur && cur.id === k.id){ cur.xuat = k.sua; chuaGhi = true; await ghiNgay(); return; }
-      const p = await tx('phieu', 'readonly', (st) => st.get(k.id)); if(p){ p.xuat = k.sua; await tx('phieu', 'readwrite', (st) => { st.put(p); }); }   // đã rời phiếu trong lúc gửi
+      if(cur && cur.id === id){ f(cur); chuaGhi = true; await ghiNgay(); return; }
+      const p = await tx('phieu', 'readonly', (st) => st.get(id)); if(p){ f(p); await tx('phieu', 'readwrite', (st) => { st.put(p); }); const d = ds.find((x) => x.id === id); if(d) f(d); }
     }catch(e){}
   }
+  /* Đánh dấu đã gửi theo đúng nội dung của file, sửa sau đó thì danh sách báo lại */
+  const daXuat = (k) => ghiDau(k.id, (p) => { p.xuat = k.sua; });
   const base64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
   async function gui(b){
     if(!kq || b.disabled) return; const k = kq; b.disabled = true;
@@ -630,6 +648,89 @@
     toast('Đang tải ' + kq.ten); daXuat(kq);
   }
 
+  /* ---------- Xác nhận và gửi quản lý (hàng chờ trên máy) ---------- */
+  let hang = {}, dangGui = '', henGui = 0;
+  const LOI_GUI = { 'khong-quyen': 'Tài khoản của bạn chưa có trong danh sách nhân viên. Nhờ quản lý thêm email rồi bấm Gửi lại ngay.', 'qua-lon': 'File PDF quá nặng. Bớt ảnh rồi xác nhận lại.', sai: 'Máy nhận không đọc được file. Tạo lại bằng cách xác nhận lần nữa.' };
+  const CHO_GUI = { 'het-luot': 'Hôm nay đã hết lượt gửi thư, app sẽ thử lại sau.', 'dang-nhap': 'Phiên đăng nhập hết hạn. App sẽ thử lại, nếu vẫn vậy thì đăng xuất rồi đăng nhập lại.' };
+  const gioVN = (t) => { const d = new Date(t), z = (n) => String(n).padStart(2, '0'); return `${z(d.getHours())}:${z(d.getMinutes())} ${z(d.getDate())}/${z(d.getMonth() + 1)}`; };
+  async function napHang(){ hang = {}; ((await tx('cho', 'readonly', (st) => st.getAll())) || []).forEach((x) => { hang[x.id] = x; }); }
+  function trangGui(p){
+    const x = hang[p.id], cu = p.gui && p.gui.sua;
+    if(x){
+      const moi = p.sua > x.sua ? ' Phiếu đã sửa sau khi xác nhận, muốn gửi bản mới thì xác nhận lại.' : '';
+      if(dangGui === p.id) return ['', 'Đang gửi cho quản lý…'];
+      if(x.dung) return ['bad', `Chưa gửi được cho quản lý. ${x.loi}${moi}`, true];
+      return ['warn', (navigator.onLine === false ? 'Đang chờ mạng để gửi quản lý. Có mạng thì mở app là tự gửi.' : !x.lan ? 'Đang chờ tới lượt gửi quản lý.' : `Chưa gửi được cho quản lý. ${x.loi}`) + moi, true];
+    }
+    if(!cu) return null;
+    return p.sua > cu ? ['warn', `Đã gửi quản lý lúc ${gioVN(p.gui.luc)}, nhưng phiếu đã sửa sau đó. Xác nhận lại để gửi bản mới.`] : ['ok', `Đã gửi quản lý lúc ${gioVN(p.gui.luc)}.`];
+  }
+  function chuGui(p){ const g = guiUrl() || p.gui || hang[p.id] ? trangGui(p) : null; return g ? g[1] : !p.xuat ? 'Chưa gửi PDF' : p.sua > p.xuat ? 'Đã sửa sau lần gửi PDF gần nhất' : 'Đã gửi PDF'; }
+  function capGui(id){
+    if(!dangMo()) return;
+    if(cur){
+      const e = cur.id === id && man.querySelector('#pl-gui'); if(!e) return;
+      const g = trangGui(cur); e.className = 'pl-moc' + (g && g[0] ? ' ' + g[0] : ''); e.textContent = g ? g[1] : ''; man.querySelector('#pl-thu-lai').hidden = !(g && g[2]);
+    } else { const e = [...man.querySelectorAll('[data-gui]')].find((x) => x.dataset.gui === id), p = ds.find((x) => x.id === id); if(e && p) e.textContent = chuGui(p); }
+  }
+  async function xacNhan(b){
+    if(b.disabled) return;
+    if(!co(cur.info.ten)){ toast('Ghi tên công trình trước khi gửi.'); buoc = 'ct'; ve(); return; }
+    if(!cur.kl.kq){ toast('Chọn kết luận trước khi xác nhận.'); return; }
+    const p = cur, th = soat(p, anh.length), kl = p.kl.kq === 'dat' ? 'Đạt, bàn giao được' : 'Còn việc phải làm';
+    if(!await showConfirm(`Xác nhận phiếu "${p.info.ten}" và gửi cho quản lý?\nKết luận: ${kl}. Kèm ${anh.length} ảnh.${th.length ? `\nCòn ${th.length} chỗ cần xem lại.` : ''}`) || cur !== p) return;
+    const k = await taoPdf(b); if(!k) return;
+    if(k.blob.size > GUI_TOI_DA){ toast(LOI_GUI['qua-lon']); return; }
+    const tom = [`Công trình: ${p.info.ten}`, p.info.khach && `Khách hàng: ${p.info.khach}`, p.info.diachi && `Địa chỉ: ${p.info.diachi}`, `Ngày lắp: ${ngayVN(p.info.ngay)}`, kwp(p) ? `Công suất: ${fmt(kwp(p), 2)} kWp` : '', `Người lập phiếu: ${p.info.lap}`, `Kết luận: ${kl}`, co(p.kl.ton) ? `Ghi chú: ${p.kl.ton}` : '', th.length ? `\nCần xem lại (${th.length}):\n` + th.slice(0, 20).map((t) => '- ' + t[1]).join('\n') : ''].filter(Boolean).join('\n');
+    const x = { id: p.id, sua: k.sua, uid: p.uid, luc: Date.now(), lan: 0, sau: 0, blob: k.blob, file: k.ten, ten: p.info.ten, kq: kl, tom };
+    try{ await tx('cho', 'readwrite', (st) => { st.put(x); }); }catch(e){ toast(loiKho(e)); return; }
+    hang[p.id] = x; capGui(p.id); guiHang();
+  }
+  async function thuLai(){
+    const x = cur && hang[cur.id]; if(!x) return; x.dung = 0; x.sau = 0;
+    try{ await tx('cho', 'readwrite', (st) => { st.put(x); }); }catch(e){}
+    if(navigator.onLine === false) toast('Máy đang mất mạng.'); guiHang();
+  }
+  /* { ok } | { cho: lời nhắn } (sẽ tự thử lại) | { dung: lời nhắn } (cần người xử lý) */
+  async function guiMot(x){
+    if(navigator.onLine === false) return { cho: 'Máy đang mất mạng.' };
+    let token; try{ token = await fbAuth.currentUser.getIdToken(!!x.moiToken); }catch(e){ return { cho: 'Chưa kiểm được đăng nhập, app sẽ tự thử lại.' }; }
+    const ac = new AbortController(), hen = setTimeout(() => ac.abort(), 180000); let r;
+    try{
+      // text/plain để trình duyệt không phải hỏi trước (Apps Script không trả lời yêu cầu OPTIONS)
+      const q = await fetch(guiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ac.signal, redirect: 'follow', body: JSON.stringify({ token, id: x.id, sua: x.sua, ten: x.ten, kq: x.kq, tom: x.tom, file: x.file, pdf: await base64(x.blob) }) });
+      r = await q.json();
+    }catch(e){ return { cho: navigator.onLine === false ? 'Máy đang mất mạng.' : 'Chưa nhận được trả lời, app sẽ tự thử lại. Nếu vẫn vậy sau vài lần, gửi file PDF qua Zalo.' }; } finally { clearTimeout(hen); }
+    if(r && r.ok === true) return { ok: 1 };
+    const ma = String((r && r.ma) || ''); if(LOI_GUI[ma]) return { dung: LOI_GUI[ma] };
+    return { cho: CHO_GUI[ma] || 'Máy nhận đang bận, app sẽ tự thử lại.', moiToken: ma === 'dang-nhap' };
+  }
+  async function guiHang(ep){
+    clearTimeout(henGui); const u = (toi() || {}).uid; if(dangGui || !guiUrl() || !u) return;
+    let con = 0;
+    try{
+      const ls = ((await tx('cho', 'readonly', (st) => st.getAll())) || []).filter((x) => x.uid === u && !x.dung).sort((a, b) => a.luc - b.luc);
+      for(const x of ls){
+        if(!ep && x.sau > Date.now()){ con++; continue; }
+        if((toi() || {}).uid !== u) break;
+        dangGui = x.id; capGui(x.id);
+        const r = await guiMot(x); dangGui = '';
+        const nay = await tx('cho', 'readonly', (st) => st.get(x.id));
+        if(r.ok) await ghiDau(x.id, (p) => { p.gui = { sua: x.sua, luc: Date.now() }; p.xuat = Math.max(p.xuat || 0, x.sua); });
+        if(!nay){ delete hang[x.id]; }                                  // phiếu bị xoá trong lúc gửi
+        else if(nay.sua !== x.sua || nay.luc !== x.luc){ hang[x.id] = nay; con++; }   // đã xác nhận bản mới hơn trong lúc gửi: để lượt sau gửi bản mới
+        else if(r.ok){ await tx('cho', 'readwrite', (st) => { st.delete(x.id); }); delete hang[x.id]; toast(`Đã gửi phiếu "${x.ten}" cho quản lý.`); }
+        else{
+          Object.assign(nay, { lan: nay.lan + 1, loi: r.dung || r.cho, dung: r.dung ? 1 : 0, moiToken: r.moiToken ? 1 : 0, sau: navigator.onLine === false ? 0 : Date.now() + Math.min(30, Math.pow(2, nay.lan)) * 60000 });   // lỗi khi có mạng thì giãn dần, tối đa 30 phút
+          await tx('cho', 'readwrite', (st) => { st.put(nay); }); hang[x.id] = nay; if(!nay.dung) con++;
+        }
+        capGui(x.id);
+      }
+    }catch(e){ dangGui = ''; con++; }
+    if(con) henGui = setTimeout(() => guiHang(), 60000);
+  }
+  window.addEventListener('online', () => guiHang(true));
+
   /* ---------- Gắn vào tab Công cụ ---------- */
   function gan(){
     const toc = document.getElementById('toc-list'); if(!toc) return;
@@ -642,7 +743,7 @@
     }
     m.style.display = duocDung() ? '' : 'none';
   }
-  if(typeof window.enterApp === 'function'){ const goc = window.enterApp; window.enterApp = function(){ const r = goc.apply(this, arguments); try{ gan(); }catch(e){} return r; }; }
+  if(typeof window.enterApp === 'function'){ const goc = window.enterApp; window.enterApp = function(){ const r = goc.apply(this, arguments); try{ gan(); if(guiUrl()) setTimeout(() => guiHang(true), 3000); }catch(e){} return r; }; }
 
-  window.PhieuLapDat = { mo, lui, dangMo, tuChecklist: async () => { await mo(); if(dangMo()) await taoMoi(true); }, _thu: { dungPdf, soat, phieuMoi, xetVoc, xetCachDien, ghiNgay, cur: () => cur, anh: () => anh, kq: () => kq } };
+  window.PhieuLapDat = { mo, lui, dangMo, tuChecklist: async () => { await mo(); if(dangMo()) await taoMoi(true); }, _thu: { dungPdf, soat, phieuMoi, xetVoc, xetCachDien, ghiNgay, cur: () => cur, anh: () => anh, kq: () => kq, guiHang, hang: () => hang } };
 })();

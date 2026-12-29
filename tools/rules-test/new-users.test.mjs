@@ -1,0 +1,61 @@
+// Kiểm thử luật new_users (báo người mới đăng nhập). Chạy theo README.md, chép file này thành test.mjs.
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { readFileSync } from 'node:fs';
+import { serverTimestamp, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, collection, query, orderBy, limit, writeBatch, Timestamp } from 'firebase/firestore';
+const env = await initializeTestEnvironment({ projectId: 'demo-hmt', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8089 } });
+const ctx = (u, e, v = true) => env.authenticatedContext(u, { email: e, email_verified: v }).firestore();
+const seed = (fn) => env.withSecurityRulesDisabled((c) => fn(c.firestore()));
+let pass = 0, fail = 0;
+const t = async (name, fn) => { try { await fn(); pass++; console.log('ok  ', name); } catch (e) { fail++; console.log('LỖI', name, '->', String(e.message || e).split('\n')[0].slice(0, 160)); } };
+const reset = async () => { await env.clearFirestore(); await seed(async (d) => {
+  await setDoc(doc(d, 'allowed/boss@x.com'), { role: 'admin', active: true, name: '' });
+  await setDoc(doc(d, 'allowed/nv@x.com'), { role: 'member', active: true, name: '' });
+  await setDoc(doc(d, 'allowed/khoa@x.com'), { role: 'member', active: false, name: '' }); }); };
+const admin = ctx('uBoss', 'boss@x.com'), nv = ctx('uNv', 'nv@x.com'), khoa = ctx('uKhoa', 'khoa@x.com'), la = ctx('uLa', 'la@x.com'), la2 = ctx('uLa2', 'La2@X.com');
+const D = (o = {}) => ({ email: 'la@x.com', name: 'Người Lạ', ts: serverTimestamp(), ...o });
+const me = (db, id = 'uLa') => doc(db, 'new_users/' + id);
+
+await reset();
+await t('người lạ tạo bản của chính mình', () => assertSucceeds(setDoc(me(la), D())));
+await t('đăng nhập lần sau (ghi lại) -> chặn, bản đầu giữ nguyên', () => assertFails(setDoc(me(la), D({ name: 'Tên khác' }))));
+await t('người lạ sửa / đánh dấu đã xem -> chặn', () => assertFails(updateDoc(me(la), { seen: true })));
+await t('người lạ xoá -> chặn', () => assertFails(deleteDoc(me(la))));
+await t('người lạ đọc bản của mình -> chặn', () => assertFails(getDoc(me(la))));
+await t('người lạ xem cả danh sách -> chặn', () => assertFails(getDocs(collection(la, 'new_users'))));
+await t('email chữ hoa trong token, app ghi chữ thường', () => assertSucceeds(setDoc(me(la2, 'uLa2'), D({ email: 'la2@x.com' }))));
+await t('tên rỗng (Google không có tên)', () => reset().then(() => assertSucceeds(setDoc(me(la), D({ name: '' })))));
+await reset();
+await t('mang mã người khác -> chặn', () => assertFails(setDoc(me(la, 'uKhac'), D())));
+await t('email người khác -> chặn', () => assertFails(setDoc(me(la), D({ email: 'boss@x.com' }))));
+await t('tên 81 ký tự -> chặn', () => assertFails(setDoc(me(la), D({ name: 'x'.repeat(81) }))));
+await t('tên 80 ký tự', () => assertSucceeds(setDoc(me(la), D({ name: 'x'.repeat(80) }))));
+await reset();
+await t('tên không phải chuỗi -> chặn', () => assertFails(setDoc(me(la), D({ name: { a: 1 } }))));
+await t('thêm trường lạ -> chặn', () => assertFails(setDoc(me(la), D({ role: 'admin' }))));
+await t('tự đặt seen để giấu mình -> chặn', () => assertFails(setDoc(me(la), D({ seen: true }))));
+await t('thiếu trường -> chặn', () => assertFails(setDoc(me(la), { email: 'la@x.com', ts: serverTimestamp() })));
+await t('giờ tự đặt -> chặn', () => assertFails(setDoc(me(la), D({ ts: Timestamp.fromMillis(0) }))));
+await t('email chưa xác minh -> chặn', () => assertFails(setDoc(me(ctx('uCx', 'cx@x.com', false), 'uCx'), D({ email: 'cx@x.com' }))));
+await t('chưa đăng nhập -> chặn', () => assertFails(setDoc(me(env.unauthenticatedContext().firestore()), D())));
+await t('nhân viên đã có trong danh sách -> chặn (không cần báo)', () => assertFails(setDoc(me(nv, 'uNv'), D({ email: 'nv@x.com' }))));
+await t('người đang bị khoá -> chặn', () => assertFails(setDoc(me(khoa, 'uKhoa'), D({ email: 'khoa@x.com' }))));
+await t('nhân viên xem danh sách -> chặn', () => assertFails(getDocs(collection(nv, 'new_users'))));
+await seed((d) => setDoc(doc(d, 'config/access'), { open: false }));
+await t('chế độ chỉ danh sách: người lạ không vào được nên không ghi', () => assertFails(setDoc(me(la), D())));
+
+await reset(); await setDoc(me(la), D());
+await t('quản trị viên đọc danh sách như app (mới nhất trước, 100)', async () => { const s = await assertSucceeds(getDocs(query(collection(admin, 'new_users'), orderBy('ts', 'desc'), limit(100)))); if (s.size !== 1) throw new Error('size ' + s.size); });
+await t('quản trị viên đánh dấu đã xem', () => assertSucceeds(updateDoc(me(admin), { seen: true })));
+await t('quản trị viên sửa email / tên -> chặn', () => assertFails(updateDoc(me(admin), { email: 'z@x.com' })));
+await t('quản trị viên ghi seen không phải true -> chặn', () => assertFails(updateDoc(me(admin), { seen: 'x' })));
+const move = (db, active) => { const b = writeBatch(db); b.set(doc(db, 'allowed/la@x.com'), { role: 'member', active, name: 'Người Lạ', addedAt: serverTimestamp() }); b.delete(me(db)); return b.commit(); };
+await t('nhân viên tự thêm người lạ -> chặn', () => assertFails(move(nv, true)));
+await t('người lạ tự thêm mình -> chặn', () => assertFails(move(la, true)));
+await t('quản trị viên khoá: ghi danh sách và gỡ thông báo cùng lúc', () => assertSucceeds(move(admin, false)));
+await t('người vừa bị khoá không đọc được câu hỏi', () => assertFails(getDocs(collection(la, 'custom_questions'))));
+await t('người vừa bị khoá không tạo lại thông báo', () => assertFails(setDoc(me(la), D())));
+await reset(); await setDoc(me(la), D());
+await t('quản trị viên thêm vào nhân viên', () => assertSucceeds(move(admin, true)));
+await t('người vừa được thêm vẫn làm bài bình thường', () => assertSucceeds(getDocs(collection(la, 'custom_questions'))));
+
+await env.cleanup(); console.log(`\n${pass} đạt, ${fail} lỗi`); process.exit(fail ? 1 : 0);

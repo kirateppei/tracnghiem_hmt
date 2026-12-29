@@ -1,2 +1,2 @@
-window.APP_VERSION = "3e6569c448";
-window.APP_DATE = "2026-12-29T22:10:28Z";
+window.APP_VERSION = "a48ffe44b1";
+window.APP_DATE = "2026-12-29T22:21:43Z";

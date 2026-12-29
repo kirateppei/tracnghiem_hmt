@@ -1,0 +1,89 @@
+{
+ "hq259": {
+  "2": "Cắt tải phía sau, tức ngắt DC tại biến tần hay tủ, rồi mở nắp cầu chì đúng cách khi không có dòng",
+  "1": "Rút thật nhanh khi chuỗi đang mang tải (dưới 1 giây), để hồ quang không kịp hình thành trong hộp",
+  "0": "Dùng kìm/tô vít kéo cầu chì ra, kéo thẳng tay"
+ },
+ "hq274": {
+  "3": "Cách điện hoàn toàn đạt, cao hơn nhiều mức tối thiểu 1 MΩ",
+  "2": "Phải đo lại ở thang 250 V (thang thấp hơn), rồi lấy trung bình"
+ },
+ "hq290": {
+  "1": "Đo nhiệt độ dầu của từng pha (chụp đổi màu khi máy bị quá tải)"
+ },
+ "hq317": {
+  "2": "Tối đa 20% (như quy định trước đây)"
+ },
+ "hq350": {
+  "1": "Kiểm tra WiFi nhà khách: mạng 2,4 GHz, mật khẩu, khoảng cách tới router, rồi cấu hình lại dongle",
+  "2": "Tắt biến tần một ngày (24 giờ) cho máy tự xóa bộ nhớ, sau đó bật lại sẽ tự kết nối với app"
+ },
+ "hq354": {
+  "2": "Kiểm tra cầu chì chuỗi nếu có, đo Voc tại đầu chuỗi, rồi dò từng đầu nối để tìm chỗ hở mạch",
+  "3": "Thay biến tần khác (để loại trừ lỗi MPPT), nếu vẫn bằng 0 thì thay toàn bộ tấm pin trong chuỗi"
+ },
+ "hq399": {
+  "1": "Aptomat DC, còn gọi là DC Switch hay CB DC",
+  "3": "Cầu chì ống AC thông thường (loại 220 V)",
+  "0": "Đồng hồ VOM/vạn năng ở thang đo điện áp DC"
+ },
+ "hq403": {
+  "1": "Chỉ cần cắt nguồn điện lưới AC (ngoài công tơ) là đủ an toàn"
+ },
+ "hq407": {
+  "2": "Cách theo dõi dung lượng pin SOC, nhận biết mã lỗi cơ bản",
+  "0": "Cách thay đổi phần mềm gốc (firmware) của hãng sản xuất để tăng tốc độ sạc"
+ },
+ "hq429": {
+  "1": "UBND cấp xã, phường, đặc khu nơi lắp đặt",
+  "3": "UBND cấp tỉnh (hoặc Sở Xây dựng) phê duyệt trước khi lắp đặt"
+ },
+ "hq463": {
+  "3": "Inox, ví dụ SUS304",
+  "0": "Thép đen (không mạ)"
+ },
+ "hq483": {
+  "1": "Điện áp khi hở mạch, chưa nối tải",
+  "2": "Dòng điện khi chập hai cực (ngắn mạch) của tấm pin"
+ },
+ "hq520": {
+  "3": "R, S, T (ba pha)"
+ },
+ "hq532": {
+  "1": "Băng keo quấn kín quanh ổ cắm (chống nước/bụi)"
+ },
+ "hq570": {
+  "0": "Aptomat loại nhỏ, dạng tép",
+  "1": "Đồng hồ điện (công tơ)"
+ },
+ "hq674": {
+  "2": "Bề mặt sơn tĩnh điện dày (bên trong là thép thường cũng được)"
+ },
+ "hq723": {
+  "2": "Máy phát điện dự phòng, tùy model",
+  "3": "Máy nước nóng năng lượng mặt trời (loại ống chân không)"
+ },
+ "hq865": {
+  "0": "Hiện tượng PID, suy giảm do điện thế cao",
+  "3": "Clipping (cắt ngọn) do biến tần nhỏ"
+ },
+ "hq912": {
+  "3": "Bỏ hẳn RCD, đấu thẳng qua CB/MCB thường (vì đo cách điện đã đạt nên không có rò thật)"
+ },
+ "hq925": {
+  "1": "Cài đặt giới hạn công suất phát hay giới hạn xuất lưới trong máy",
+  "0": "Độ dài dây WiFi/LAN (dây quá dài làm mất dữ liệu nên app hiện công suất đứng yên)"
+ },
+ "hq938": {
+  "1": "Lỗi nằm trong tấm như cell nứt, mối hàn, cần lập hồ sơ bảo hành và thay",
+  "2": "Lỗi do biến tần (MPPT dò sai điểm làm việc)"
+ },
+ "hq1011": {
+  "0": "Máy vẫn phát, chỉ mất truyền dữ liệu qua WiFi, logger, mạng",
+  "1": "Lưới điện tại nhà khách đã bị mất (biến tần đang chạy chế độ đảo)"
+ },
+ "hq1020": {
+  "0": "Cell nóng thì công suất giảm vì hệ số nhiệt âm, nóng quá làm mất một phần công suất",
+  "3": "Vì điện lưới buổi trưa thấp (dưới 200 V) nên biến tần phải hạ công suất, phát ít hơn lúc sáng"
+ }
+}

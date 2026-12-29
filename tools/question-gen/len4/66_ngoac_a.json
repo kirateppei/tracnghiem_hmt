@@ -1,0 +1,132 @@
+{
+ "img2_301": {
+  "1": "tấm pin quang điện",
+  "0": "đồng hồ đo đếm điện (công tơ)"
+ },
+ "img2_327": {
+  "1": "tủ chuyển nguồn tự động (ATS)"
+ },
+ "tool131": {
+  "0": "giúp phát hiện chuỗi pin có dòng điện bất thường, thấp hơn các chuỗi khác, để khoanh vùng sự cố mà không cần ngắt mạch",
+  "1": "giúp đo điện áp hở mạch (Voc) của từng chuỗi pin để so sánh các chuỗi, cần ngắt DC trước khi kẹp vào dây"
+ },
+ "tool185": {
+  "3": "đo nhanh điện áp và dòng điện trên bề mặt thiết bị (tủ điện, biến tần, mối nối cáp) từ xa mà không cần chạm vào đầu nối"
+ },
+ "tool232": {
+  "1": "là hệ thống giám sát và quản lý vận hành O&M của Sungrow, có cả web và ứng dụng di động cho Android/iOS",
+  "2": "là nền tảng giám sát của Huawei (FusionSolar), dùng riêng cho biến tần SUN2000, có cả web và ứng dụng di động cho Android/iOS"
+ },
+ "tool248": {
+  "2": "GoodWe đã chuyển sang nền tảng mới SEMS+, kế thừa SEMS Portal, cho phép theo dõi sản lượng, trạng thái và nhận cảnh báo lỗi qua web và ứng dụng",
+  "3": "SEMS Portal là nền tảng giám sát của hãng Sungrow, còn biến tần GoodWe chuyển toàn bộ dữ liệu sang iSolarCloud (ứng dụng của Sungrow) để chủ đầu tư và người lắp đặt theo dõi sản lượng qua web"
+ },
+ "tool314": {
+  "0": "app hiển thị mã lỗi dạng số (error code) mà không kèm mô tả, người dùng phải tra bảng mã lỗi trong sổ tay của hãng mới biết cách xử lý"
+ },
+ "hq27": {
+  "3": "Dây chuyên dụng PV đồng mạ thiếc, vỏ chịu UV, tiết diện đủ dòng và sụt áp",
+  "1": "Dây nhôm bọc PVC (to hơn một cỡ so với dây đồng), vì nhôm rẻ mà vẫn đủ tải dòng chuỗi"
+ },
+ "hq40": {
+  "3": "Công suất thực tế đo được ngoài trời lúc giữa trưa (12 giờ)"
+ },
+ "hq49": {
+  "1": "Tự ngừng phát lên lưới để chống tách đảo",
+  "3": "Phát điện mạnh hơn để bù (chế độ tăng công suất)"
+ },
+ "hq68": {
+  "1": "Điện áp pin thấp, khoảng 48 V, nên dòng điện rất lớn",
+  "3": "Để chịu được điện áp cao (hàng trăm vôn) giữa hai cực của pin"
+ },
+ "hq86": {
+  "1": "Mức bám bẩn thực tế và sản lượng sụt giảm, nơi gần đường, nhà máy, chuồng trại thì dày hơn",
+  "3": "Cố định mỗi tuần một lần cho mọi công trình (kể cả mái sạch), không cần nhìn độ bẩn hay sản lượng thực tế"
+ },
+ "hq92": {
+  "3": "Công suất lớn gấp đôi (ví dụ 900 W), bù cho phần sản lượng đã mất trước đó"
+ },
+ "hq112": {
+  "0": "Điện áp lưới tại điểm đấu nối vượt ngưỡng, do cuối đường dây, dây AC nhỏ, dài hay tải trong khu vực thấp",
+  "2": "Tấm pin bám bẩn làm điện áp chuỗi (Vdc) giảm thấp, biến tần hiểu nhầm là lưới bị quá áp",
+  "3": "Mất kết nối giám sát WiFi/4G, máy báo lỗi lưới thay thế"
+ },
+ "hq117": {
+  "0": "Biến tần bị hỏng (cháy bo mạch) làm mất điện cả nhà, cần gọi thợ thay ngay biến tần mới"
+ },
+ "hq119": {
+  "1": "Điện áp lưới và tần số lưới (Hz), vì lưới không ổn định làm mất tín hiệu của pin/BMS"
+ },
+ "hq121": {
+  "3": "Điểm nóng cục bộ tại một cell",
+  "0": "Khung nhôm bị rò điện (chạm vỏ) nên nóng lên ở một góc tấm"
+ },
+ "hq128": {
+  "3": "Góc nghiêng quá nhỏ, gần như nằm phẳng, nên nước mưa không trôi hết bụi",
+  "2": "Tấm pin lắp quá dốc (trên 30°) nên nước mưa chảy nhanh, cuốn bùn dồn xuống mép dưới"
+ },
+ "hq145": {
+  "1": "Độ bẩn của tấm pin (bụi, phân chim), vì bụi tích lại nhiều nhất vào buổi trưa rồi tự bay đi buổi chiều"
+ },
+ "hq148": {
+  "0": "Cell bị che nóng dần lên thành điểm nóng",
+  "2": "Cell lạnh đi do bị che nắng (mất bức xạ) nhưng vẫn phát điện như cũ"
+ },
+ "hq154": {
+  "3": "Máy đo điện trở tiếp địa (earth tester) kiêm đo điện áp nhiễu đất"
+ },
+ "hq156": {
+  "3": "Thấp hơn mức tối thiểu thường yêu cầu là 1 MΩ, chuỗi có chỗ rò cần tìm",
+  "0": "Rất tốt, vì cách điện của chuỗi pin tính bằng MΩ (megaohm), càng gần 1 càng chuẩn"
+ },
+ "hq169": {
+  "1": "Độ chính xác của nhiệt độ hiển thị theo loại bề mặt đo như kính, nhôm, nhựa",
+  "2": "Độ phân giải ảnh nhiệt (số điểm ảnh), khoảng cách xa nhất mà máy còn chụp rõ"
+ },
+ "hq173": {
+  "3": "Điện áp hở mạch (Voc) của chuỗi pin và dòng ngắn mạch có đúng với thông số trên nhãn không"
+ },
+ "hq176": {
+  "2": "Tách cọc khỏi hệ thống bằng cách mở hộp kiểm tra khi đo, đo xong đấu lại chắc chắn",
+  "1": "Nối thêm dây từ cọc sang dây trung tính (N) của lưới để tạo mạch vòng cho máy đo"
+ },
+ "hq184": {
+  "0": "Máy tự chọn thang đo phù hợp, tức là tự động chuyển thang",
+  "2": "Máy đang ở chế độ đo tự động bằng ngàm kẹp (clamp)"
+ },
+ "hq188": {
+  "0": "Camera nhiệt (thermal camera) chụp ảnh nhiệt của cả một vùng rộng trên mái"
+ },
+ "hq189": {
+  "2": "Hệ số phát xạ của bề mặt cần đo, cài theo vật liệu",
+  "0": "Khoảng cách tối đa (0,95 m) từ máy tới bề mặt cần đo nhiệt"
+ },
+ "hq197": {
+  "3": "Chuyển lên thang 200 Ω rồi bấm đo lại",
+  "2": "Chuyển về thang EARTH VOLTAGE (điện áp đất) rồi đọc kết quả điện trở"
+ },
+ "hq203": {
+  "2": "Qua app hay website giám sát SEMS Portal của hãng khi máy có internet",
+  "1": "Mở nắp máy, đọc số trên bo mạch điều khiển (board chính) bằng đèn chỉ báo"
+ },
+ "hq206": {
+  "1": "Kết nối giám sát trực tuyến lên cloud qua module WiFi hay LAN",
+  "0": "Báo trời nhiều mây (bức xạ thấp) nên máy đang tự giảm công suất phát",
+  "3": "Chế độ pin lưu trữ/sạc pin"
+ },
+ "hq234": {
+  "0": "Tìm chuỗi bất thường như mất áp, sai cực, rò cách điện để khoanh vùng lỗi",
+  "1": "Đo nhiệt độ môi trường quanh biến tần, cài lại ngưỡng giảm công suất (derating)"
+ },
+ "hq240": {
+  "1": "Cảm biến khói (báo cháy) nối với biến tần để tự ngắt điện khi có cháy"
+ },
+ "hq252": {
+  "0": "Biến tần đang giao tiếp tốt với hệ thống quản lý pin BMS",
+  "1": "Pin đã sạc đầy (100% SOC) và biến tần ngừng sạc để bảo vệ cell"
+ },
+ "hq256": {
+  "3": "Tủ gom chuỗi DC, còn gọi là combiner box",
+  "2": "Tủ phân phối AC (đầu ra biến tần)"
+ }
+}

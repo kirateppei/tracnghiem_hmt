@@ -1,0 +1,50 @@
+{
+ "hq350": {
+  "1": "Kiểm tra WiFi nhà khách như mạng 2,4 GHz, mật khẩu, khoảng cách tới router, rồi cấu hình lại dongle"
+ },
+ "hq124": {
+  "2": "Một nhóm cell bị diode bypass đi tắt, do bị che bóng hoặc do diode, cell lỗi"
+ },
+ "g1372": {
+  "0": "giúp tính lại công suất kW/kWp của biến tần và dàn pin dựa trên số tiền điện phải trả hằng tháng"
+ },
+ "hq80": {
+  "0": "Khi bấm đầu MC4, để kiểm tra lực bấm của kìm đã đủ chưa"
+ },
+ "hq203": {
+  "0": "Không xem được, chỉ đơn vị lắp đặt mới đọc được bằng máy tính hoặc thiết bị cắm cáp vào máy"
+ },
+ "hq121": {
+  "1": "Mặt kính quá sạch, nên tấm hấp thụ nhiều nắng hơn bình thường"
+ },
+ "hq206": {
+  "3": "Chế độ pin lưu trữ/sạc pin, máy đang ưu tiên sạc pin trước khi phát"
+ },
+ "hq259": {
+  "3": "Đổ nước làm nguội trước hay xịt dầu bôi trơn, rồi rút"
+ },
+ "hq272": {
+  "3": "Keo giúp chống nóng hoặc làm mát đầu nối"
+ },
+ "hq429": {
+  "1": "UBND cấp xã nơi lắp đặt, gồm xã, phường, đặc khu"
+ },
+ "hq746": {
+  "2": "Đấu tắt hai cực hoặc gõ nhẹ vào vỏ pin để đánh thức"
+ },
+ "hq541": {
+  "3": "Giữ chặt nút bấm để trục máy không bị xoay"
+ },
+ "hq948": {
+  "0": "Đổi pin sang hãng khác hoặc thay biến tần mới cùng công suất cho chắc ăn"
+ },
+ "hq873": {
+  "0": "Do nắng quá gắt hoặc trời lạnh đột ngột, kính và cell giãn nở không đều"
+ },
+ "hq433": {
+  "0": "Bộ lưu điện UPS (hoặc bộ đổi nguồn) lắp giữa tấm pin và biến tần để giữ lại phần điện dư ban ngày"
+ },
+ "hq55": {
+  "1": "Không cần tấm pin, tự tạo điện từ lưới để phát ngược lại lên lưới"
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "g391": {
+  "2": "giám sát và bảo vệ pin khỏi sạc, xả quá mức, quá nhiệt, cân bằng điện áp giữa các cell",
+  "0": "chuyển đổi điện DC của pin thành AC, điều chỉnh tần số/điện áp và bảo vệ chống chạm đất phía lưới"
+ },
+ "g542": {
+  "0": "cần dùng kẹp, bát chuyên dụng phù hợp với loại tôn để đảm bảo chống thấm và chịu tải gió",
+  "1": "cần dùng bát nhôm/bát thép gắn bằng vít tự khoan thông thường, không cần quan tâm đến loại sóng tôn"
+ },
+ "g1372": {
+  "0": "giúp tính lại công suất định mức kW/kWp của biến tần dựa trên số tiền điện phải trả hằng tháng"
+ },
+ "g1252": {
+  "2": "cần chống thấm kỹ tại điểm khoan bằng keo silicone chuyên dụng để tránh dột về sau",
+  "3": "cần khoan nhanh bằng mũi lớn hơn bu lông/vít và để hở lỗ khoan để thoát nước mưa xuống dưới"
+ },
+ "g234": {
+  "1": "cho phép đấu song song mọi chuỗi pin khác hướng/khác góc vào chung một đầu vào mà công suất vẫn tối ưu"
+ },
+ "g591": {
+  "3": "gom các chuỗi tấm pin lại trước khi đưa vào biến tần, thường tích hợp cầu chì, CB và chống sét DC",
+  "1": "lưu trữ điện năng dư từ các chuỗi tấm pin để cấp cho tải vào ban đêm, thường tích hợp ắc quy và CB/MCB AC"
+ },
+ "img2_823": {
+  "3": "Đấu SAI cực tính (bị đảo ngược cực dương và âm)",
+  "1": "Không xác định được vì sơ đồ không ghi điện áp/dòng điện"
+ },
+ "tool144": {
+  "2": "đo điện trở của hệ thống tiếp địa, cọc tiếp đất để đánh giá khả năng thoát dòng sự cố và sét xuống đất",
+  "3": "đo điện trở nội của ắc quy/pin lưu trữ để đánh giá khả năng cấp dòng xả lớn và độ chai pin"
+ },
+ "tool261": {
+  "1": "biến tần Deye có nền tảng giám sát riêng là iSolarCloud (app + web), kết nối qua bộ thu thập dữ liệu Dongle WiFi/4G của Sungrow"
+ },
+ "hq1": {
+  "2": "Ngắt cầu dao DC và đo kiểm tra để chắc chắn không còn điện áp",
+  "3": "Đeo kính râm/găng tay vải, sau đó chạm nhẹ xem dây còn điện không"
+ },
+ "hq107": {
+  "3": "Tấm pin hiếm khi đạt công suất định mức, lắp dư giúp tăng sản lượng buổi sáng và chiều",
+  "1": "Giảm số tấm pin cần mua, sản lượng kWh/năm vẫn giữ nguyên"
+ },
+ "hq125": {
+  "1": "Nứt vi mô và cell chết, mất kết nối",
+  "0": "Ảnh bị thiếu sáng do chụp ban ngày/ngoài trời"
+ },
+ "hq157": {
+  "2": "Chuỗi đã tách khỏi biến tần và thiết bị điện tử, không đo trên mạch đang mang tải",
+  "0": "Bật thang thông mạch, chọn 250 V/500 V trước"
+ },
+ "hq193": {
+  "0": "Không, kính hay mica chặn hồng ngoại nên máy chỉ đo được nhiệt độ bề mặt kính",
+  "3": "Có, chỉ cần bật laser/đèn ngắm để tia hồng ngoại đi xuyên qua kính chính xác hơn"
+ },
+ "hq195": {
+  "1": "Chắc chắn chưa đạt, cần bổ sung cọc, giảm điện trở rồi đo lại",
+  "0": "Đạt vì nhỏ hơn 20 Ω, mức chung cho mọi hệ tiếp địa/chống sét"
+ },
+ "hq201": {
+  "3": "Biến tần chỉ nhận một chuỗi pin, các đầu nối còn lại là đầu dự phòng/thay thế khi hỏng"
+ },
+ "hq224": {
+  "1": "Nhận biết từng nhánh, từng biến tần để đối chiếu sơ đồ khi đóng cắt hay sửa chữa",
+  "0": "Biết aptomat nào được mua/lắp trước để thay lần lượt theo tuổi thọ của từng cái"
+ },
+ "hq228": {
+  "1": "Găng tay cách điện cao áp và nón/mũ là đủ, vì làm ở ngoài trời thoáng"
+ },
+ "hq230": {
+  "1": "Đo điện trở cách điện của dàn pin, chuỗi pin ngay cả khi tấm pin đang có nắng, phát điện",
+  "0": "Đo điện trở tiếp địa/điện trở cọc đất"
+ },
+ "hq231": {
+  "1": "Khung giá đỡ hay điểm tiếp địa",
+  "0": "Đầu nối MC4/dây của chuỗi kế bên"
+ },
+ "hq241": {
+  "1": "Thông gió, hút nhiệt đủ để biến tần không quá nóng, có thiết bị chữa cháy",
+  "2": "Đặt thêm vật tư dễ cháy, kệ giấy/thùng carton cho tiện"
+ },
+ "hq273": {
+  "3": "Sơn đen/sơn xám lên vết trắng, cho đều màu"
+ },
+ "hq293": {
+  "1": "Hộp nối, diode bypass quá nhiệt, đầu nối tiếp xúc kém hoặc điểm nóng kéo dài",
+  "0": "Biến tần công suất lớn hơn dàn pin, hút dòng/áp quá mạnh từ tấm pin"
+ },
+ "hq303": {
+  "2": "Bề mặt tấm mica, không phải nhiệt độ thực của thanh cái, aptomat phía sau",
+  "3": "Nhiệt độ chính xác của thanh cái/aptomat, vì hồng ngoại đi xuyên qua tấm mica trong"
+ },
+ "hq352": {
+  "1": "Thời tiết tháng đó, lịch sử lỗi và ngắt của biến tần, sản lượng từng chuỗi, độ bẩn tấm pin",
+  "0": "Số lượng tấm pin hỏng, vì sản lượng kWh/tháng giảm so với tháng trước chắc chắn là do tấm pin hỏng"
+ },
+ "hq357": {
+  "2": "Thay khối pin mới, vì pin còn 40% mà không nhận sạc/xả thì chắc chắn cell đã bị hỏng"
+ },
+ "hq361": {
+  "0": "Chụp ảnh, ghi vị trí và số serial, báo cho khách và công ty, lên kế hoạch thay và đo cách điện chuỗi đó",
+  "2": "Dán băng keo trong lên vết nứt để chặn nước/bụi rồi theo dõi thêm, chưa cần báo vì tấm còn phát điện"
+ },
+ "hq493": {
+  "2": "Các dải kim loại dẫn điện mảnh",
+  "1": "Các sợi cáp DC/AC nhỏ có vỏ nhựa cách điện"
+ },
+ "hq855": {
+  "0": "Vẫn áp dụng song song với Nghị định 58/2025, khách chọn nghị định nào có lợi hơn thì dùng"
+ },
+ "hq883": {
+  "1": "Đồng hồ đo và CT gắn sai pha so với pha biến tần đang phát",
+  "2": "Điện áp pha B thấp hơn pha A nên dòng tự chảy ngược ra lưới/công tơ"
+ },
+ "hq942": {
+  "1": "Hai mức cùng có hiệu lực: 20% áp dụng cho hộ gia đình còn 50% chỉ áp dụng cho doanh nghiệp/nhà xưởng"
+ }
+}

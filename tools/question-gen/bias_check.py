@@ -58,6 +58,38 @@ def report(qs, title):
         longest += lc > max(lw); shortest += lc < min(lw); long10 += lc > 1.1 * max(lw)
     return n, rk, top2, longest, shortest, long10
 
+# Dấu hiệu duy nhất: chỉ MỘT đáp án có dấu hiệu -> đoán đó là đáp án đúng. Mục tiêu mỗi dấu hiệu <= 40%.
+CUES = [('chấm phẩy ;', lambda s: ';' in s), ('"hoặc"', lambda s: has_abs(s, 'hoặc')), ('ngoặc (', lambda s: '(' in s), ('gạch /', lambda s: '/' in s)]
+def uniq_cue(q, f):
+    hit = [i for i, o in enumerate(q['options']) if f(o)]
+    return hit[0] if len(hit) == 1 else None
+def guess(q):
+    """Bộ đoán gộp -> dict chỉ_số -> tỉ trọng. Dấu hiệu duy nhất trước (theo thứ tự CUES);
+    không có thì câu Khó chọn đáp án dài thứ hai, câu khác chọn đáp án có độ dài gần trung vị nhất."""
+    for _, f in CUES:
+        i = uniq_cue(q, f)
+        if i is not None: return {i: 1.0}
+    o = q['options']
+    if q['difficulty'] == 'kho':
+        r = ranks(o); w = {i: r[i].get(2, 0) for i in range(4)}
+        return {i: v for i, v in w.items() if v}
+    ls = [L(x) for x in o]; s = sorted(ls); med = (s[1] + s[2]) / 2
+    d = [abs(x - med) for x in ls]; m = min(d); best = [i for i in range(4) if d[i] == m]
+    return {i: 1 / len(best) for i in best}
+def cue_report():
+    print('\nDấu hiệu duy nhất (chỉ một đáp án có dấu hiệu -> chọn nó; mục tiêu <= 40%):')
+    for name, f in CUES:
+        qs = [q for q in bank if uniq_cue(q, f) is not None]; ok = sum(uniq_cue(q, f) == q['correct'] for q in qs)
+        print(f'  {name:14} {len(qs):4} câu  trúng {pct(ok, len(qs))}')
+        if LIST: print('   ', ' '.join(q['id'] for q in qs if uniq_cue(q, f) == q['correct']))
+    tot = sum(guess(q).get(q['correct'], 0) for q in bank)
+    print(f'  Bộ đoán gộp (dấu hiệu duy nhất -> dài thứ hai cho Khó -> gần trung vị): trúng {pct(tot, len(bank))} (mục tiêu <= 35%)')
+    for d in ('de', 'tb', 'kho'):
+        qs = [q for q in bank if q['difficulty'] == d]; t = sum(guess(q).get(q['correct'], 0) for q in qs)
+        print(f'    {d:4} {pct(t, len(qs))}')
+    qs = [q for q in bank if q['difficulty'] == 'kho']; t = sum(ranks(q['options'])[q['correct']].get(2, 0) for q in qs)
+    print(f'  Câu Khó, chọn đáp án dài thứ hai: trúng {pct(t, len(qs))} (mục tiêu <= 35%)')
+
 def main():
     n, rk, top2, longest, shortest, long10 = report(bank, 'tổng')
     print(f'Tệp: {P} — {n} câu')
@@ -102,8 +134,10 @@ def main():
         s = sorted(ns); pos = s.index(ns[q['correct']]); nq.append((q['id'], pos))
         mid += pos in (1, 2)
     print(f'  {len(nq)} câu; đáp án đúng là số ở giữa (hạng 2 hoặc 3): {mid}/{len(nq)} (ngẫu nhiên 50%)')
+    cnt = Counter(p for _, p in nq); print('  tỉ lệ theo thứ tự giá trị (1 = nhỏ nhất; mục tiêu mỗi vị trí <= 40%): ' + '  '.join(f'{k + 1}: {pct(cnt[k], len(nq))}' for k in range(4)))
     print('  vị trí trong dãy tăng dần:', dict(sorted(Counter(p for _, p in nq).items())))
     print('  ' + ' '.join(f'{i}:{p + 1}' for i, p in nq))
+    cue_report()
     print('\nVị trí đáp án đúng A–D:', '  '.join(f'{"ABCD"[k]}: {pct(v, n)}' for k, v in sorted(Counter(q['correct'] for q in bank).items())))
     if LIST:
         print('\nCâu có đáp án đúng trong 2 dài nhất (id độ_khó hạng):')

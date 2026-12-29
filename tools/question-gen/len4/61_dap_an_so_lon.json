@@ -1,0 +1,185 @@
+{
+ "img3": {
+  "3": "140 V",
+  "e_sub": [
+   [
+    "11.7 V là đem chia điện áp cho số tấm",
+    "140 V là đếm thừa một tấm (4 × 35 V)"
+   ]
+  ]
+ },
+ "img2_77": {
+  "3": "184 V",
+  "e_sub": [
+   [
+    "15.3 V là đem chia điện áp cho số tấm",
+    "184 V là đếm thừa một tấm (4 × 46 V)"
+   ]
+  ]
+ },
+ "img35": {
+  "1": "25.5 A",
+  "e_sub": [
+   [
+    "4.25 A là đem chia đôi",
+    "25.5 A là đếm thừa một chuỗi (3 × 8.5 A)"
+   ]
+  ]
+ },
+ "img2_927": {
+  "0": "64 V",
+  "e_sub": [
+   [
+    "3.2 V là đem chia cho số pin (trùng điện áp một cell LFP)",
+    "64 V là đếm thừa một pin (5 × 12.8 V)"
+   ]
+  ]
+ },
+ "img2_969": {
+  "2": "300 Ah",
+  "e_sub": [
+   [
+    "10 Ah là đem chia cho số pin",
+    "300 Ah là đếm thừa một pin (6 × 50 Ah)"
+   ]
+  ]
+ },
+ "img2_971": {
+  "0": "480 Ah",
+  "e_sub": [
+   [
+    "16 Ah là đem chia cho số pin",
+    "480 Ah là đếm thừa một pin (6 × 80 Ah)"
+   ]
+  ]
+ },
+ "img2_975": {
+  "0": "1200 Ah",
+  "e_sub": [
+   [
+    "40 Ah là đem chia cho số pin",
+    "1200 Ah là đếm thừa một pin (6 × 200 Ah)"
+   ]
+  ]
+ },
+ "calcx1": {
+  "1": "1200 V",
+  "e_sub": [
+   [
+    "0.83 V là lấy R chia I",
+    "1200 V là thừa một chữ số 0 khi nhân"
+   ]
+  ]
+ },
+ "img2_465": {
+  "1": "52 V",
+  "e_sub": [
+   [
+    "còn 10 là số của Isc",
+    "còn 52 V là đem Voc nhân thêm hệ số 1,2 (cách tính dự phòng Voc lúc trời lạnh khi thiết kế chuỗi), không phải giá trị đọc trên đồ thị"
+   ]
+  ]
+ },
+ "img2_489": {
+  "2": "54 V",
+  "e_sub": [
+   [
+    "còn 12 là số của Isc",
+    "còn 54 V là đem Voc nhân thêm hệ số 1,2 (cách tính dự phòng Voc lúc trời lạnh khi thiết kế chuỗi), không phải giá trị đọc trên đồ thị"
+   ]
+  ]
+ },
+ "img23": {
+  "1": "13.1 A",
+  "e_sub": [
+   [
+    "26.25 A là đã nhân hệ số 1,25 dùng khi chọn dây và cầu chì, không phải Isc",
+    "13.1 A là dòng một chuỗi nhân 1,25 (dòng dùng chọn cầu chì cho từng chuỗi), không phải tổng Isc"
+   ]
+  ]
+ },
+ "img2_183": {
+  "1": "11.25 A",
+  "e_sub": [
+   [
+    "22.5 A là đã nhân hệ số 1,25 dùng khi chọn dây và cầu chì, không phải Isc",
+    "11.25 A là dòng một chuỗi nhân 1,25 (dòng dùng chọn cầu chì cho từng chuỗi), không phải tổng Isc"
+   ]
+  ]
+ },
+ "img2_247": {
+  "2": "10.6 A",
+  "e_sub": [
+   [
+    "21.25 A là đã nhân hệ số 1,25 dùng khi chọn dây và cầu chì, không phải Isc",
+    "10.6 A là dòng một chuỗi nhân 1,25 (dòng dùng chọn cầu chì cho từng chuỗi), không phải tổng Isc"
+   ]
+  ]
+ },
+ "img2_939": {
+  "1": "28.8 V",
+  "e_sub": [
+   [
+    "172.8 V là cộng điện áp lúc sạc đầy (khoảng 28.8 V mỗi pin) chứ không phải điện áp danh định",
+    "28.8 V là điện áp lúc sạc đầy của một pin, chưa cộng các pin lại"
+   ]
+  ]
+ },
+ "img2_941": {
+  "0": "57.6 V",
+  "e_sub": [
+   [
+    "288 V là cộng điện áp lúc sạc đầy (khoảng 57.6 V mỗi pin) chứ không phải điện áp danh định",
+    "57.6 V là điện áp lúc sạc đầy của một pin, chưa cộng các pin lại"
+   ]
+  ]
+ },
+ "img2_959": {
+  "1": "28.8 V",
+  "e_sub": [
+   [
+    "115.2 V là cộng điện áp lúc sạc đầy (khoảng 28.8 V mỗi pin) chứ không phải điện áp danh định",
+    "28.8 V là điện áp lúc sạc đầy của một pin, chưa cộng các pin lại"
+   ]
+  ]
+ },
+ "calcx21": {
+  "0": "720 W",
+  "e_sub": [
+   [
+    "72000 W là thừa một chữ số 0 khi nhân",
+    "720 W là thiếu một chữ số 0 khi nhân"
+   ]
+  ]
+ },
+ "hq312": {
+  "3": "4–5 kWp",
+  "e": "Bảng ghi 800 kWh/tháng trở lên nên lắp khoảng 6–8 kWp; 4–5 kWp là mức cho nhà khoảng 500 kWh/tháng. Bảng chỉ để tham khảo; HMT khảo sát miễn phí để thiết kế đúng mái nhà."
+ },
+ "hq490": {
+  "0": "15–20 năm"
+ },
+ "hq636": {
+  "3": "25%"
+ },
+ "hq733": {
+  "0": "12 cell",
+  "e_sub": [
+   [
+    "lấy mức cắt xả 2,5 V ra khoảng 20",
+    "lấy 4,2 V của cell lithium NMC để chia ra khoảng 12"
+   ]
+  ]
+ },
+ "hq757": {
+  "0": "15 lần ép tim : 2 lần thổi ngạt",
+  "e": "Một người sơ cứu người lớn: 30 lần ép tim rồi 2 lần thổi ngạt; tỷ lệ 15 : 2 dùng cho trẻ em khi có hai người cùng sơ cứu. Nếu không quen thổi ngạt thì cứ ép tim liên tục cho đến khi nhân viên y tế tới."
+ },
+ "hq524": {
+  "1": "112",
+  "e": "115 là cấp cứu y tế, 114 là chữa cháy và cứu nạn, cứu hộ, 113 là công an, 112 là yêu cầu trợ giúp, tìm kiếm cứu nạn."
+ },
+ "hq437": {
+  "2": "Bậc 1"
+ }
+}

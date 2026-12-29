@@ -1,0 +1,102 @@
+{
+ "hq746": {
+  "2": "Đấu tắt hai cực hoặc sạc thẳng bằng nguồn ngoài để đánh thức"
+ },
+ "hq751": {
+  "3": "Có cell yếu, mất cân bằng, cần theo dõi và báo hãng",
+  "2": "Pin đang khỏe hơn hoặc vừa được cân bằng"
+ },
+ "hq766": {
+  "0": "Ngừng dùng, loại bỏ hay gửi kiểm tra",
+  "1": "Kiểm tra bằng mắt hoặc kéo thử, không thấy rách thì dùng tiếp"
+ },
+ "hq779": {
+  "0": "Trước khi đo điện áp hở mạch hoặc dòng của từng chuỗi pin"
+ },
+ "hq788": {
+  "0": "Ổ cắm không có dây tiếp địa hay dây tiếp địa bị đứt",
+  "2": "Dây trung tính bị đứt hoặc lỏng ở phía trước ổ cắm này"
+ },
+ "hq808": {
+  "2": "Hộ gia đình có lắp điện mặt trời mái nhà đấu nối hạ áp dưới 10 kW hoặc 1 pha"
+ },
+ "hq815": {
+  "1": "Cầu dao đảo hay bộ ATS có khóa liên động",
+  "3": "Aptomat chống giật hoặc CB thường lắp nối tiếp giữa hai nguồn điện"
+ },
+ "hq822": {
+  "0": "Vị trí, chiều lắp của CT hay đồng hồ đo",
+  "1": "Góc nghiêng hoặc hướng của dàn pin so với hướng Nam"
+ },
+ "hq834": {
+  "1": "Hệ thống giám sát điện năng tiêu thụ gắn âm trong tường hoặc trần của tòa nhà"
+ },
+ "hq837": {
+  "0": "Nói rõ hiệu quả sẽ thấp hơn, chọn hệ nhỏ, chuyển bớt tải sang ban ngày",
+  "1": "Khuyên lắp hệ thật lớn để ban ngày bán điện dư, tiền bán luôn bằng hoặc hơn tiền mua ban đêm"
+ },
+ "hq864": {
+  "0": "Dời biến tần hay tăng tiết diện trước, đổi cài đặt chỉ khi được phép",
+  "2": "Đổi cài đặt trước vì không tốn tiền, hoặc bỏ hẳn bảo vệ quá áp cho máy chạy liên tục"
+ },
+ "hq873": {
+  "0": "Do nắng quá gắt hoặc mưa đá nhỏ, kính và cell giãn nở không đều"
+ },
+ "hq875": {
+  "0": "Tách hai chuỗi ra hai MPPT riêng hay chia lại cho bằng số tấm",
+  "3": "Thêm cầu chì lớn hơn hoặc đổi sang cầu chì loại chậm cho mỗi chuỗi"
+ },
+ "hq886": {
+  "0": "Đổi khối nóng sang góc khác hoặc lắp thêm quạt thông gió, giữ nguyên cáp và cài lại DIP"
+ },
+ "hq887": {
+  "1": "Tăng dung lượng pin hay dời bớt tải tối sang ban ngày",
+  "3": "Lắp thêm tấm pin hoặc thay biến tần công suất lớn hơn cho dư điện"
+ },
+ "hq888": {
+  "3": "Pin quá nhỏ hoặc đã chai, nên không bao giờ sạc được quá một nửa"
+ },
+ "hq897": {
+  "1": "Gọi 114, giữ liên lạc, nhắc nạn nhân co duỗi chân, đạp vào vòng dây để máu lưu thông",
+  "3": "Cắt dây cho nạn nhân rơi xuống đống nệm hoặc chăn trải sẵn bên dưới, vì treo lâu sẽ nguy hiểm hơn"
+ },
+ "hq904": {
+  "2": "Chia đôi chuỗi thứ ba, đo tiếp từng nửa để khoanh vùng chỗ lỗi",
+  "3": "Thay cả bốn chuỗi hoặc toàn bộ dây DC, vì cách điện cả hệ đã dưới mức cho phép"
+ },
+ "hq906": {
+  "1": "Một phần chuỗi có dòng thấp hơn, do bị che hay hỏng cell, nên diode bypass mở",
+  "2": "Dây DC quá ngắn (dưới 1 m) hoặc tiết diện quá to",
+  "3": "Chuỗi nhận quá nhiều nắng phản xạ từ mái tôn bên cạnh nên dòng vượt mức của biến tần"
+ },
+ "hq923": {
+  "1": "Trạng thái máy chủ của hãng, thông báo bảo trì hệ thống",
+  "0": "Đo cách điện cả năm hệ hoặc kiểm tra lại cầu chì chuỗi ở từng nhà"
+ },
+ "hq929": {
+  "1": "Tháng này có dùng thêm thiết bị không, kỳ ghi điện có gồm những ngày trước khi lắp không",
+  "0": "Khách có quên tắt đèn hoặc để máy lạnh chạy suốt đêm không, vì hệ 5 kWp chắc chắn phải giảm hóa đơn"
+ },
+ "hq933": {
+  "1": "Đo I-V hay so công suất ở điều kiện quy đổi để xem tấm có suy giảm bất thường",
+  "3": "Thay toàn bộ dây DC trên mái hoặc thay biến tần, vì sản lượng thấp đều ở mọi chuỗi"
+ },
+ "hq936": {
+  "1": "Có đầu nối, hộp nối bị hở, nước vào khi rửa, phải tìm ra và thay",
+  "2": "Biến tần hoặc cảm biến cách điện bị nhạy quá mức, chỉ cần hạ ngưỡng báo lỗi"
+ },
+ "hq941": {
+  "1": "Hủy thông báo rồi lắp ngay, vì hộ đấu nối hạ áp hoặc dưới 100 kW được miễn"
+ },
+ "hq948": {
+  "2": "Đặt mức SOC giữ lại hay khung giờ không cho xả trước giờ cao điểm",
+  "0": "Đổi pin sang loại dung lượng lớn hơn hoặc thay biến tần có lịch xả riêng"
+ },
+ "hq952": {
+  "2": "Mây mỏng hoặc khói bụi đang che từng phần dàn pin, nên công suất lên xuống liên tục từng lúc"
+ },
+ "hq954": {
+  "1": "Bịt lối vào, luồn ống, máng kín, gắn lưới quanh dàn pin và dọn nguồn thức ăn",
+  "2": "Đổi sang dây màu khác hoặc bôi ớt lên vỏ dây, chuột thường chỉ cắn dây màu đen và đỏ"
+ }
+}

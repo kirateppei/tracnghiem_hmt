@@ -1,0 +1,62 @@
+{
+ "hq5": {
+  "2": "Ghi lại sản lượng điện, số giờ chạy của từng máy để báo cáo cuối tháng"
+ },
+ "hq6": {
+  "3": "Tấm pin tự tắt an toàn, vì đầu MC4 có lò xo ngắt mạch bên trong"
+ },
+ "hq50": {
+  "1": "WiFi mất kết nối, biến tần không nhận được ngưỡng điện áp từ máy chủ"
+ },
+ "hq55": {
+  "1": "Không cần tấm pin, chỉ lấy điện lưới ban đêm nạp vào để dùng ban ngày"
+ },
+ "hq63": {
+  "2": "Phát WiFi, gửi dữ liệu sản lượng của biến tần lên app giám sát mỗi ngày"
+ },
+ "hq66": {
+  "3": "Chỉ ảnh hưởng màu vỏ pin, xả sâu lâu ngày làm vỏ bạc màu nhanh hơn"
+ },
+ "hq75": {
+  "3": "Biến tần chạy êm hơn, vì dòng qua cầu đấu lỏng giảm xuống"
+ },
+ "hq80": {
+  "0": "Khi bấm đầu MC4, để chọn lúc nắng đủ làm mềm nhựa vỏ đầu nối"
+ },
+ "hq85": {
+  "3": "Đổi mã lưới, cài lại toàn bộ thông số rồi theo dõi thêm vài tuần"
+ },
+ "hq100": {
+  "2": "Để nhận quảng cáo, khuyến mãi gia hạn bảo hành của hãng"
+ },
+ "hq110": {
+  "3": "Điện áp lưới quá cao, vì sáng sớm tải trong khu vực còn rất ít"
+ },
+ "hq121": {
+  "1": "Mặt kính quá sạch, phản xạ nắng mạnh vào camera"
+ },
+ "hq148": {
+  "3": "Không có thay đổi gì, vì lá quá mỏng để che nắng"
+ },
+ "hq179": {
+  "2": "Chỉ cần que có đủ màu đỏ và đen, cắm đúng màu vào đồng hồ là đủ"
+ },
+ "hq197": {
+  "0": "Rút bớt cọc phụ, chỉ giữ một cọc rồi đo lại"
+ },
+ "hq229": {
+  "3": "Cỏ làm tăng sản lượng, vì hơi ẩm từ cỏ làm mát tấm pin"
+ },
+ "hq301": {
+  "2": "Dây sẽ dẫn điện tốt hơn, vì lá khô giữ cho vỏ dây khô ráo"
+ },
+ "hq307": {
+  "3": "Rẻ hơn, vì dùng nhiều được giảm giá"
+ },
+ "hq308": {
+  "1": "Nhà dùng nhiều điện được miễn bậc thang, chỉ tính một giá chung"
+ },
+ "hq317": {
+  "3": "Tối đa 5%, phần còn lại phải tự dùng"
+ }
+}

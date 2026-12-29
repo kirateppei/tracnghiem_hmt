@@ -1,0 +1,53 @@
+{
+ "hq153": {
+  "0": "Đo được mọi mức điện áp, vì máy chuyên dụng tự ngắt khi vượt 1000 V"
+ },
+ "hq124": {
+  "0": "Lưới quá áp hoặc lệch pha, biến tần đẩy dòng ngược về một phần ba tấm"
+ },
+ "hq416": {
+  "1": "Không thể tháo rời vì hệ thống đã được hàn chết vào bê tông"
+ },
+ "hq881": {
+  "1": "Đổi ngay sang máy 8 kW, vì công suất biến tần luôn phải lớn hơn dàn pin"
+ },
+ "hq896": {
+  "1": "Bỏ dây nối đất của khung để điện không truyền xuống mái, rồi lên kiểm tra từng tấm"
+ },
+ "hq899": {
+  "0": "Trưởng nhóm tủ điện gọi to một tiếng, không ai trả lời thì đóng điện"
+ },
+ "hq122": {
+  "2": "Dội nước lạnh vào cell đang nóng, lặp lại hằng ngày tới khi hết điểm nóng"
+ },
+ "hq345": {
+  "3": "Không cần lưu ý gì, vì biến tần luôn tự hạ điện áp ra cho khớp với điện áp lưới"
+ },
+ "hq862": {
+  "3": "Tấm pin quá nhẹ, gió nhẹ cũng đủ đẩy tấm trượt khỏi kẹp biên"
+ },
+ "hq866": {
+  "3": "Cả chuỗi bị bẩn đều, nên điện áp mọi tấm cùng giảm một chút"
+ },
+ "hq867": {
+  "3": "Hỏng toàn bộ diode bypass, nên dòng chỉ còn một nửa"
+ },
+ "hq869": {
+  "1": "Tấm đó đang phát mạnh nhất dàn, nên hộp nối nóng vì dòng lớn"
+ },
+ "hq874": {
+  "1": "Tấm mát hơn nhờ có nước đọng, kính ít bị nóng vào buổi trưa"
+ },
+ "hq877": {
+  "1": "Biến tần được hãng cài chế độ chạy mạnh hơn vào ngày nghỉ, nên dễ quá áp"
+ },
+ "hq883": {
+  "0": "Công tơ luôn đo sai pha B, cần đề nghị điện lực thay công tơ mới"
+ },
+ "hq885": {
+  "3": "Các cầu đấu dây AC, vì sét lan truyền theo đường dây lưới vào nhà"
+ },
+ "hq890": {
+  "0": "Biến tần sạc bằng điện AC, nên cell nhận điện áp xoay chiều cao hơn"
+ }
+}

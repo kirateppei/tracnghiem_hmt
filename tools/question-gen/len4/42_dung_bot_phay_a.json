@@ -1,0 +1,137 @@
+{
+ "hq21": {
+  "0": "Nơi thoáng mát có mái che nắng mưa trực tiếp với đủ khoảng trống tản nhiệt"
+ },
+ "hq37": {
+  "0": "Tấm bị che bóng hoặc bẩn cục bộ hay có cell bị nứt"
+ },
+ "hq45": {
+  "3": "Cell màu đen đồng nhất với hiệu suất cao"
+ },
+ "hq59": {
+  "0": "Định kỳ vệ sinh bụi bẩn rồi kiểm tra quạt có chạy bình thường không"
+ },
+ "hq62": {
+  "0": "An toàn nhiệt cao với tuổi thọ nhiều chu kỳ sạc xả"
+ },
+ "hq76": {
+  "1": "Đồng hồ vạn năng thang DC có cấp đo đủ 1000V"
+ },
+ "hq79": {
+  "3": "Điểm nóng ở tấm pin hoặc chỗ đấu nối bị tiếp xúc kém"
+ },
+ "hq84": {
+  "2": "Bị cháy xém đổi màu hoặc nứt vỏ hay nóng bất thường"
+ },
+ "hq115": {
+  "2": "Bình thường: điện áp pin còn thấp nên biến tần đang chờ đủ điều kiện để hòa lưới"
+ },
+ "hq207": {
+  "2": "Hệ hộ gia đình một pha công suất vài kW"
+ },
+ "hq224": {
+  "1": "Nhận biết từng nhánh/biến tần để đối chiếu sơ đồ khi đóng cắt hay sửa chữa"
+ },
+ "hq235": {
+  "2": "Giày/ủng bảo hộ mũi cứng có đế chống đâm xuyên"
+ },
+ "hq251": {
+  "0": "Biến tần đang hoạt động bình thường không có cảnh báo nào"
+ },
+ "hq254": {
+  "1": "Bóng cây che tấm pin vào sáng chiều cùng lá rụng làm giảm sản lượng"
+ },
+ "hq261": {
+  "3": "Nhận diện đúng biến tần theo bản vẽ và hệ thống giám sát khi kiểm tra hay sửa chữa"
+ },
+ "hq275": {
+  "1": "Hơi ẩm lọt vào gây rò điện rồi cháy đầu nối"
+ },
+ "hq298": {
+  "0": "Tỉa hoặc chặt cây để tránh bóng che lẫn cành lá rơi vào giàn pin"
+ },
+ "hq340": {
+  "2": "Luồn ống bảo vệ hoặc lót gioăng tại mép rồi cố định dây khỏi cọ xát"
+ },
+ "hq363": {
+  "0": "Bước dọc theo hàng vít có xà gồ bên dưới chứ không dẫm giữa nhịp tôn"
+ },
+ "hq378": {
+  "3": "Trượt ngã do mái dốc và ngói dễ vỡ khi giẫm lên"
+ },
+ "hq379": {
+  "0": "Dùng bệ bê tông đúc sẵn hoặc đổ tại chỗ để dằn mà không cần khoan mái"
+ },
+ "hq387": {
+  "0": "Trượt ngã hoặc bỏng vì tôn nóng lẫn say nắng"
+ },
+ "hq396": {
+  "1": "Đọc mã lỗi trên màn hình hoặc app rồi ngắt cầu dao AC và DC để kiểm tra"
+ },
+ "hq402": {
+  "2": "Tường phải phẳng và đủ chắc để chịu trọng lượng nặng của pin"
+ },
+ "hq403": {
+  "0": "Tắt hoàn toàn cầu dao (CB) của pin lẫn Inverter rồi mang đồ bảo hộ cách điện"
+ },
+ "hq404": {
+  "1": "Để dễ cách ly nguồn pin khi bảo trì hay xử lý sự cố"
+ },
+ "hq408": {
+  "1": "Cố định chắc theo đúng chiều nhà sản xuất khuyến cáo để tránh va đập"
+ },
+ "hq412": {
+  "0": "Mái nhà có bị cây cối hay nhà cao tầng xung quanh che bóng không"
+ },
+ "hq444": {
+  "0": "Vì công suất bằng số tấm pin nhân 625W (từ 7 đến 22 tấm)"
+ },
+ "hq457": {
+  "1": "Hai người khiêng hai đầu khung nhôm"
+ },
+ "hq460": {
+  "1": "Kiểm tra khung có phẳng thẳng hay không"
+ },
+ "hq461": {
+  "0": "Lấy đường thẳng để chân đế với ray thẳng hàng"
+ },
+ "hq468": {
+  "3": "Để có chỗ đi lại khi vệ sinh hay sửa chữa"
+ },
+ "hq469": {
+  "1": "Quét hút sạch ngay"
+ },
+ "hq478": {
+  "2": "Kiểm đủ chủng loại lẫn số lượng vật tư mang theo"
+ },
+ "hq518": {
+  "2": "Bật tắt khối pin khi vận hành hoặc bảo trì"
+ },
+ "hq528": {
+  "1": "Mũ văng ra khi ngã nên không bảo vệ được đầu"
+ },
+ "hq535": {
+  "0": "Điểm neo chắc chắn chịu được sức người rơi"
+ },
+ "hq549": {
+  "3": "Từ chối vì chỉ người có trách nhiệm mới được mở"
+ },
+ "hq556": {
+  "2": "Pin trong đồng hồ sắp hết cần được thay"
+ },
+ "hq558": {
+  "2": "Đo kích thước mái để tính số tấm"
+ },
+ "hq571": {
+  "3": "Tìm nguyên nhân quá tải hoặc chập rồi mới đóng lại"
+ },
+ "hq573": {
+  "2": "Tủ điện phía sau công tơ của khách"
+ },
+ "hq574": {
+  "1": "Dây và ổ cắm không được bảo vệ đúng nên dễ quá tải gây nguy hiểm"
+ },
+ "hq587": {
+  "1": "Giữ kín mật khẩu không chia sẻ cho người lạ"
+ }
+}

@@ -9,7 +9,7 @@ import json, sys, glob, os, re, unicodedata
 WRITE = '--write' in sys.argv
 HERE = os.path.dirname(os.path.abspath(__file__))
 P = 'docs/questions.js'; src = open(P, encoding='utf-8').read(); a = src.index('['); b = src.index('];\n') + 1
-bank = json.loads(src[a:b]); by = {q['id']: q for q in bank}
+bank = json.loads(src[a:b]); by = {q['id']: q for q in bank}; orig = {q['id']: json.dumps(q, ensure_ascii=False) for q in bank}
 key = lambda s: re.sub(r'\s+', ' ', unicodedata.normalize('NFC', s)).strip().lower()
 seen = {}; changed = 0; over = []
 for f in sorted(glob.glob(HERE + '/len4/*.json')):
@@ -32,7 +32,7 @@ for f in sorted(glob.glob(HERE + '/len4/*.json')):
         o = q['options']; assert len(o) == 4 and all(isinstance(x, str) and x.strip() for x in o), qid
         assert len({key(x) for x in o}) == 4, ('đáp án trùng', qid, o)
         assert 0 <= q['correct'] < 4, qid
-        if json.dumps(q, ensure_ascii=False) != before: changed += 1
+changed = sum(json.dumps(by[i], ensure_ascii=False) != orig[i] for i in seen)
 print(f'{len(seen)} câu trong file sửa ({len(over)} câu được file sau sửa tiếp), {changed} câu thay đổi so với docs/questions.js hiện tại')
 if WRITE:
     open(P, 'w', encoding='utf-8').write(src[:a] + json.dumps(bank, ensure_ascii=False, separators=(',', ':')) + src[b:]); print('đã ghi', P)

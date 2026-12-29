@@ -1,0 +1,141 @@
+{
+ "g1394": {
+  "2": "cần đánh giá hư hỏng, cách ly nếu cần và thay thế để tránh rò điện hoặc giảm hiệu suất chuỗi"
+ },
+ "g831": {
+  "0": "giữ khoảng cách an toàn, không để tia lửa hàn/cắt gần vật liệu dễ cháy như lớp cách nhiệt mái"
+ },
+ "g584": {
+  "0": "bảo vệ hệ thống khỏi xung quá áp do sét đánh gần hoặc từ lưới, thường lắp cả phía DC và AC"
+ },
+ "g1364": {
+  "3": "giúp phát hiện sớm hệ thống chạy kém hơn thiết kế để kiểm tra nguyên nhân kịp thời"
+ },
+ "g1312": {
+  "1": "giúp cập nhật quy trình, ôn kỹ năng xử lý tình huống và giảm tai nạn lao động"
+ },
+ "g860": {
+  "3": "phát hiện điểm nóng bất thường trên tấm pin hoặc mối nối có nguy cơ hỏng trước khi thành sự cố"
+ },
+ "g375": {
+  "2": "phần trăm dung lượng còn lại trong pin so với lúc đầy"
+ },
+ "g1198": {
+  "0": "giúp cải thiện hiệu suất, sửa lỗi và thêm tính năng mới theo khuyến nghị của hãng"
+ },
+ "g1298": {
+  "2": "cần đánh giá khả năng chịu lực của kết cấu mái khi thêm tải trọng tấm pin và khung giá đỡ"
+ },
+ "img65": {
+  "3": "Điểm làm việc mà tích V×I của tấm pin đạt lớn nhất",
+  "e": "MPP là điểm làm việc mà tích V×I của tấm pin đạt lớn nhất. Trên đồ thị, MPP luôn nằm ở \"khuỷu\" của đường cong I-V — điểm cân bằng giữa vùng gần như phẳng (dòng ổn định) và vùng dốc đứng (điện áp giảm nhanh)."
+ },
+ "img77": {
+  "1": "Điểm làm việc mà tích V×I của tấm pin đạt lớn nhất",
+  "e": "MPP là điểm làm việc mà tích V×I của tấm pin đạt lớn nhất. Trên đồ thị, MPP luôn nằm ở \"khuỷu\" của đường cong I-V — điểm cân bằng giữa vùng gần như phẳng (dòng ổn định) và vùng dốc đứng (điện áp giảm nhanh)."
+ },
+ "vidq13": {
+  "0": "Hiện tượng suy hao LID trong những giờ đầu sử dụng, tự hết sau vài tuần",
+  "1": "Hotspot: điểm nóng cục bộ do cell bị che hoặc hỏng, có thể gây cháy",
+  "e": "Hiện tượng hotspot — điểm nóng cục bộ do tế bào bị che bóng/hư hỏng, có thể gây cháy nếu không xử lý. Nguyên nhân thường gặp là một phần tấm pin bị che bóng khiến tế bào đó bị đấu ngược thành tải tiêu thụ thay vì phát điện, sinh nhiệt cục bộ."
+ },
+ "vidq17": {
+  "2": "Hiệu ứng quang điện bình thường khi tấm pin nhận nắng mạnh, không đáng lo",
+  "e": "Hồ quang điện DC (DC arc flash) — nguy hiểm cao vì khó dập tắt hơn hồ quang AC. Vì dòng DC không có điểm qua zero như AC nên hồ quang một khi đã phát sinh sẽ khó tự dập tắt hơn nhiều, đặc biệt nguy hiểm khi thao tác tháo/lắp đầu nối MC4 lúc hệ thống đang có tải."
+ },
+ "tool71": {
+  "1": "thường sử dụng điện áp thử 500V DC hoặc 1000V DC tuỳ điện áp hệ thống và tiêu chuẩn"
+ },
+ "tool152": {
+  "3": "phương pháp 3 cực hoặc 4 cực, đóng các cọc phụ ở khoảng cách quy định so với cọc tiếp địa cần đo"
+ },
+ "hq3": {
+  "0": "Che một nửa tấm pin là đủ, vì điện áp cả tấm sẽ giảm đi một nửa",
+  "1": "Che bằng tay, áo hoặc bìa giấy lên mặt kính trong lúc tháo nhanh các đầu nối MC4",
+  "2": "Phủ kín bằng bạt mờ đục, vẫn coi dây là có điện và giữ biện pháp an toàn"
+ },
+ "hq5": {
+  "0": "Đánh dấu thiết bị đã hết bảo hành để không ai gửi đi sửa nhầm nữa"
+ },
+ "hq6": {
+  "1": "Biến tần tự khởi động lại và báo lỗi, ngoài ra không có nguy hiểm gì"
+ },
+ "hq9": {
+  "0": "Tiếp tục làm nếu đã đeo găng tay cách điện và đi giày đế cao su"
+ },
+ "hq12": {
+  "1": "Ghi ngày lắp đặt, tên đội thi công và ngày bảo trì gần nhất",
+  "3": "Không cần nhãn cho dây DC, chỉ cần dán nhãn ở tủ điện AC là đủ"
+ },
+ "hq20": {
+  "0": "Ống ruột gà nhựa loại dùng trong nhà, đặt ống dốc ngược lên để giữ dây"
+ },
+ "hq22": {
+  "1": "Khoan đúng sóng cao của tôn, dùng gioăng cao su và keo chuyên dụng",
+  "2": "Không cần xử lý vì lỗ vít nhỏ, nước mưa sẽ tự trôi theo sóng tôn",
+  "3": "Dán chồng hai lớp băng keo giấy lên từng lỗ vít rồi phủ sơn chống thấm"
+ },
+ "hq26": {
+  "0": "Xếp chồng nhiều tấm úp mặt xuống nền đất, tấm này đè trực tiếp lên tấm kia"
+ },
+ "hq28": {
+  "1": "Phải đặt biến tần trên mái cùng tấm pin để dây DC ngắn nhất có thể"
+ },
+ "hq38": {
+  "0": "Chống sét cho tấm pin, dẫn dòng sét từ khung nhôm xuống dây tiếp địa",
+  "2": "Chặn dòng điện chạy ngược từ biến tần về tấm pin vào ban đêm",
+  "3": "Cho dòng đi vòng qua nhóm cell bị che, giảm điểm nóng và tổn thất"
+ },
+ "hq44": {
+  "2": "Bụi bẩn và rêu mốc bám theo đường viền khung, lau là hết",
+  "3": "Lớp keo EVA bị chảy do nhiệt, xảy ra ở mọi tấm sau vài tháng"
+ },
+ "hq50": {
+  "0": "Trời có mây làm biến tần phải đẩy áp ra lưới cao hơn để giữ công suất"
+ },
+ "hq55": {
+  "2": "Chỉ chạy được điện một pha, còn biến tần hòa lưới có cả loại ba pha"
+ },
+ "hq63": {
+  "3": "Đo sản lượng tấm pin và tính tiền điện tiết kiệm được mỗi tháng cho khách"
+ },
+ "hq66": {
+  "2": "Không ảnh hưởng gì với pin lithium, chỉ pin chì axit mới cần giới hạn"
+ },
+ "hq68": {
+  "3": "Để chịu được điện áp cao hàng trăm vôn giữa hai cực của pin"
+ },
+ "hq75": {
+  "0": "Không ảnh hưởng gì, vì dây còn tiếp xúc là dòng vẫn chạy đủ"
+ },
+ "hq80": {
+  "1": "Khi đánh giá hiệu suất thực tế, so sản lượng với lượng nắng",
+  "2": "Khi đo điện trở tiếp địa, để bù sai số do nắng làm nóng cọc đất"
+ },
+ "hq82": {
+  "0": "Điện trở của hệ cọc tiếp địa có đạt yêu cầu thiết kế hay không",
+  "2": "Điện trở cách điện của dây tiếp địa, đo bằng điện áp thử 1000 V",
+  "3": "Dòng điện rò đi xuống cọc tiếp địa khi hệ thống đang phát điện"
+ },
+ "hq85": {
+  "0": "Thay toàn bộ tấm pin của biến tần đó vì chắc chắn đã suy giảm"
+ },
+ "hq90": {
+  "0": "Độ bóng của lớp anodize, vì khung xỉn màu là khung sắp gãy",
+  "2": "Nhiệt độ mặt dưới tấm pin, đo bằng súng nhiệt ở từng chân đế"
+ },
+ "hq96": {
+  "2": "Không ảnh hưởng gì, logger tự dò lại mật khẩu mới của WiFi"
+ },
+ "hq97": {
+  "0": "Tốc độ truyền dữ liệu của logger so với tốc độ tối đa của mạng internet"
+ },
+ "hq103": {
+  "1": "Mọi trường hợp, vì off-grid luôn rẻ hơn hệ hòa lưới cùng công suất"
+ },
+ "hq104": {
+  "1": "Giảm dòng điện qua mỗi tấm để dây nối tiết diện nhỏ hơn",
+  "2": "Để tấm pin mát hơn và giảm số diode bypass trong hộp nối",
+  "3": "Tăng điện áp chuỗi cho khớp dải làm việc của biến tần"
+ }
+}

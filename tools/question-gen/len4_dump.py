@@ -13,11 +13,11 @@ def show(q):
     print(f"## {q['id']} {q['difficulty']} {q['category']} hạng{r} {'[media]' if q.get('mediaType') else ''}")
     print('Q:', q['question'])
     for i, o in enumerate(q['options']): print(f" {i}{'*' if i == q['correct'] else ' '}({L(o)}) {o}")
-    print('E:', q['explanation'][:260])
+    print('E:', q['explanation'][:int(__import__('os').environ.get('EL', '260'))])
 if sys.argv[1] == 'ids':
     for i in sys.argv[2].split(','): show(by[i])
 else:
     d = sys.argv[1]; s = int(sys.argv[2]) if len(sys.argv) > 2 else 0; n = int(sys.argv[3]) if len(sys.argv) > 3 else 30
-    qs = [q for q in bank if q['difficulty'] == d and rank(q)[1] <= 2]
+    R = int(__import__('os').environ.get('R', '2')); qs = [q for q in bank if q['difficulty'] == d and rank(q)[1] <= R and rank(q)[0] >= int(__import__('os').environ.get('RMIN', '1'))]
     print('#', len(qs), 'câu')
     for q in qs[s:s + n]: show(q)

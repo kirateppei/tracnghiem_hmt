@@ -163,12 +163,12 @@ function initFirebase(){
 const ACCESS_CACHE_KEY = 'hmt-access-cache';
 let offlineMode = false;
 function saveAccessCache(uid, res){
-  try{ localStorage.setItem(ACCESS_CACHE_KEY, JSON.stringify({ uid, role: res.role, name: res.name })); }catch(e){}
+  try{ localStorage.setItem(ACCESS_CACHE_KEY, JSON.stringify({ uid, role: res.role, name: res.name, listed: res.listed === true })); }catch(e){}
 }
 function loadAccessCache(uid){
   try{
     const c = JSON.parse(localStorage.getItem(ACCESS_CACHE_KEY) || 'null');
-    if(c && c.uid === uid && (c.role === 'admin' || c.role === 'member') && typeof c.name === 'string') return { role: c.role, name: c.name };
+    if(c && c.uid === uid && (c.role === 'admin' || c.role === 'member') && typeof c.name === 'string') return { role: c.role, name: c.name, listed: c.listed === true };
   }catch(e){}
   return null;
 }
@@ -187,7 +187,7 @@ async function resolveAccess(user){
     if(d.active === false){
       return { ok: false, message: `Tài khoản ${email} đang bị khoá. Hãy liên hệ quản trị viên.` };
     }
-    return { ok: true, role: d.role === 'admin' ? 'admin' : 'member', name: String(d.name || fallbackName).slice(0, 60) };
+    return { ok: true, listed: true, role: d.role === 'admin' ? 'admin' : 'member', name: String(d.name || fallbackName).slice(0, 60) };
   }
   if(!open){
     return { ok: false, message: `Tài khoản ${email} chưa được cấp quyền. Hãy gửi email này cho quản trị viên để được thêm vào danh sách.` };
@@ -228,7 +228,7 @@ async function handleAuthChange(user){
   }
   if(seq !== accessSeq) return;
   if(!res.ok){ showLoginState('denied', res.message); return; }
-  session = { role: res.role, name: res.name, uid: user.uid, email: (user.email || '').toLowerCase(), photo: safePhotoUrl(user.photoURL) };
+  session = { role: res.role, listed: res.listed === true, name: res.name, uid: user.uid, email: (user.email || '').toLowerCase(), photo: safePhotoUrl(user.photoURL) };
   startSyncListeners();
   enterApp();
   flushPendingResults();
@@ -248,6 +248,7 @@ function teardownSession(){
   stopLb();
   lbRows = [];
   lbInvalidate();
+  if(window.BaoGia) BaoGia.reset();
   session = null;
   if(window.NewUsers) NewUsers.stop();
   if(window.DiemDanh) DiemDanh.dong();
@@ -310,7 +311,11 @@ function startSyncListeners(){
     ));
   };
   listen('custom_questions', (snap) => { qSyncCustom = {}; snap.docs.forEach((d) => { qSyncCustom[d.id] = d.data(); }); });
-  listen('question_edits', (snap) => { qSyncEdits = {}; snap.docs.forEach((d) => { qSyncEdits[d.id] = d.data(); }); });
+  listen('question_edits', (snap) => {
+    qSyncEdits = {}; let priceCfg = null;                 // cfg-bao-gia: bảng giá gói (baogia.js), không phải câu hỏi
+    snap.docs.forEach((d) => { if(d.id === BG_CFG_ID) priceCfg = d.data(); else qSyncEdits[d.id] = d.data(); });
+    if(window.BaoGia) BaoGia.onServerConfig(priceCfg, !!(snap.metadata && snap.metadata.fromCache));
+  });
   listen('question_deletes', (snap) => { qSyncDeletes = {}; snap.docs.forEach((d) => { qSyncDeletes[d.id] = true; }); });
 }
 

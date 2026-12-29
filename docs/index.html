@@ -652,6 +652,9 @@
   .inv-type>summary{cursor:pointer; font-weight:700; color:var(--card-ink,#1f2d26); padding:8px 0; list-style:none;}
   .inv-type>summary small{display:block; font-weight:400; color:#5c6a63; font-size:0.78rem;}
   .inv-unv{color:#a06a00; font-size:0.72rem; font-weight:700; margin-left:4px;}
+  .inv-ok{color:#1f7a45; font-size:0.72rem; font-weight:700; margin-left:4px; white-space:nowrap;}
+  .inv-src{margin-top:10px; font-size:0.78rem; color:#5c6a63; line-height:1.5;}
+  .inv-src a{color:#1f6f8b;}
   .inv-miss{margin:6px 0; font-size:0.82rem; color:#5c6a63; line-height:1.5;}
   .doc-search{margin:0 0 12px;}
   .doc-search input{width:100%; padding:11px 14px; border-radius:12px; border:1.5px solid var(--card-border,#dadce0); font-size:0.92rem; background:var(--card); color:var(--card-ink,#1f2d26);}
@@ -1054,9 +1057,37 @@ html{ scroll-behavior:smooth; }
   .track-add{ display:block; text-align:center; padding:11px; border-radius:14px; border:2px dashed var(--accent, #9B5BFF); color:var(--card-ink); font-weight:700; cursor:pointer; }
   #music-track-list{ max-height:70vh; overflow:auto; }
 
+  /* Báo giá nhanh và bảng giá gói (baogia.js) */
+  #prices-box .lb-note{ color:var(--chalk-dim); }
+  .bg-form, .bg-more .calc-grid{ margin-top:10px; }
+  .bg-wide{ grid-column:1 / -1; }
+  .bg-section .calc-f, #prices-box .calc-f{ min-width:0; color:#5c6a63; }
+  .bg-section .calc-f textarea{ width:100%; border:1.5px solid var(--line); border-radius:12px; padding:10px 11px; font-size:.95rem; font-family:var(--font-body); background:#fff; color:var(--card-ink); resize:vertical; }
+  .bg-section .calc-f input, .bg-section .calc-f select, .bg-section .calc-f textarea, #prices-box .calc-f input, #prices-box .calc-f select{ font-size:16px; min-width:0; margin-top:auto; }
+  .bg-section input[aria-invalid="true"], .bg-section select[aria-invalid="true"]{ border-color:var(--bad); }
+  .bg-err{ font-style:normal; font-weight:600; font-size:.78rem; color:#B3261E; } .bg-err:empty{ display:none; }
+  .bg-more{ margin-top:12px; border-top:1px solid var(--line); } .bg-more summary{ cursor:pointer; font-weight:700; font-size:.88rem; color:var(--card-ink); padding:12px 0; min-height:44px; }
+  .bg-more + .bg-more{ margin-top:0; }
+  .bg-go{ width:100%; margin-top:12px; }
+  .bg-pack{ margin-bottom:10px; padding:14px; }
+  .bg-pack-h{ display:flex; align-items:center; gap:10px; margin-bottom:10px; font-weight:800; color:var(--card-ink); }
+  .bg-pack-h span{ margin-left:auto; font-size:.86rem; font-weight:700; }
+  .bg-pack-h input{ width:96px; border:1.5px solid var(--line); border-radius:12px; padding:9px 10px; font:inherit; font-size:16px; background:#fff; color:var(--card-ink); }
+  .bg-check{ display:flex; gap:10px; align-items:center; min-height:44px; margin-top:10px; font-size:.9rem; color:var(--card-ink); } .bg-check input{ width:22px; height:22px; flex:none; }
+  #prices-box > .bg-add{ width:100%; margin:4px 0 14px; color:var(--chalk); border-color:var(--board-line); background:var(--glass); }
+  #prices-box > .bg-go{ margin-bottom:12px; }
+  .bg-ad-err{ font-size:.9rem; font-weight:700; color:#B3261E; background:#FBE7E5; border-radius:12px; padding:10px 12px; margin-top:12px; } .bg-ad-err:empty{ display:none; }
+  .no-bg [data-bg="calc"]{ display:none; }
+  .bg-lock{ overflow:hidden; }
+  @media (max-width:430px){ .subtabs{ flex-wrap:wrap; } .subtabs button{ flex:1 1 40%; min-height:42px; } }
+  #bg-view{ position:fixed; inset:0; z-index:2147483250; display:flex; flex-direction:column; background:#2B333B; color:#fff; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .bg-vbar{ display:flex; justify-content:space-between; align-items:center; padding:6px 8px 6px 16px; } .bg-vbar button{ width:44px; height:44px; border:0; background:none; color:#fff; font-size:1.2rem; cursor:pointer; }
+  .bg-vimg{ flex:1; min-height:0; overflow:auto; display:flex; } .bg-vimg img{ margin:auto; max-width:100%; max-height:100%; display:block; background:#fff; }
+  .bg-vact{ display:flex; gap:10px; padding:12px 16px 16px; } .bg-vact button{ flex:1; margin:0; } .bg-vact .secondary{ background:transparent; color:#fff; border-color:rgba(255,255,255,.5); } .bg-vact p{ margin:0; font-size:.88rem; line-height:1.5; }
+  #bg-view.bare .bg-vbar, #bg-view.bare .bg-vact{ display:none; }
   .kl-section .toc-num{ background:linear-gradient(135deg,#6B3FD8,#FF4F8B); color:#fff; }
-  .kl-section:not(.open) .toc-body{ display:none; }
-  .kl-section .toc-inner, #kl-modal .modal{ color:var(--card-ink); }
+  .kl-section:not(.open) .toc-body, .bg-section:not(.open) .toc-body{ display:none; }
+  .kl-section .toc-inner, .bg-section .toc-inner, #kl-modal .modal{ color:var(--card-ink); }
   .kl-bar{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
   .kl-bar > *{ flex:1; min-width:140px; text-align:center; cursor:pointer; }
   .kl-file{ display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; border-radius:16px; font-weight:700; font-size:.9rem; border:1.5px solid var(--line); color:var(--card-ink); }
@@ -1614,6 +1645,7 @@ body.dd-mo .update-banner{ display:none; }   /* hiện lại khi đóng cửa s�
       <button type="button" data-sub="add" onclick="switchTab('add')">➕ Thêm câu</button>
       <button type="button" data-sub="manage" onclick="switchTab('manage')">🗂 Quản lý</button>
       <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản<span class="nu-badge"></span></button>
+      <button type="button" data-sub="prices" onclick="switchTab('prices')">💰 Bảng giá</button>
     </div>
     <div class="card" id="nu-card" style="display:none; margin-bottom:12px;">
       <div class="nu-title" id="nu-title">🔔 Người mới đăng nhập</div>
@@ -1641,12 +1673,24 @@ body.dd-mo .update-banner{ display:none; }   /* hiện lại khi đóng cửa s�
     <div class="card" style="margin-top:14px;"><div class="st-title" style="margin-top:0;">📣 Báo lỗi câu hỏi từ nhân viên</div><div id="rp-list"></div></div>
   </section>
 
+  <!-- PRICES VIEW (admin only): bảng giá gói cho báo giá nhanh, docs/baogia.js -->
+  <section id="view-prices" class="view">
+    <div class="subtabs">
+      <button type="button" data-sub="add" onclick="switchTab('add')">➕ Thêm câu</button>
+      <button type="button" data-sub="manage" onclick="switchTab('manage')">🗂 Quản lý</button>
+      <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản<span class="nu-badge"></span></button>
+      <button type="button" data-sub="prices" onclick="switchTab('prices')">💰 Bảng giá</button>
+    </div>
+    <div id="prices-box"></div>
+  </section>
+
   <!-- ADD QUESTION VIEW (admin only) -->
   <section id="view-add" class="view">
     <div class="subtabs">
       <button type="button" data-sub="add" onclick="switchTab('add')">➕ Thêm câu</button>
       <button type="button" data-sub="manage" onclick="switchTab('manage')">🗂 Quản lý</button>
       <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản<span class="nu-badge"></span></button>
+      <button type="button" data-sub="prices" onclick="switchTab('prices')">💰 Bảng giá</button>
     </div>
     <p class="lb-note" id="qsync-note-add">Đang kiểm tra trạng thái đồng bộ...</p>
     <div class="card">
@@ -1690,6 +1734,7 @@ body.dd-mo .update-banner{ display:none; }   /* hiện lại khi đóng cửa s�
       <button type="button" data-sub="add" onclick="switchTab('add')">➕ Thêm câu</button>
       <button type="button" data-sub="manage" onclick="switchTab('manage')">🗂 Quản lý</button>
       <button type="button" data-sub="accounts" onclick="switchTab('accounts')">👥 Tài khoản<span class="nu-badge"></span></button>
+      <button type="button" data-sub="prices" onclick="switchTab('prices')">💰 Bảng giá</button>
     </div>
     <p class="lb-note" id="qsync-note-manage">Đang kiểm tra trạng thái đồng bộ...</p>
     <div class="manage-toolbar">
@@ -1867,23 +1912,24 @@ body.dd-mo .update-banner{ display:none; }   /* hiện lại khi đóng cửa s�
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="version.js?v=6035139e11"></script>
-<script src="firebase-config.js?v=6035139e11"></script>
-<script src="questions.js?v=6035139e11"></script>
-<script src="music.js?v=6035139e11"></script>
-<script src="study.js?v=6035139e11"></script>
-<script src="app.js?v=6035139e11"></script>
-<script src="path.js?v=6035139e11"></script>
-<script src="leaderboard.js?v=6035139e11"></script>
-<script src="newusers.js?v=6035139e11"></script>
-<script src="auth.js?v=6035139e11"></script>
-<script src="update.js?v=6035139e11"></script>
-<script src="mascot.js?v=6035139e11"></script>
-  <script src="reminder.js?v=6035139e11"></script>
-  <script src="khachle.js?v=6035139e11"></script>
-  <script src="phieu.js?v=6035139e11"></script>
-  <script src="exam.js?v=6035139e11"></script>
-  <script src="progress.js?v=6035139e11"></script>
-  <script src="diemdanh.js?v=6035139e11"></script>
+<script src="version.js?v=2b6bf2ab7a"></script>
+<script src="firebase-config.js?v=2b6bf2ab7a"></script>
+<script src="questions.js?v=2b6bf2ab7a"></script>
+<script src="music.js?v=2b6bf2ab7a"></script>
+<script src="study.js?v=2b6bf2ab7a"></script>
+<script src="app.js?v=2b6bf2ab7a"></script>
+<script src="path.js?v=2b6bf2ab7a"></script>
+<script src="leaderboard.js?v=2b6bf2ab7a"></script>
+<script src="newusers.js?v=2b6bf2ab7a"></script>
+<script src="auth.js?v=2b6bf2ab7a"></script>
+<script src="update.js?v=2b6bf2ab7a"></script>
+<script src="mascot.js?v=2b6bf2ab7a"></script>
+  <script src="reminder.js?v=2b6bf2ab7a"></script>
+  <script src="khachle.js?v=2b6bf2ab7a"></script>
+  <script src="phieu.js?v=2b6bf2ab7a"></script>
+  <script src="baogia.js?v=2b6bf2ab7a"></script>
+  <script src="exam.js?v=2b6bf2ab7a"></script>
+  <script src="progress.js?v=2b6bf2ab7a"></script>
+  <script src="diemdanh.js?v=2b6bf2ab7a"></script>
 </body>
 </html>

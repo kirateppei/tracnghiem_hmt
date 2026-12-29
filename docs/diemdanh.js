@@ -297,7 +297,7 @@ window.DiemDanh = (function(){
     return (v && v.classList.contains('active') && (thay('quiz-play') || thay('quiz-result')))
       || (typeof examRunning === 'function' && examRunning())
       || (g && g.classList.contains('active'))
-      || !!document.querySelector('.modal-backdrop.show, #pl-man.mo, #img-zoom.show, #mascot-chat.show');
+      || !!document.querySelector('.modal-backdrop.show, #pl-man.mo, #bg-view, #img-zoom.show, #mascot-chat.show');
   }
   function thuHien(){
     const s = me(); if(!s || cho !== homNay() || document.hidden || vuong()) return;

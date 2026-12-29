@@ -1,7 +1,7 @@
 {
-  "version": "6035139e11",
-  "date": "2026-12-29T22:25:03Z",
-  "notes": "Mở app là tự điểm danh, sau đó Nắng báo kết quả học kèm thơ. Xem lại ở khung trên cùng màn Làm bài",
+  "version": "2b6bf2ab7a",
+  "date": "2026-12-29T22:27:45Z",
+  "notes": "Mở app là tự điểm danh, sau đó Nắng báo kết quả học kèm thơ. Tab Công cụ có Báo giá nhanh, tài liệu biến tần đối chiếu sách hãng",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

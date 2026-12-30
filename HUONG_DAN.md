@@ -159,7 +159,10 @@ Nếu thấy người lạ làm bài: chuyển sang "Chỉ email trong danh sác
 ## iPhone
 Mở link bằng **Safari → Chia sẻ → Thêm vào Màn hình chính**. Nếu đăng nhập Google trục trặc ở chế độ này thì dùng thẳng trong Safari.
 
-## App Android (APK) — dựng tự động trên GitHub
+## Android: nút "Cài app" từ Chrome
+Mở trang bằng **Chrome** trên Android: khi Chrome báo trang cài được, dưới màn hình hiện thanh **Cài app**, bấm là app có biểu tượng trên màn hình chính, không cần file APK hay khoá ký. Thanh không hiện trong app APK cũ và khi đã cài; mở link trong Zalo, Facebook thì hiện nhắc "mở trang này bằng Chrome". Bấm ✕ thì thanh ẩn 14 ngày. Mã ở `docs/update.js`, thử bằng `tools/app-test/apk-bar.test.cjs`.
+
+## App Android (APK) — dựng tự động trên GitHub (không còn dùng, giữ cho người đang có APK)
 APK cũ chứa bản web cũ, kèm mật khẩu admin cũ: **gỡ bản cũ khỏi điện thoại** (khoá ký bản mới khác bản cũ nên không cài đè được). Bản mới mở thẳng trang web (sửa web là mọi người tự có bản mới) và đăng nhập Google bằng plugin gốc của Android. Mã dự án nằm trong thư mục `android-app/`; GitHub tự dựng file APK, không cần Android Studio.
 
 **Làm một lần (khoảng 5 phút):**

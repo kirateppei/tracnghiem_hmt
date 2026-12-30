@@ -38,5 +38,7 @@ jobs:
           printf '%s' "$KS_PASS" | gh secret set ANDROID_KEY_PASSWORD --repo "$REPO"
           printf '%s' "tracnghiem" | gh secret set ANDROID_KEY_ALIAS --repo "$REPO"
           echo "Đã cất khoá vào Secrets. Vân tay chứng chỉ (không phải bí mật, khai báo trong Firebase):"
-          keytool -list -v -keystore "$D/release.jks" -storepass:env KS_PASS -alias tracnghiem | grep -E "SHA1:|SHA256:"
+          FP=$(keytool -list -v -keystore "$D/release.jks" -storepass:env KS_PASS -alias tracnghiem | grep -E "SHA1:|SHA256:" | tr -s ' \t' ' ' | tr '\n' ' ')
+          echo "$FP"
+          echo "::notice title=Vân tay khoá ký mới::$FP"
           rm -rf "$D"; unset KS_PASS

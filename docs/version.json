@@ -1,7 +1,7 @@
 {
-  "version": "ebaac445c8",
-  "date": "2026-12-29T23:05:25Z",
-  "notes": "Sửa lỗi mục Phiếu lắp đặt và Báo giá nhanh không hiện khi mạng chậm",
+  "version": "fc4c88c339",
+  "date": "2026-12-30T02:51:01Z",
+  "notes": "Mời tải app Android trên điện thoại Android (chỉ hiện khi có bản app mới)",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

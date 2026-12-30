@@ -1228,6 +1228,8 @@ export function runner(container, opt = {}){
   return {
     dispose,
     pause(){ doPause(true); },
+    // nút quay lại của điện thoại: đang chạy thì tạm dừng, đang xem bảng kỷ lục thì đóng bảng; còn lại để games.js về menu trò chơi
+    back(){ if(screen === 'play'){ doPause(true); return true; } if(screen === 'board'){ $('rn-bclose').click(); return true; } return false; },
     resume(){ doPause(false); },
     restart(){ if(alive) startGame(); },
     setCharacter, setSkin, skins: SKINS,

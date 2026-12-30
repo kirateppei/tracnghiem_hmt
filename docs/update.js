@@ -75,7 +75,8 @@ async function applyUpdate(v){
   }
   const url = new URL(location.href);
   url.searchParams.set('v', v.version);
-  location.replace(url.toString());
+  const di = () => location.replace(url.toString());
+  if(window.Lui) Lui.roiDi(di); else di();
 }
 
 async function checkForUpdate(manual){

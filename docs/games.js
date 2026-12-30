@@ -376,7 +376,7 @@
     $('gm-3d').addEventListener('click', () => { store('g3d', !want3d()); showMenu(); });
   }
   /* ---------- Run now: HMT (module riêng docs/runner.js) ---------- */
-  let RN = null;
+  let RN = null, inRun = null;
   function loadRunner(){
     if(!RN) RN = import('./runner.js?v=' + (window.APP_VERSION || '0')).catch(() => null);
     return RN;
@@ -437,12 +437,12 @@
       document.body.style.overflow = prevOverflow; if(full.parentNode) full.parentNode.removeChild(full);
     };
     let inner = null, closed = false;
-    const close = () => { if(closed) return; closed = true; if(inner){ try{ inner.dispose(); }catch(e){} } teardown(); };
+    const close = () => { if(closed) return; closed = true; inRun = null; if(inner){ try{ inner.dispose(); }catch(e){} } teardown(); };
     views.push({ dispose: close });
     loadRunner().then((m) => {
       if(closed || screen !== 'runner') return;
       if(!m){ host.innerHTML = '<p style="color:#fff;text-align:center;padding:60px 20px">Không tải được game. Kiểm tra mạng rồi thử lại.<br><br><button class="gm-primary" id="gm-rn-back" style="max-width:220px">← Quay lại</button></p>'; const b = host.querySelector('#gm-rn-back'); if(b) b.addEventListener('click', showMenu); return; }
-      inner = m.runner(host, {
+      inner = inRun = m.runner(host, {
         sfx: { beep, noise, buzz },
         loadBoard: runnerBoard,
         submitScore: runnerSubmit,
@@ -1469,6 +1469,7 @@
     if(!root.dataset.ready){ root.dataset.ready = '1'; showMenu(); }
   };
   window.leaveGames = function(){ clearTimers(); if(root) setFs(false); };
-  window.gamesBack = function(){ if(root && screen !== 'menu'){ showMenu(); return true; } return false; };   // nút Back của Android: đang trong game thì về menu trò chơi trước
+  window.gamesFull = function(){ return !!root && (fsOn || screen === 'runner'); };   // đang phủ toàn màn hình
+  window.gamesBack = function(){ if(root && screen !== 'menu'){ if(screen === 'runner' && inRun && inRun.back && inRun.back()) return true; showMenu(); return true; } return false; };   // nút Back của Android: đang trong game thì về menu trò chơi trước
   window.__games = { chickSvg, SKINS_CH, get flock(){ return flock; }, simulate, newChicken, SPECIALS, openGame, showMenu, get screen(){ return screen; }, winnerIndex, get wheelItems(){ return wheelItems; }, get views(){ return views; } };
 })();

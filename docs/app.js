@@ -157,9 +157,11 @@ let quizDone = false;      // bài đang xem đã chấm xong (showResult chỉ 
 let resultUnseen = false;  // bài thi hết giờ và nộp khi người dùng đang ở tab khác
 const ADMIN_VIEWS = ['add', 'manage', 'accounts', 'prices'];
 let lastAdminView = 'manage';
-function switchTab(name){
+let docTuBai = false;       // tab Công cụ được mở từ nút "Xem tài liệu liên quan" trong bài làm
+function switchTab(name, giuBai){
   if(ADMIN_VIEWS.indexOf(name) >= 0 && (!session || session.role !== 'admin')) return;
-  let keepQuiz = false;
+  let keepQuiz = name === 'quiz' && !!giuBai;
+  docTuBai = false;
   if(name === 'quiz' && examRunning()){
     if(document.getElementById('view-quiz').classList.contains('active')){
       // Đang thi mà bấm lại tab Làm bài: hỏi trước, không bỏ bài ngay
@@ -748,9 +750,17 @@ function relatedDocQuery(q){
 }
 function openRelatedDoc(){
   if(!relatedDocQ) return;
-  switchTab('guide');
+  switchTab('guide'); docTuBai = true;
   const inp = document.getElementById('doc-search');
   if(inp){ inp.value = relatedDocQ; docSearch(relatedDocQ); inp.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+// Nút quay lại ở tab Công cụ: về đúng câu vừa bấm "Xem tài liệu liên quan" (câu đã trả lời nên không còn tính giờ)
+function veBaiTuTaiLieu(){
+  if(!docTuBai || quizDone || document.getElementById('quiz-play').style.display !== 'block') return false;
+  const hoc = quizLearn || !!quizTag;
+  switchTab('quiz', true);
+  if(hoc) document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'learn'));
+  return true;
 }
 function showExplanationBox(q, isCorrect, force){
   const box = document.getElementById('q-explain-box');
@@ -2733,42 +2743,6 @@ document.getElementById('music-modal-backdrop').addEventListener('click', (e)=>{
   if(e.target.id === 'music-modal-backdrop') closeMusicPicker();
 });
 
-/* ---------- Nút Back vật lý trên Android (khi đóng gói bằng Capacitor) ---------- */
-function setupAndroidBackButton(){
-  try{
-    const AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-    if(!AppPlugin) return; // đang chạy trên trình duyệt / web bình thường thì bỏ qua, không cần xử lý
-    AppPlugin.addListener('backButton', ()=>{
-      if(document.getElementById('confirm-modal-backdrop').classList.contains('show')){ resolveConfirm(false); return; }
-      if(document.getElementById('img-zoom').classList.contains('show')){ closeZoom(); return; }
-      if(window.DiemDanh && window.DiemDanh.lui()) return;
-      if(window.PhieuLapDat && window.PhieuLapDat.lui()) return;
-      const editBackdrop = document.getElementById('edit-backdrop');
-      const exportBackdrop = document.getElementById('export-backdrop');
-      if(document.getElementById('bg-view')){ BaoGia.closeView(); return; }
-      if(editBackdrop && editBackdrop.classList.contains('show')){ closeEdit(); return; }
-      if(exportBackdrop && exportBackdrop.classList.contains('show')){ closeExportModal(); return; }
-      const lbDetail = document.getElementById('lb-detail-backdrop');
-      if(lbDetail && lbDetail.classList.contains('show')){ closeLbDetail(); return; }
-
-      const loginScreen = document.getElementById('login-screen');
-      if(loginScreen && !loginScreen.classList.contains('hidden')){ AppPlugin.exitApp(); return; }
-
-      const activeTabBtn = document.querySelector('nav.tabs button.active');
-      const activeTab = activeTabBtn ? activeTabBtn.dataset.tab : 'quiz';
-      if(activeTab === 'games' && window.gamesBack && window.gamesBack()) return;
-      if(activeTab !== 'quiz'){ switchTab('quiz'); return; }
-
-      const quizPlay = document.getElementById('quiz-play');
-      const quizResult = document.getElementById('quiz-result');
-      const midQuiz = (quizPlay && quizPlay.style.display === 'block') || (quizResult && quizResult.style.display === 'block');
-      if(midQuiz){ backToSetup(); return; }
-
-      AppPlugin.exitApp();
-    });
-  }catch(e){ /* không chạy trong app Android đóng gói thì bỏ qua, không lỗi gì cả */ }
-}
-
 /* ---------- Màn hình bắt đầu làm bài: nút chọn nhanh, nhớ lựa chọn, ẩn danh ---------- */
 const SETUP_PREFS_KEY = 'quiz-app-setup-v1';
 let quizAnon = false;
@@ -2818,8 +2792,10 @@ initSetupControls();
 
 
 /* ---------- Làm trắc nghiệm toàn màn hình ---------- */
-function exitQuiz(){
-  if(!confirm('Thoát bài làm? Bài đang làm dở được lưu để làm tiếp lần sau.')) return;
+// Hỏi bằng hộp của app: hộp confirm() của trình duyệt làm máy thoát toàn màn hình, dễ lẫn với một lần bấm quay lại
+async function exitQuiz(){
+  const bai = quizOrder;
+  if(!await showConfirm('Thoát bài làm?\nBài đang làm dở được lưu để làm tiếp lần sau.') || quizDone || quizOrder !== bai) return;
   if(quizLearn || quizTag){ quizLearn = false; quizTag = null; switchTab('learn'); return; }
   backToSetup();
 }

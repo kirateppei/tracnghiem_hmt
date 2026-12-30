@@ -1,7 +1,7 @@
 {
-  "version": "1cb563454d",
-  "date": "2026-12-30T04:01:46Z",
-  "notes": "Nút Cài app trên điện thoại Android: cài thẳng từ Chrome",
+  "version": "932ec8281d",
+  "date": "2026-12-30T09:20:48Z",
+  "notes": "Nút quay lại lùi từng bước về trang chủ, bấm hai lần mới thoát",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

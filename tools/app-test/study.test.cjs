@@ -73,7 +73,7 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; console.l
   r = await C.evaluate(() => { const b = document.getElementById('btn-due-review'); return [b.style.display, b.textContent]; }); ok('nút ôn hiện ở màn Làm bài', r[0] === 'block' && /3 câu/.test(r[1]), r);
   await C.click('#btn-due-review'); r = await play(C, 'n=>true'); ok('ôn 3 câu đến hạn', r[0] === 3 && /3\/3/.test(r[1]) && /hết câu/.test(r[1]), r);
   await C.evaluate(() => Path.startLesson(0, 1)); await C.evaluate(() => { const q = quizOrder[0]; selectAnswer(q.correct); nextQuestion(); });
-  r = await C.evaluate(() => { window.confirm = () => true; exitQuiz(); switchTab('quiz'); const v = document.getElementById('resume-row').style.display; resumeQuiz(); return [v, quizTag && quizTag.t, currentIndex]; }); ok('bài lộ trình làm dở, tiếp tục được', r[0] === 'block' && r[1] === 'lesson' && r[2] === 1, r);
+  r = await C.evaluate(async () => { const thoat = exitQuiz(); resolveConfirm(true); await thoat; switchTab('quiz'); const v = document.getElementById('resume-row').style.display; resumeQuiz(); return [v, quizTag && quizTag.t, currentIndex]; }); ok('bài lộ trình làm dở, tiếp tục được', r[0] === 'block' && r[1] === 'lesson' && r[2] === 1, r);
   await C.evaluate(() => startQuiz()); ok('vào luyện thường thì bỏ nhãn lộ trình', await C.evaluate(() => quizTag === null && !quizLearn));
 
   // Chưa dán luật

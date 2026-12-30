@@ -491,7 +491,6 @@ try{
   localStorage.removeItem('quiz-app-leaderboard-local'); // bảng xếp hạng cũ lưu riêng từng máy
 }catch(e){}
 loadQuestions();
-setupAndroidBackButton();
 setupLoginNotice();
 bindAccountEvents();
 window.addEventListener('online', flushPendingResults);

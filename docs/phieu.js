@@ -215,24 +215,16 @@
     khung();
     if(!dangMo()){
       man.classList.add('mo'); document.documentElement.classList.add('pl-khoa');
-      try{ history.pushState({ phieu: 1 }, ''); }catch(e){}
     }
     await veDs();
   }
-  function dong(tuLui){
+  function dong(){
     if(!dangMo()) return;
     ghiNgay(); cur = null; boUrl(); kq = null;
     man.classList.remove('mo'); man.innerHTML = ''; document.documentElement.classList.remove('pl-khoa');
-    if(!tuLui){ try{ if(history.state && history.state.phieu) history.back(); }catch(e){} }
   }
-  /* Nút Back của điện thoại: trong phiếu thì về danh sách, ở danh sách thì đóng */
+  /* Nút quay lại của điện thoại (lui.js gọi): trong phiếu thì về danh sách, ở danh sách thì đóng */
   function lui(){ if(!dangMo()) return false; if(cur){ veDs(); return true; } dong(); return true; }
-  window.addEventListener('popstate', () => {
-    if(!dangMo()) return;
-    const z = document.getElementById('img-zoom');
-    if(z && z.classList.contains('show')){ closeZoom(); try{ history.pushState({ phieu: 1 }, ''); }catch(e){} return; }
-    if(cur){ try{ history.pushState({ phieu: 1 }, ''); }catch(e){} veDs(); } else dong(true);
-  });
   const dau = (t, sub, nhan) => `<div class="pl-dau"><button type="button" class="pl-lui" data-pl="lui" aria-label="${nhan}">←</button><div><b>${esc(t)}</b><small id="pl-luu">${esc(sub)}</small></div></div>`;
 
   /* ---------- App APK: bản cũ chưa có plugin gửi file ---------- */

@@ -162,6 +162,9 @@ Mở link bằng **Safari → Chia sẻ → Thêm vào Màn hình chính**. Nế
 ## Android: nút "Cài app" từ Chrome
 Mở trang bằng **Chrome** trên Android: khi Chrome báo trang cài được, dưới màn hình hiện thanh **Cài app**, bấm là app có biểu tượng trên màn hình chính, không cần file APK hay khoá ký. Thanh không hiện trong app APK cũ và khi đã cài; mở link trong Zalo, Facebook thì hiện nhắc "mở trang này bằng Chrome". Bấm ✕ thì thanh ẩn 14 ngày. Mã ở `docs/update.js`, thử bằng `tools/app-test/apk-bar.test.cjs`.
 
+## Nút quay lại của điện thoại
+Bấm một lần thì lùi một bước: đóng cửa sổ đang mở, từ phần nhỏ ra phần lớn, rồi về trang chủ (tab **Làm bài**). Ở trang chủ, bấm lần đầu hiện "Bấm lần nữa để thoát", bấm liền lần nữa mới thoát. Đang làm bài thì app hỏi trước, bài được lưu để làm tiếp; đang nhập phiếu lắp đặt thì phiếu tự lưu rồi về danh sách phiếu. Mã nằm ở `docs/lui.js`. Giới hạn: máy có Chrome cũ, nếu vừa mở app mà chưa chạm vào màn hình lần nào thì Chrome không cho app chặn, bấm quay lại là thoát.
+
 ## App Android (APK) — dựng tự động trên GitHub (không còn dùng, giữ cho người đang có APK)
 APK cũ chứa bản web cũ, kèm mật khẩu admin cũ: **gỡ bản cũ khỏi điện thoại** (khoá ký bản mới khác bản cũ nên không cài đè được). Bản mới mở thẳng trang web (sửa web là mọi người tự có bản mới) và đăng nhập Google bằng plugin gốc của Android. Mã dự án nằm trong thư mục `android-app/`; GitHub tự dựng file APK, không cần Android Studio.
 

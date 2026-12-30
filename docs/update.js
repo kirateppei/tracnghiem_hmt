@@ -87,7 +87,6 @@ async function checkForUpdate(manual){
     if(manual) showToast('Không kiểm tra được bản mới (mất mạng?).');
     return false;
   }
-  maybeShowApkBar(v);
   const current = window.APP_VERSION || '';
   if(v && v.version && current && v.version !== current){
     if(manual || updateDismissed !== v.version){
@@ -119,49 +118,74 @@ async function checkForUpdate(manual){
   return false;
 }
 
-/* ---------- Mời tải app Android khi mở trang bằng trình duyệt trên điện thoại Android ----------
-   Chỉ hiện khi version.json có apk.ready = true (bản APK ký bằng khoá mới đã kiểm xong),
-   không hiện trong app (Capacitor), bấm ✕ thì im 14 ngày. */
+/* ---------- Mời cài app lên điện thoại Android (cài thẳng từ Chrome, không cần file APK) ----------
+   Chrome báo "beforeinstallprompt" khi trang cài được: hiện thanh "Cài app", bấm thì Chrome hỏi cài.
+   Không hiện: trên máy tính, trong app Android cũ (Capacitor), khi đã cài (mở ở chế độ app).
+   Mở trong Zalo/Facebook (WebView, không cài được): chỉ nhắc mở bằng Chrome. Bấm ✕ thì im 14 ngày. */
 const APK_BAR_KEY = 'apk-bar-hide-until';
 const APK_BAR_QUIET_MS = 14 * 24 * 3600 * 1000;
-function isAndroidBrowser(){
-  const ua = navigator.userAgent || '';
-  if(!/Android/i.test(ua)) return false;
+let installPromptEvent = null;
+function inNativeApp(){
   const cap = window.Capacitor;
-  if(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) return false;   // đang ở trong app
-  if(/; wv\)/.test(ua)) return false;   // WebView của app khác
-  return true;
+  return !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
 }
-function maybeShowApkBar(v){
-  try{
-    const apk = v && v.apk;
-    if(!apk || apk.ready !== true || !/^https:\/\//.test(String(apk.url || ''))) return;
-    if(!isAndroidBrowser() || document.getElementById('apk-bar')) return;
-    if(Date.now() < Number(localStorage.getItem(APK_BAR_KEY) || 0)) return;
-    const bar = document.createElement('div');
-    bar.id = 'apk-bar';
-    bar.setAttribute('role', 'status');
-    bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9998;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#1E5B3A;color:#fff;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.25)';
-    const msg = document.createElement('span');
-    msg.style.flex = '1';
-    msg.textContent = 'Có app Android: nhận nhắc học và mở nhanh hơn.';
-    const go = document.createElement('a');
-    go.href = apk.url;
-    go.textContent = 'Tải app';
-    go.rel = 'noopener';
-    go.style.cssText = 'background:#F59E0B;color:#1B1B1B;font-weight:700;text-decoration:none;padding:10px 14px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center';
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Đóng');
-    close.textContent = '✕';
-    close.style.cssText = 'background:transparent;border:0;color:#fff;font-size:20px;min-width:40px;min-height:40px;cursor:pointer';
-    const quiet = () => { try{ localStorage.setItem(APK_BAR_KEY, String(Date.now() + APK_BAR_QUIET_MS)); }catch(e){} bar.remove(); };
-    close.onclick = quiet;
-    go.addEventListener('click', () => { setTimeout(quiet, 0); });
-    bar.append(msg, go, close);
-    document.body.appendChild(bar);
-  }catch(e){}
+function inInstalledApp(){
+  try{ return window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: minimal-ui)').matches; }catch(e){ return false; }
 }
+function androidBrowserKind(){
+  const ua = navigator.userAgent || '';
+  if(!/Android/i.test(ua) || inNativeApp() || inInstalledApp()) return '';
+  if(/; wv\)|FBAN|FBAV|Instagram|Zalo/i.test(ua)) return 'webview';   // trình duyệt trong app khác: không cài được
+  return 'browser';
+}
+function installBarQuiet(){ try{ return Date.now() < Number(localStorage.getItem(APK_BAR_KEY) || 0); }catch(e){ return false; } }
+function hideInstallBar(quiet){
+  if(quiet){ try{ localStorage.setItem(APK_BAR_KEY, String(Date.now() + APK_BAR_QUIET_MS)); }catch(e){} }
+  const bar = document.getElementById('apk-bar'); if(bar) bar.remove();
+}
+function showInstallBar(text, action){
+  if(document.getElementById('apk-bar') || installBarQuiet()) return;
+  const bar = document.createElement('div');
+  bar.id = 'apk-bar';
+  bar.setAttribute('role', 'status');
+  bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9998;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#1E5B3A;color:#fff;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.25)';
+  const msg = document.createElement('span');
+  msg.style.flex = '1';
+  msg.textContent = text;
+  bar.append(msg);
+  if(action){
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.textContent = 'Cài app';
+    go.style.cssText = 'background:#F59E0B;color:#1B1B1B;font-weight:700;border:0;padding:10px 14px;border-radius:10px;min-height:40px;cursor:pointer';
+    go.onclick = action;
+    bar.append(go);
+  }
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'Đóng');
+  close.textContent = '✕';
+  close.style.cssText = 'background:transparent;border:0;color:#fff;font-size:20px;min-width:40px;min-height:40px;cursor:pointer';
+  close.onclick = () => hideInstallBar(true);
+  bar.append(close);
+  document.body.appendChild(bar);
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  if(androidBrowserKind() !== 'browser') return;   // máy tính hoặc đã ở trong app: để trình duyệt tự xử lý
+  e.preventDefault();
+  installPromptEvent = e;
+  showInstallBar('Cài app Trắc Nghiệm ĐMT lên điện thoại: mở nhanh, có biểu tượng riêng.', async () => {
+    const ev = installPromptEvent; installPromptEvent = null;
+    if(!ev){ hideInstallBar(false); return; }
+    hideInstallBar(false);
+    try{ ev.prompt(); const r = await ev.userChoice; if(r && r.outcome === 'dismissed') hideInstallBar(true); }catch(err){}
+  });
+});
+window.addEventListener('appinstalled', () => { installPromptEvent = null; hideInstallBar(true); });
+function maybeShowWebviewHint(){
+  if(androidBrowserKind() === 'webview') showInstallBar('Muốn cài app lên điện thoại: mở trang này bằng Chrome.', null);
+}
+setTimeout(maybeShowWebviewHint, 3000);
 
 function maybeCheckForUpdate(){
   if(Date.now() - lastUpdateCheck >= UPDATE_THROTTLE_MS) checkForUpdate(false);

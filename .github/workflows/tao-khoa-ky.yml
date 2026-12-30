@@ -26,6 +26,7 @@ jobs:
           fi
           umask 077
           KS_PASS="$(openssl rand -base64 33 | tr -d '=+/\n')"
+          echo "::add-mask::$KS_PASS"
           export KS_PASS
           D="$(mktemp -d)"
           keytool -genkeypair -keystore "$D/release.jks" -storetype PKCS12 -alias tracnghiem \

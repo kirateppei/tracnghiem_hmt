@@ -2,11 +2,12 @@ name: Dựng APK Android
 
 # Tự dựng thử mỗi khi sửa thư mục android-app/ trên nhánh trang-web (chỉ lưu file APK trong mục Artifacts).
 # Đăng bản mới lên Releases (liên kết tải cho nhân viên): bấm tay Actions → Dựng APK Android → Run workflow.
+# Hai app: Trắc nghiệm (android-app/, Capacitor) và Lương HMT (android-luong/, Trusted Web Activity), dùng chung một khoá.
 # Khoá ký nằm trong GitHub Secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
 on:
   push:
     branches: [trang-web]
-    paths: ['android-app/**', '.github/workflows/build-apk.yml']
+    paths: ['android-app/**', 'android-luong/**', '.github/workflows/build-apk.yml']
   workflow_dispatch:
 
 permissions:
@@ -112,4 +113,73 @@ jobs:
           gh release create apk-latest out/trac-nghiem-dmt.apk \
             --title "Ứng dụng Android (APK) mới nhất" \
             --notes "Bản dựng tự động từ commit ${GITHUB_SHA::7}. Tải file trac-nghiem-dmt.apk về điện thoại để cài." \
+            --target "$GITHUB_SHA"
+
+  apk-luong:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-luong
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kiểm tra khoá ký trong GitHub Secrets
+        id: key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          K_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KS_ALIAS" ] || [ -z "$K_PASS" ]; then
+            echo "::warning::Chưa có khoá ký: chỉ dựng thử bản debug để kiểm mã."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+          echo "SHA256 cho file assetlinks.json của luong-hmt.web.app (không phải bí mật):"
+          keytool -list -v -keystore "$RUNNER_TEMP/release.jks" -storepass "$KS_PASS" -alias "$KS_ALIAS" | grep -E "SHA256:"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Dựng thử bản debug (khi chưa có khoá)
+        if: steps.key.outputs.ok != 'true'
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - name: Dựng APK Lương HMT (ký bằng khoá trong Secrets)
+        if: steps.key.outputs.ok == 'true'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+
+      - name: Kiểm chữ ký APK khớp khoá trong Secrets
+        if: steps.key.outputs.ok == 'true'
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          norm() { tr -d ':' | tr 'A-F' 'a-f'; }
+          want=$(keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$KS_PASS" -alias "$KS_ALIAS" | grep "SHA256:" | head -1 | awk '{print $2}' | norm)
+          AS="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          got=$("$AS" verify --print-certs "$APK" | grep "SHA-256 digest" | head -1 | awk '{print $NF}' | norm)
+          echo "Chứng chỉ trong APK: $got"
+          if [ -z "$got" ] || [ "$want" != "$got" ]; then echo "::error::APK không được ký bằng khoá trong Secrets"; exit 1; fi
+          mkdir -p out && cp "$APK" out/luong-hmt.apk
+
+      - name: Đăng lên mục Releases (liên kết tải cố định)
+        if: steps.key.outputs.ok == 'true' && github.ref == 'refs/heads/trang-web' && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-luong-latest --yes --cleanup-tag || true
+          gh release create apk-luong-latest out/luong-hmt.apk \
+            --title "Ứng dụng Android Lương HMT (APK) mới nhất" \
+            --notes "Vỏ app mở trang Lương HMT. Bản dựng từ commit ${GITHUB_SHA::7}. Tải file luong-hmt.apk về điện thoại để cài." \
             --target "$GITHUB_SHA"

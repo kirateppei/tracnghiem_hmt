@@ -1,0 +1,41 @@
+name: Tạo khoá ký APK (chạy một lần)
+
+# Tạo khoá ký mới cho cả app Trắc nghiệm và app Lương HMT, ngay trên GitHub, rồi cất vào GitHub Secrets.
+# Mật khẩu sinh ngẫu nhiên, không bao giờ in ra log; khoá chỉ nằm trong Secrets (không ai đọc lại được, chỉ các bản dựng dùng được).
+# Cần một secret KEYGEN_TOKEN: mã truy cập (fine-grained personal access token) chỉ cho repo này, quyền "Secrets: Read and write".
+# Đã có khoá thì dừng, không ghi đè (ghi đè là mọi người phải gỡ app cài lại lần nữa). Xong thì xoá KEYGEN_TOKEN.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keygen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tạo khoá và cất vào Secrets
+        env:
+          GH_TOKEN: ${{ secrets.KEYGEN_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then echo "::error::Chưa có secret KEYGEN_TOKEN"; exit 1; fi
+          if gh secret list --repo "$REPO" | grep -q '^ANDROID_KEYSTORE_BASE64'; then
+            echo "::error::Đã có khoá ký trong Secrets. Không tạo lại để khỏi bắt mọi người cài lại app."; exit 1
+          fi
+          umask 077
+          KS_PASS="$(openssl rand -base64 33 | tr -d '=+/\n')"
+          export KS_PASS
+          D="$(mktemp -d)"
+          keytool -genkeypair -keystore "$D/release.jks" -storetype PKCS12 -alias tracnghiem \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Hiep Minh Thinh, O=Hiep Minh Thinh, C=VN" \
+            -storepass:env KS_PASS -keypass:env KS_PASS >/dev/null 2>&1
+          base64 -w0 "$D/release.jks" | gh secret set ANDROID_KEYSTORE_BASE64 --repo "$REPO"
+          printf '%s' "$KS_PASS" | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$REPO"
+          printf '%s' "$KS_PASS" | gh secret set ANDROID_KEY_PASSWORD --repo "$REPO"
+          printf '%s' "tracnghiem" | gh secret set ANDROID_KEY_ALIAS --repo "$REPO"
+          echo "Đã cất khoá vào Secrets. Vân tay chứng chỉ (không phải bí mật, khai báo trong Firebase):"
+          keytool -list -v -keystore "$D/release.jks" -storepass:env KS_PASS -alias tracnghiem | grep -E "SHA1:|SHA256:"
+          rm -rf "$D"; unset KS_PASS

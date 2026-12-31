@@ -246,7 +246,7 @@
         const r = d.transaction('anh').objectStore('anh').openCursor(); r.onerror = () => no(r.error);
         r.onsuccess = () => { const c = r.result; if(!c){ ok(); return; } soAnh[c.value.pid] = (soAnh[c.value.pid] || 0) + 1; nang += (c.value.blob && c.value.blob.size) || 0; c.continue(); };
       });
-    }catch(e){ if(dangMo()) man.innerHTML = dau('Phiếu lắp đặt', '', 'Đóng') + `<div class="pl-than"><div><div class="pl-moc bad">${esc(loiKho(e))}. Mở app bằng Chrome, không dùng chế độ ẩn danh.</div></div></div>`; return; }
+    }catch(e){ if(dangMo()) man.innerHTML = dau('Phiếu lắp đặt', '', 'Đóng') + `<div class="pl-than"><div><div class="pl-moc bad">${esc(loiKho(e))}. Mở app bằng ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Safari' : 'Chrome'}, không dùng chế độ ẩn danh.</div></div></div>`; return; }
     if(!dangMo() || cur) return;
     const cu = cuCoGi();
     man.innerHTML = dau('Phiếu lắp đặt', ds.length ? `${ds.length} phiếu trên máy này` : 'Ghi được khi mất mạng', 'Đóng') + `<div class="pl-than"><div>

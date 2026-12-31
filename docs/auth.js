@@ -71,7 +71,7 @@ function setupLoginNotice(){
   const box = gid('login-notice');
   let text = '';
   if(!isNativeApp() && inAppBrowser()){
-    text = 'Bạn đang mở trang trong trình duyệt của một ứng dụng khác (Zalo, Messenger...). Google không cho đăng nhập ở đây. Hãy mở liên kết bằng Chrome hoặc Safari.';
+    text = 'Bạn đang mở trang trong trình duyệt của một ứng dụng khác (Zalo, Messenger...). Google không cho đăng nhập ở đây. Hãy mở liên kết bằng ' + (/iPhone|iPad|iPod/.test(navigator.userAgent || '') ? 'Safari.' : 'Chrome hoặc Safari.');
   }
   if(!text) return;
   box.textContent = text;
@@ -107,8 +107,33 @@ function googleErrorText(e){
   return 'Đăng nhập không thành công (' + (code || (e && e.message) || 'lỗi không rõ') + ').';
 }
 
+/* iPhone, app mở từ biểu tượng trên màn hình chính: Firebase mở cửa sổ Google nhưng không cầm được cửa sổ đó, nên người dùng
+   đóng giữa chừng, hoặc Google xong mà kết quả không về, thì signInWithPopup chờ mãi và nút bị khoá. Quay lại app
+   IOS_CHO_VE mà vẫn chưa vào được thì mở lại nút và chỉ cách khác. Kết quả về muộn vẫn vào app bình thường. */
+const IOS_CHO_VE = 8000, IOS_CHO_LAU = 60000;
+const IOS_CACH_KHAC = 'Vẫn không được thì dùng app trong Safari; hoặc xoá biểu tượng, thêm lại từ Safari và tắt dòng "Mở dưới dạng ứng dụng web" nếu máy có dòng đó.';
+let signInSeq = 0;
+function iosHomeApp(){ return window.navigator.standalone === true; }
+function canhDangNhapIos(seq){
+  let hen = 0;
+  const bo = () => { clearTimeout(hen); clearTimeout(lau); document.removeEventListener('visibilitychange', ve); window.removeEventListener('focus', ve); };
+  const het = () => {
+    bo();
+    if(seq !== signInSeq || session || (fbAuth && fbAuth.currentUser)) return;
+    showLoginState('ready');
+    showLoginError('App chưa nhận được kết quả đăng nhập từ Google. Hãy bấm đăng nhập lại. ' + IOS_CACH_KHAC);
+  };
+  const ve = () => { if(document.visibilityState === 'visible'){ clearTimeout(hen); hen = setTimeout(het, IOS_CHO_VE); } };
+  const lau = setTimeout(het, IOS_CHO_LAU);
+  document.addEventListener('visibilitychange', ve);
+  window.addEventListener('focus', ve);
+  return bo;
+}
+
 async function signInWithGoogle(){
   if(!fbAuth) return;
+  const seq = ++signInSeq;
+  let thoiCanh = null;
   showLoginError('');
   const btn = gid('google-btn');
   const txt = gid('google-btn-text');
@@ -126,10 +151,15 @@ async function signInWithGoogle(){
     } else {
       const provider = new firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
+      if(iosHomeApp()) thoiCanh = canhDangNhapIos(seq);
       await fbAuth.signInWithPopup(provider);
+      if(thoiCanh) thoiCanh();
     }
   }catch(e){
-    showLoginError(googleErrorText(e));
+    if(thoiCanh) thoiCanh();
+    if(seq !== signInSeq) return;   // đã bấm đăng nhập lần nữa, lần cũ bị Firebase huỷ
+    const loi = googleErrorText(e), code = String((e && e.code) || '');
+    showLoginError(loi && iosHomeApp() && !/network-request-failed|popup-closed-by-user|user-disabled/.test(code) ? loi + ' ' + IOS_CACH_KHAC : loi);
     btn.disabled = false;
     txt.textContent = 'Đăng nhập bằng Google';
   }

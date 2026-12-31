@@ -1,7 +1,7 @@
 {
-  "version": "932ec8281d",
-  "date": "2026-12-30T09:20:48Z",
-  "notes": "Nút quay lại lùi từng bước về trang chủ, bấm hai lần mới thoát",
+  "version": "466e141dc6",
+  "date": "2026-12-31T04:28:36Z",
+  "notes": "iPhone cũng có nút Cài app, bấm vào có hình chỉ từng bước",
   "apk": {
     "version": "1.2.0",
     "url": "https://github.com/kirateppei/tracnghiem_hmt/releases/download/apk-latest/trac-nghiem-dmt.apk",

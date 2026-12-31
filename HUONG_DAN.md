@@ -156,8 +156,10 @@ Nếu thấy người lạ làm bài: chuyển sang "Chỉ email trong danh sác
 - Ngày giờ do máy chủ ghi nên không sửa được từ máy nhân viên.
 - Ở chế độ mở, **mọi người đăng nhập đều xem được bảng xếp hạng** (tên Google và điểm của người đã làm bài). Muốn kín hơn thì chuyển sang "Chỉ email trong danh sách".
 
-## iPhone
-Mở link bằng **Safari → Chia sẻ → Thêm vào Màn hình chính**. Nếu đăng nhập Google trục trặc ở chế độ này thì dùng thẳng trong Safari.
+## iPhone, iPad: nút "Cài app" có hình chỉ dẫn
+Mở trang bằng **Safari**: sau vài giây hiện thanh **Cài app** như bên Android. Safari không cho trang web tự bật hộp cài, nên bấm vào thì mở khung chỉ 3 bước (Chia sẻ → Thêm vào Màn hình chính → Thêm), hình khác nhau theo bản Safari 27, 26 và cũ hơn. Bấm ✕ trên thanh thì ẩn 14 ngày, bấm "Đã thêm xong" thì ẩn một năm. Mở trong Zalo, Facebook hoặc trình duyệt khác thì nhắc mở bằng Safari. Không hiện khi mở từ biểu tượng. Mã ở `docs/cai-ios.js`, thử bằng `tools/app-test/cai-ios.test.cjs`. Apple đổi chỗ nút thì sửa hàm `ciBuocMot`.
+
+App mở từ biểu tượng không dùng chung đăng nhập với Safari nên phải đăng nhập Google lại một lần. Google không trả kết quả về thì nút đăng nhập tự mở lại sau vài giây kèm cách khác: dùng trong Safari, hoặc xoá biểu tượng rồi thêm lại và tắt dòng "Mở dưới dạng ứng dụng web". Chưa thử trên iPhone thật (31/12/2026).
 
 ## Android: nút "Cài app" từ Chrome
 Mở trang bằng **Chrome** trên Android: khi Chrome báo trang cài được, dưới màn hình hiện thanh **Cài app**, bấm là app có biểu tượng trên màn hình chính, không cần file APK hay khoá ký. Thanh không hiện trong app APK cũ và khi đã cài; mở link trong Zalo, Facebook thì hiện nhắc "mở trang này bằng Chrome". Bấm ✕ thì thanh ẩn 14 ngày. Mã ở `docs/update.js`, thử bằng `tools/app-test/apk-bar.test.cjs`.
